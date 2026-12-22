@@ -259,8 +259,9 @@ html:not(.js) .nav__item:focus-within .nav__menu > ul { opacity: 1; }
   html.is-locked, html.is-locked body { overflow: hidden; }
 }
 
-/* No script on a 320 px phone: the three links stay in the bar, so they move closer together */
+/* No script on a 320 px phone: three links stay in the bar, so they move closer together. The footer has Photos. */
 @media (max-width: 23.99rem) {
+  html:not(.js) .nav__list > li:nth-child(3) { display: none; }
   html:not(.js) .nav__link { padding-inline: 0.375rem; font-size: 0.875rem; }
   html:not(.js) .nav__brand { font-size: 0.875rem; }
 }
@@ -851,8 +852,52 @@ ul.sources > li > a { display: inline-block; padding-block: 0.6875rem; margin-bl
 .sitelinks { padding-block: 1.75rem calc(1.75rem + env(safe-area-inset-bottom)); font-size: var(--t-small); }
 .sitelinks ul { display: flex; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; gap: 0.25rem 1.75rem; }
 .sitelinks a { display: inline-block; min-width: 2.75rem; margin-block: -0.125rem; padding-block: 0.625rem; color: var(--ink-2); text-decoration-color: transparent; }
-.sitelinks li:last-child:not(:has(a)) { margin-left: auto; padding-block: 0.5rem; color: var(--ink-3); }
 .sitelinks a:hover { color: var(--blue); text-decoration-color: currentcolor; }
+
+.sitelinks > p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1.75rem; margin-top: 0.75rem; color: var(--ink-3); }
+
+/* ---------- Caption of an outdoor photo ----------
+   One line and a button on a small glass bar. Wide screens: in the corner beside the panel.
+   Narrow ones: on the photo, just above the panel, in space the photo already has. */
+
+.wrap--shot { --shot-room: 4rem; display: flex; flex-direction: column-reverse; align-items: flex-start; justify-content: flex-start; gap: 0.75rem; }
+.hero > .wrap--shot { align-items: flex-start; }
+.wrap--shot > :first-child { width: 100%; }
+
+.shot {
+  --g-radius: 1.375rem;
+  --g-body: 0.8;
+  display: flex;
+  align-items: stretch;
+  max-width: 100%;
+  margin-top: calc(-1 * var(--shot-room));
+  font-size: var(--t-fine);
+  line-height: 1.35;
+}
+
+.shot__text > span { display: inline-block; }
+.shot__text { align-self: center; padding: 0.375rem 0.875rem 0.375rem 1.125rem; }
+.shot__more { min-height: 2.75rem; padding-inline: 0.875rem 1.125rem; border-left: 1px solid var(--line); border-radius: 0 var(--g-radius) var(--g-radius) 0; color: var(--blue); font-weight: 600; white-space: nowrap; }
+.shot__more:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.shot__more:focus-visible { outline-offset: -4px; }
+html:not(.js) .shot__more { display: none; }
+
+@media (max-width: 23.99rem) {
+  .shot__text { padding-inline: 0.875rem 0.5rem; }
+  .shot__more { padding-inline: 0.625rem 0.875rem; }
+}
+
+@media (min-width: 60rem) {
+  .wrap--shot, .hero > .wrap--shot { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 1.5rem; }
+  .wrap--shot > :first-child { flex-shrink: 0; }
+  .shot { max-width: 30rem; margin-top: 0; }
+}
+
+/* Home: the panel is wider, and the pause button keeps the corner */
+@media (min-width: 60rem) and (max-width: 79.99rem) {
+  .hero--film > .wrap--shot { flex-direction: column-reverse; align-items: flex-start; justify-content: flex-start; gap: 0.75rem; }
+}
+@media (min-width: 80rem) { .hero--film .shot { margin-right: 3.75rem; } }
 
 /* ---------- Print ---------- */
 
@@ -860,7 +905,7 @@ ul.sources > li > a { display: inline-block; padding-block: 0.6875rem; margin-bl
   .nav, .skip, .sheet-scrim, .pager, .sitelinks { display: none; }
   .hero, .band, .contact { min-height: 0; padding-block: 1rem; }
   .hero__panel, .band__panel, .contact__panel { max-width: none; }
-  .photo { display: none; }
+  .photo, .shot { display: none; }
   .project, .contact__panel, tr { break-inside: avoid; }
   h2, h3, h4, summary, thead { break-after: avoid; }
   .figure__data > summary { display: none; }

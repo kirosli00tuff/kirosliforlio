@@ -3,8 +3,9 @@ import { initNav } from './nav.js';
 import { initGlass } from './glass.js';
 import { initMotion } from './motion.js';
 import { initDetails } from './details.js';
+import { initPhotos } from './photos.js';
 
-const features = [initNav, initGlass, initMotion, initDetails];
+const features = [initNav, initPhotos, initGlass, initMotion, initDetails];
 
 for (const init of features) {
   try {

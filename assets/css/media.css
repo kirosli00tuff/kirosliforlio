@@ -37,7 +37,8 @@
    and the Projects menu inside it would lose its blur. */
 .nav__list > li:nth-of-type(1) > .nav__link { view-transition-name: nav-home; }
 .nav__list > li:nth-of-type(2) > .nav__link { view-transition-name: nav-projects; }
-.nav__list > li:nth-of-type(3) > .nav__link { view-transition-name: nav-contact; }
+.nav__list > li:nth-of-type(3) > .nav__link { view-transition-name: nav-photos; }
+.nav__list > li:nth-of-type(4) > .nav__link { view-transition-name: nav-contact; }
 
 ::view-transition-group(nav-glass), ::view-transition-group(nav-edge) { overflow: clip; border-radius: 1.75rem; }
 

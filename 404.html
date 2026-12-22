@@ -19,7 +19,7 @@
 /* 404 only: two photo sections never touch, so the contact block sits on the plain page */
 .contact { padding-block: var(--section); }
 .hero__panel h1 { margin-top: 0; }
-@media (max-width: 43.99rem) { .hero .photo img { object-position: 12% 50%; } }
+@media (max-width: 43.99rem) { .hero .photo img { object-position: 58% 50%; } }
 .contact__panel { padding: 0; }
 </style>
 <style>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
@@ -49,6 +49,7 @@
           </ul>
         </div>
       </li>
+      <li><a class="nav__link" href="/photos/">Photos</a></li>
       <li><a class="nav__link" href="#contact">Contact</a></li>
     </ul>
     <button class="nav__toggle" type="button" data-sheet-button aria-expanded="false" aria-controls="sheet">Menu</button>
@@ -63,6 +64,7 @@
         </ul>
       </li>
       <li><a class="menu__link" href="/projects/robotics/">VEX Robotics</a></li>
+      <li><a class="menu__link" href="/photos/">Photos</a></li>
       <li><a class="menu__link" href="#contact">Contact</a></li>
     </ul>
   </div>
@@ -71,16 +73,17 @@
 <section class="hero hero--home">
   <div class="photo">
     <picture>
-      <source type="image/avif" sizes="100vw" srcset="/assets/img/background-404-640.avif 640w, /assets/img/background-404-1280.avif 1280w, /assets/img/background-404-2400.avif 2400w">
-      <img src="/assets/img/background-404-1280.webp" srcset="/assets/img/background-404-640.webp 640w, /assets/img/background-404-1280.webp 1280w, /assets/img/background-404-2400.webp 2400w" sizes="100vw" width="2400" height="1600" alt="" fetchpriority="high" style="--focus: 50% 50%">
+      <source type="image/avif" sizes="100vw" srcset="/assets/img/photos/wedge-2478-wide-640.avif 640w, /assets/img/photos/wedge-2478-wide-1280.avif 1280w, /assets/img/photos/wedge-2478-wide-2400.avif 2400w">
+      <img src="/assets/img/photos/wedge-2478-wide-1280.webp" srcset="/assets/img/photos/wedge-2478-wide-640.webp 640w, /assets/img/photos/wedge-2478-wide-1280.webp 1280w, /assets/img/photos/wedge-2478-wide-2400.webp 2400w" sizes="100vw" width="2400" height="1584" alt="" fetchpriority="high" style="--focus: 50% 50%">
     </picture>
   </div>
-  <div class="wrap">
+  <div class="wrap wrap--shot">
     <div class="hero__panel glass glass--surface" data-light data-lens="28">
       <h1>Page not found</h1>
       <p class="lead">Nothing lives at this address. The link may be old, because this site was rebuilt.</p>
       <div class="actions"><a class="btn" href="/">Go to Home</a></div>
     </div>
+    <div class="shot glass glass--chrome"><p class="shot__text">First light over Wedgemount Lake. <span>Photo by Kiros.</span></p><button class="shot__more" type="button" data-card="wedge-2478" aria-haspopup="dialog">Learn more<span class="vh"> about this photo</span></button></div>
   </div>
 </section>
 </main>
@@ -103,9 +106,10 @@
       <li><a href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
       <li><a href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
       <li><a href="/projects/robotics/">VEX Robotics</a></li>
+      <li><a href="/photos/">Photos</a></li>
       <li><a href="#contact">Contact</a></li>
-      <li>© 2026 <span translate="no">Kiros Li</span></li>
     </ul>
+    <p>Photos by Kiros unless the caption says otherwise. <span>© 2026 <span translate="no">Kiros Li</span></span></p>
   </nav>
 </footer>
 </body>

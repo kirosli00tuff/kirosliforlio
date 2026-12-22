@@ -56,6 +56,7 @@
           </ul>
         </div>
       </li>
+      <li><a class="nav__link" href="/photos/">Photos</a></li>
       <li><a class="nav__link" href="#contact">Contact</a></li>
     </ul>
     <button class="nav__toggle" type="button" data-sheet-button aria-expanded="false" aria-controls="sheet">Menu</button>
@@ -70,6 +71,7 @@
               </ul>
             </li>
             <li><a class="menu__link" href="/projects/robotics/">VEX Robotics</a></li>
+      <li><a class="menu__link" href="/photos/">Photos</a></li>
       <li><a class="menu__link" href="#contact">Contact</a></li>
     </ul>
   </div>
@@ -310,13 +312,15 @@
 
 <footer>
   <section class="contact" id="contact" aria-labelledby="contact-title">
-    <div class="photo">
-      <picture>
-        <source type="image/avif" sizes="100vw" srcset="/assets/img/background-contact-640.avif 640w, /assets/img/background-contact-1280.avif 1280w, /assets/img/background-contact-2400.avif 2400w">
-        <img src="/assets/img/background-contact-1280.webp" srcset="/assets/img/background-contact-640.webp 640w, /assets/img/background-contact-1280.webp 1280w, /assets/img/background-contact-2400.webp 2400w" sizes="100vw" width="2400" height="1800" alt="" loading="lazy" style="--focus: 50% 60%">
-      </picture>
+    <div class="photo" data-rotates>
+      <noscript>
+        <picture>
+          <source type="image/avif" sizes="100vw" srcset="/assets/img/photos/sugarloaf-2810-640.avif 640w, /assets/img/photos/sugarloaf-2810-1280.avif 1280w, /assets/img/photos/sugarloaf-2810-2400.avif 2400w">
+          <img src="/assets/img/photos/sugarloaf-2810-1280.webp" srcset="/assets/img/photos/sugarloaf-2810-640.webp 640w, /assets/img/photos/sugarloaf-2810-1280.webp 1280w, /assets/img/photos/sugarloaf-2810-2400.webp 2400w" sizes="100vw" width="2400" height="1800" alt="" loading="lazy" style="--focus: 50% 62%">
+        </picture>
+      </noscript>
     </div>
-    <div class="wrap">
+    <div class="wrap wrap--shot">
       <div class="contact__panel glass glass--surface" data-light data-lens="26">
         <h2 id="contact-title">Contact</h2>
         <dl class="contact__list">
@@ -324,6 +328,7 @@
           <div><dt>GitHub</dt><dd><a href="https://github.com/kirosli00tuff">github.com/kirosli00tuff</a></dd></div>
         </dl>
       </div>
+      <div class="shot glass glass--chrome"><p class="shot__text">North from Sugarloaf. <span>Photo by Kiros.</span></p><button class="shot__more" type="button" data-card="sugarloaf-2810" aria-haspopup="dialog">Learn more<span class="vh"> about this photo</span></button></div>
     </div>
   </section>
   <nav class="sitelinks wrap" aria-label="Site">
@@ -333,9 +338,10 @@
       <li><a href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
       <li><a href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
       <li><a href="/projects/robotics/">VEX Robotics</a></li>
+      <li><a href="/photos/">Photos</a></li>
       <li><a href="#contact">Contact</a></li>
-      <li>© 2026 <span translate="no">Kiros Li</span></li>
     </ul>
+    <p>Photos by Kiros unless the caption says otherwise. <span>© 2026 <span translate="no">Kiros Li</span></span></p>
   </nav>
 </footer>
 </body>
