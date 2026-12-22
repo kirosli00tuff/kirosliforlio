@@ -1,0 +1,46 @@
+/* album.css: /photos/ only. A row of large photos that scrolls sideways, and a strip of small ones.
+   Without a script the row still scrolls and the small photos are links to the large ones. */
+
+.album { --h: clamp(13rem, 56svh, 40rem); --edge: max(var(--gutter), (100vw - var(--wrap)) / 2); padding-bottom: var(--section); }
+.album__window { position: relative; margin-top: var(--s-6); padding-block: 4px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.album__window::-webkit-scrollbar { display: none; }
+.album__window:focus-visible { outline-offset: -3px; }
+.album .album__row { display: flex; gap: clamp(0.75rem, 1.6vw, 1.5rem); width: max-content; margin: 0; padding: 0 var(--edge); }
+
+.slide { flex: none; scroll-snap-align: center; scroll-margin-top: 30rem; }
+.slide img { width: auto; height: var(--h); max-width: 85vw; aspect-ratio: var(--r); border-radius: var(--r-lg); background: #c3d0dd; object-fit: cover; }
+.slide figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.625rem 1.5rem; width: 0; min-width: 100%; margin-top: 1rem; font-size: var(--t-small); line-height: 1.5; }
+.slide__text { flex: 1 1 11rem; color: var(--ink-2); }
+.slide__text strong { color: var(--ink); }
+.slide__more { min-height: 2.75rem; padding-block: 0.5rem; }
+html:not(.js) .slide__more { display: none; }
+
+/* With a script: the photos at the sides are quieter, and only the large one keeps its words */
+.album.is-live .slide img { transition: opacity var(--d-2) linear; }
+.album.is-live .slide figcaption { transition: opacity var(--d-1) linear, visibility var(--d-1); }
+.album.is-live .slide:not(.is-current) img { opacity: 0.55; cursor: pointer; }
+.album.is-live .slide.is-current img { cursor: zoom-in; }
+.album.is-live .slide:not(.is-current) figcaption { opacity: 0; visibility: hidden; }
+
+.album__steps { display: none; }
+.album.is-live .album__steps { margin-top: var(--s-5); display: flex; align-items: center; justify-content: center; gap: 1rem; font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+.album__steps p { min-width: 4.5rem; text-align: center; }
+.album__steps button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid #8a92a0; border-radius: 50%; background: var(--card); }
+.album__steps button:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); }
+.album__steps button:disabled { opacity: 0.4; cursor: default; }
+
+.strip { display: flex; flex-wrap: wrap; gap: 1.5rem clamp(1.25rem, 2.2vw, 2rem); margin-top: var(--s-6); }
+.strip h2 { font-size: var(--t-fine); font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+.strip ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.strip a { display: block; border-radius: 0.625rem; }
+.strip img { width: 4.125rem; height: 3.125rem; border-radius: 0.625rem; background: #c3d0dd; object-fit: cover; transition: box-shadow var(--d-1) linear; }
+.strip a:hover img { box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgb(0 88 176 / 0.45); }
+.strip a[aria-current] img { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue); }
+
+@media (max-width: 43.99rem) { .album { --h: min(64vw, 62svh); } }
+@media print { .album__steps, .strip { display: none; } .album .album__row { display: block; width: auto; } .slide { break-inside: avoid; margin-bottom: 1.5rem; } .slide img { opacity: 1 !important; height: auto; max-width: 60%; } }
+
+/* The small photo grows into the large one */
+::view-transition-group(album-photo) { animation-duration: 420ms; }
+::view-transition-image-pair(album-photo) { overflow: clip; border-radius: 1.5rem; }
+::view-transition-old(album-photo), ::view-transition-new(album-photo) { width: 100%; height: 100%; object-fit: cover; }
