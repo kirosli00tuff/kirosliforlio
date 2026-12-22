@@ -1,0 +1,106 @@
+/* aitrader.css: the step paths and the collection calendar on the AiTrader page.
+   Load after charts.css, which holds the colours and the motion rules. */
+
+/* ---------- Page layout ---------- */
+
+.why { display: grid; gap: var(--s-6) var(--s-9); }
+.why > * { min-width: 0; }
+.why .prose { margin-top: var(--s-4); }
+
+@media (min-width: 60rem) {
+  .why { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+}
+
+/* ---------- Step path: a column on narrow screens, a row from 60rem ---------- */
+
+.path__headline { margin: 0; color: var(--ink); font-size: var(--t-h3); font-weight: 600; line-height: 1.3; letter-spacing: -0.017em; text-wrap: balance; }
+.path__note { margin: var(--s-2) 0 0; color: var(--ink-2); font-size: var(--t-small); }
+.path__steps { --mark: 0.8125rem; margin: var(--s-5) 0 0; padding: 0; list-style: none; }
+
+.path__step { position: relative; margin: 0; padding: 0 0 var(--s-5) 2rem; }
+.path__step:last-child { padding-bottom: 0; }
+.path__step h3,
+.path__step h4 { margin: 0; color: var(--ink); font-size: var(--t-body); font-weight: 600; line-height: 1.35; letter-spacing: -0.006em; }
+.path__step p { margin: var(--s-1) 0 0; color: var(--ink-2); font-size: var(--t-small); line-height: 1.5; }
+.path__step .path__out { margin-top: var(--s-2); color: var(--ink-3); }
+
+.path__step::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0.3rem;
+  width: var(--mark);
+  height: var(--mark);
+  border-radius: 50%;
+  background: var(--c-1);
+}
+
+.path__step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--mark) / 2 - 1px);
+  top: calc(0.3rem + var(--mark) / 2);
+  bottom: calc(-0.3rem - var(--mark) / 2);
+  width: 2px;
+  background: var(--c-1);
+  transform-origin: 0 0;
+}
+
+/* A check is a bar across the line; a start or an end is a dot. */
+.path__step--check::before { border-radius: 2px; left: 0; top: calc(0.3rem + var(--mark) / 2 - 2px); height: 4px; }
+
+.path__fail { margin: var(--s-5) 0 0; padding-top: var(--s-3); border-top: 1px dashed var(--ink-3); color: var(--ink); font-size: var(--t-small); line-height: 1.5; }
+
+@container (min-width: 60rem) {
+  .path__steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .path__step,
+  .path__step:last-child { padding: 2rem 1.5rem 0 0; }
+  .path__step::before { top: 0; }
+  .path__step:not(:last-child)::after { left: 0; right: 0; top: calc(var(--mark) / 2 - 1px); bottom: auto; width: auto; height: 2px; }
+  .path__step--check::before { top: calc(var(--mark) / 2 - 0.6875rem); width: 4px; height: 1.375rem; }
+  .path--order .path__steps { padding-top: 0.5rem; }
+  .path__fail { width: calc(100% * 4 / 6 - 1.5rem); margin-left: calc(100% / 6); }
+}
+
+/* The line draws itself once. The words are never hidden. charts.js adds is-watched and is-in;
+   if it does not run, the line appears after three seconds, as in charts.css. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .js .chart[data-motion="draw"] .path__step::after { transform: scaleY(0); }
+  .js .chart[data-motion="draw"]:not(.is-in) .path__step::after { animation: c-show 1ms 3s both; }
+  .js .chart[data-motion="draw"].is-watched .path__step::after { animation: none; }
+  .js .chart[data-motion="draw"].is-in .path__step::after { transform: none; transition: transform 320ms linear calc(var(--i) * 320ms); }
+
+  @container (min-width: 60rem) {
+    .js .chart[data-motion="draw"]:not(.is-in) .path__step::after { transform: scaleX(0); }
+  }
+}
+
+/* ---------- Collection calendar ---------- */
+
+.cal-ahead { fill: none; stroke: var(--c-2); stroke-opacity: 0.55; stroke-width: 1; }
+.cal-missing { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.cal-end { fill: none; stroke: var(--c-1); stroke-width: 2; }
+.cal-lead { stroke: var(--ink-3); stroke-width: 1; }
+
+/* ---------- Drawings on this page ---------- */
+
+/* A thin edge in the page colour keeps a label readable where it crosses a grid line. */
+#chart-effect .chart__svg text { paint-order: stroke; stroke: var(--c-ground); stroke-width: 4px; stroke-linejoin: round; }
+
+
+/* ---------- Print and forced colours ---------- */
+
+@media print {
+  .path__step { break-inside: avoid; }
+  .path__step::before,
+  .path__step::after { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+
+@media (forced-colors: active) {
+  .path__step::before,
+  .path__step::after { background: LinkText; forced-color-adjust: none; }
+  .cal-missing { stroke: CanvasText; }
+  .cal-ahead,
+  .cal-lead { stroke: GrayText; }
+}

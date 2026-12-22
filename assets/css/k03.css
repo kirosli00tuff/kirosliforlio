@@ -1,0 +1,122 @@
+/* k03.css: the K03 page only. Loads after components.css and charts.css. */
+
+/* The two parts under the page title */
+.k03-credit { margin-top: 0.875rem; max-width: var(--measure); color: var(--ink-2); }
+.k03-intro { margin-bottom: var(--s-6); }
+.k03-intro.split { row-gap: 0.75rem; }
+.k03-intro p { max-width: var(--measure); }
+
+/* Without JavaScript the drawing, its table and its text stay; only the controls go */
+html:not(.js) .k03-tool .tool__controls, .k03-off .k03-tool .tool__controls { display: none; }
+
+/* ---------- Controls ---------- */
+
+.k03-switch { min-width: 0; margin: 0; padding: 0; border: 0; }
+.k03-switch legend { padding: 0; margin-bottom: 0.375rem; }
+.k03-switch__row { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border: 1px solid #8a92a0; border-radius: var(--r-pill); background: #fff; }
+.k03-switch label { position: relative; }
+.k03-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.k03-switch span {
+  display: grid;
+  place-items: center;
+  min-height: 2.5rem;
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  transition: background-color var(--d-1) var(--ease), color var(--d-1) var(--ease);
+}
+.k03-switch input:hover + span { color: var(--blue); }
+.k03-switch input:checked + span { background: var(--blue); color: #fff; }
+.k03-switch input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+.k03-help { color: var(--ink-2); line-height: 1.5; }
+#k03-rule-text { margin-top: 0.625rem; min-height: 4.5em; }
+#k03-check { min-height: 3em; }
+.k03-buttons { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+.k03-buttons .playpause { min-width: 9.25rem; justify-content: center; }
+.k03-new {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid #8a92a0;
+  border-radius: var(--r-pill);
+  background: #fff;
+  font-size: var(--t-small);
+  font-weight: 600;
+  transition: border-color var(--d-1) var(--ease), color var(--d-1) var(--ease);
+}
+.k03-new:hover { border-color: var(--blue); color: var(--blue); }
+
+/* ---------- Stage: key, drawing, note ---------- */
+
+.k03-stage { display: grid; gap: var(--s-4); }
+.k03-stage > * { min-width: 0; }
+.k03-key { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); color: var(--ink-2); font-size: var(--t-small); }
+.k03-key > li { display: flex; align-items: center; gap: 0.4375rem; }
+.k03-key > [hidden] { display: none; }
+.k03-key svg { width: 1.375rem; height: 1.125rem; flex: none; overflow: visible; }
+.k03-key text { font-size: 11px; }
+.k03-note { max-width: var(--measure); color: var(--ink-2); font-size: var(--t-small); }
+
+.js .k03-plot { height: 21.25rem; overflow: hidden; }
+.js .k03-plot > .chart__svg { height: 100%; } /* the drawing in the page, until k03.js puts its own in */
+.k03-plot { --c-ground: var(--field); }
+.k03-plot .k03-svg { display: block; width: 100%; height: 100%; font-family: var(--font); }
+.k03-svg text { fill: var(--ink-2); }
+.k03-plot .c-m { fill: var(--ink-3); }
+.k03-plot .c-num { font-variant-numeric: tabular-nums; }
+.k03-plot .chart__svg--m { max-width: none; }
+.k03-plot [hidden] { display: none; }
+
+.k03-band { fill: var(--blue); fill-opacity: 0.09; }
+.k03-edge { fill: none; stroke: #76808f; stroke-width: 1.25; }
+.k03-price { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.k03-held { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linejoin: round; }
+.k03-vwap { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 5 4; }
+.k03-stop { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.k03-check { fill: var(--field); stroke: var(--ink); stroke-width: 1.5; }
+.k03-in circle { fill: var(--blue); stroke: var(--field); stroke-width: 1.5; }
+.k03-out circle { fill: var(--field); stroke: var(--blue); stroke-width: 2; }
+.k03-stage :is(.k03-in, .k03-out) text { font-size: 12px; font-weight: 600; }
+.k03-stage .k03-in text { fill: #fff; }
+.k03-stage .k03-out text { fill: var(--blue); }
+
+.k03-result { min-height: 15rem; }
+.k03-result .table { max-width: 40rem; }
+.k03-result tbody th { white-space: nowrap; }
+#k03-summary { font-variant-numeric: normal; } /* tabular figures also widen hyphens */
+
+/* Phones: the five columns fit without scrolling sideways */
+@media (max-width: 26rem) {
+  .k03-result .table { font-size: var(--t-fine); }
+  .k03-result :is(th, td) { padding-right: 0.5rem; }
+  .k03-result tbody th { white-space: normal; }
+}
+
+@media (min-width: 44rem) {
+  .js .k03-plot { height: 27rem; }
+  .k03-result { min-height: 13rem; }
+}
+
+/* ---------- The rest of the page ---------- */
+
+.k03-charts { margin-top: var(--s-7); row-gap: var(--s-7); }
+.k03-after { margin-top: var(--s-7); }
+.more + .k03-onward { border-top: 0; } /* the last fold-out has its own line */
+.c-bar-line { stroke: var(--c-2); stroke-width: 3; }
+
+@media (forced-colors: active) {
+  .k03-switch input:checked + span { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .k03-price, .k03-check { stroke: CanvasText; }
+  .k03-held, .k03-out circle { stroke: LinkText; }
+  .k03-in circle { fill: LinkText; }
+  .k03-edge, .k03-vwap { stroke: GrayText; }
+  .k03-svg text, .k03-stage .k03-out text { fill: CanvasText; }
+  .k03-check, .k03-out circle { fill: Canvas; }
+}
+
+@media print {
+  .k03-tool { display: block; }
+  .k03-tool .tool__controls { display: none; }
+  .k03-stage { break-inside: avoid; }
+  .k03-result { min-height: 0; }
+  .k03-plot svg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

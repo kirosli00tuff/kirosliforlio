@@ -12,6 +12,7 @@
 .section--field .chart,
 .project--feature .chart { --c-ground: var(--field); }
 .glass .chart { --c-ground: #fff; }
+.result .chart { --c-ground: var(--blue-wash); }
 
 /* ---------- Sizes: one drawing per width, so labels stay at 12 px or more ---------- */
 
@@ -21,6 +22,11 @@
 .chart__svg--s { display: block; max-width: 30rem; }
 .chart__svg--m { max-width: 47.5rem; }
 .chart--full .chart__svg--m { max-width: none; }
+
+/* Phones 320 px wide: the drawing shrinks, so its text grows to stay at 12 px */
+@container (max-width: 312px) {
+  .chart__svg--s { font-size: 15px; }
+}
 
 @container (min-width: 560px) {
   .chart__svg--s { display: none; }

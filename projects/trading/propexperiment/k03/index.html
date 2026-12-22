@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>K03 and S1: one trading rule, two versions | Kiros Li</title>
+<meta name="description" content="A published trading rule that made money in a backtest and did not pass my tests. Watch both versions trade on made-up prices.">
+<link rel="canonical" href="https://kirosliforlio.vercel.app/projects/trading/propexperiment/k03/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kiros Li">
+<meta property="og:title" content="K03 and S1: one trading rule, two versions | Kiros Li">
+<meta property="og:description" content="A published trading rule that made money in a backtest and did not pass my tests. Watch both versions trade on made-up prices.">
+<meta property="og:url" content="https://kirosliforlio.vercel.app/projects/trading/propexperiment/k03/">
+<meta property="og:image" content="https://kirosliforlio.vercel.app/assets/img/share/trading.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trading Research by Kiros Li, over a mountain.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fbfbfd">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/glass.css">
+<link rel="stylesheet" href="/assets/css/components.css">
+<link rel="stylesheet" href="/assets/css/media.css">
+<link rel="stylesheet" href="/assets/css/charts.css">
+<link rel="stylesheet" href="/assets/css/k03.css">
+<style>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/k03.js" onerror="document.documentElement.classList.add('k03-off')"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <nav class="nav__bar glass glass--chrome" aria-label="Main" data-light data-lens="20">
+    <a class="nav__brand" href="/" translate="no">kirosliforlio</a>
+    <ul class="nav__list">
+      <li><a class="nav__link" href="/">Home</a></li>
+      <li class="nav__item">
+        <button class="nav__link is-current" type="button" data-menu-button aria-expanded="false" aria-controls="menu-projects">Projects
+          <svg class="nav__chevron" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 3.5 3 3 3-3"/></svg>
+        </button>
+        <div class="nav__menu glass glass--chrome" id="menu-projects">
+          <ul>
+            <li><a class="menu__link" href="/projects/trading/">Trading Research</a>
+              <ul class="menu__sub">
+                <li><a class="menu__link" href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+                <li><a class="menu__link" href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+              </ul>
+            </li>
+            <li><a class="menu__link" href="/projects/robotics/">VEX Robotics</a></li>
+          </ul>
+        </div>
+      </li>
+      <li><a class="nav__link" href="#contact">Contact</a></li>
+    </ul>
+    <button class="nav__toggle" type="button" data-sheet-button aria-expanded="false" aria-controls="sheet">Menu</button>
+  </nav>
+  <div class="sheet glass glass--overlay" id="sheet">
+    <ul class="sheet__inner">
+      <li><a class="menu__link" href="/">Home</a></li>
+            <li><a class="menu__link" href="/projects/trading/">Trading Research</a>
+              <ul class="menu__sub">
+                <li><a class="menu__link" href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+                <li><a class="menu__link" href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+              </ul>
+            </li>
+            <li><a class="menu__link" href="/projects/robotics/">VEX Robotics</a></li>
+      <li><a class="menu__link" href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="opening">
+    <div class="wrap">
+      <a class="back" href="/projects/trading/propexperiment/#s1-k03">Back to <span translate="no">PropExperiment</span></a>
+      <div class="opening__head opening__head--split">
+        <h1 class="vt-k03">K03 and S1</h1>
+        <div>
+          <p class="lead">One published trading rule, which I tested in two versions. Both made money in a backtest, which is a replay on past prices. Neither passed my tests, and neither has traded.</p>
+          <p class="k03-credit">The idea is by <a href="https://www.alexandria.unisg.ch/handle/20.500.14171/122124">Zarattini, Aziz and Barbon (2024)</a>. I moved it to Nasdaq-100 futures, and any mistakes in that are mine. This is not investment advice.</p>
+        </div>
+      </div>
+
+      <div class="k03-intro split">
+        <h2>How the rule trades a day</h2>
+        <p>The noise band is the range the price usually covers by that time of day. The rule checks the price every 30 minutes. If the price is outside the band, the rule bets that the move goes on. It goes long above the band, which earns if the price rises, and short below it, which earns if the price falls. Between two checks, only K03’s fixed stop can end a trade, and both versions are out at the end of the day.</p>
+      </div>
+
+      <noscript><p class="k03-credit k03-intro">Without JavaScript the controls are off, so this is one fixed day under K03. On the same day S1 leaves at 11:30, when the price falls back to its average since the open. It enters again at 12:00 and leaves for good at 14:00.</p></noscript>
+
+      <div class="tool k03-tool" id="k03-tool">
+        <div class="tool__controls">
+          <fieldset class="control k03-switch">
+            <legend>Version</legend>
+            <div class="k03-switch__row">
+              <label><input type="radio" name="k03-rule" value="k03" checked aria-describedby="k03-rule-text"><span translate="no">K03</span></label>
+              <label><input type="radio" name="k03-rule" value="s1" aria-describedby="k03-rule-text"><span translate="no">S1</span></label>
+            </div>
+            <p class="k03-help" id="k03-rule-text">At most one trade a day. It leaves when a check finds the price back inside the band, and it has a fixed stop.</p>
+          </fieldset>
+          <div class="control">
+            <div class="control__row"><label for="k03-time">Time of day</label><output for="k03-time" id="k03-time-out" aria-live="off">15:00</output></div>
+            <input id="k03-time" type="range" min="0" max="13" step="1" value="13" autocomplete="off">
+            <p class="k03-help" id="k03-check">The day is over, and K03 is out.</p>
+          </div>
+          <div class="k03-buttons">
+            <button class="playpause" type="button" data-state="paused" id="k03-play">Play the day</button>
+            <button class="k03-new" type="button" id="k03-new">New day</button>
+          </div>
+        </div>
+
+        <div class="tool__stage k03-stage">
+          <ul class="k03-key" role="list">
+            <li><svg viewBox="0 0 22 18" aria-hidden="true"><path class="k03-band" d="M0 2H22V16H0Z"/><path class="k03-edge" d="M0 2H22M0 16H22"/></svg>Noise band</li>
+            <li><svg viewBox="0 0 22 18" aria-hidden="true"><path class="k03-price" d="M0 9H22"/><circle class="k03-check" cx="11" cy="9" r="3.5"/></svg>Price and check</li>
+            <li><svg viewBox="0 0 22 18" aria-hidden="true"><path class="k03-held" d="M0 9H22"/></svg>In a trade</li>
+            <li><svg viewBox="0 0 18 18" aria-hidden="true"><g class="k03-in"><circle cx="9" cy="9" r="8.5"/><text x="9" y="13.3" text-anchor="middle">1</text></g></svg>In</li>
+            <li><svg viewBox="0 0 18 18" aria-hidden="true"><g class="k03-out"><circle cx="9" cy="9" r="8"/><text x="9" y="13.3" text-anchor="middle">1</text></g></svg>Out</li>
+            <li id="k03-key-vwap" hidden><svg viewBox="0 0 22 18" aria-hidden="true"><path class="k03-vwap" d="M0 9H22"/></svg>VWAP</li>
+          </ul>
+          <div class="k03-plot chart" id="k03-plot">
+<svg class="chart__svg chart__svg--m" viewBox="0 0 760 400" width="760" height="400" font-size="14" aria-hidden="true" focusable="false"><defs><clipPath id="k03-clip-m"><rect data-clip x="0" y="0" width="760" height="400"/></clipPath></defs><path class="c-grid" d="M62 301.2H746"/><text class="c-m c-num" x="54" y="305.7" text-anchor="end">10,400</text><path class="c-grid" d="M62 166.6H746"/><text class="c-m c-num" x="54" y="171.1" text-anchor="end">10,500</text><path class="c-grid" d="M62 32.1H746"/><text class="c-m c-num" x="54" y="36.6" text-anchor="end">10,600</text><text class="c-m c-num" x="114.6" y="392" text-anchor="middle">09:00</text><text class="c-m c-num" x="219.8" y="392" text-anchor="middle">10:00</text><text class="c-m c-num" x="325.1" y="392" text-anchor="middle">11:00</text><text class="c-m c-num" x="430.3" y="392" text-anchor="middle">12:00</text><text class="c-m c-num" x="535.5" y="392" text-anchor="middle">13:00</text><text class="c-m c-num" x="640.8" y="392" text-anchor="middle">14:00</text><text class="c-m c-num" x="746" y="392" text-anchor="end">15:00</text><path class="k03-band" d="M62 210.7L114.6 173.5L167.2 152.8L219.8 133.4L272.5 137.9L325.1 141.4L377.7 137.6L430.3 135.4L482.9 119.9L535.5 117.5L588.2 104.5L640.8 93.3L640.8 337.1L588.2 325.9L535.5 312.9L482.9 310.5L430.3 295L377.7 292.8L325.1 289L272.5 292.5L219.8 297L167.2 277.6L114.6 256.9L62 219.8Z"/><path class="k03-edge" d="M62 210.7L114.6 173.5L167.2 152.8L219.8 133.4L272.5 137.9L325.1 141.4L377.7 137.6L430.3 135.4L482.9 119.9L535.5 117.5L588.2 104.5L640.8 93.3"/><path class="k03-edge" d="M62 219.8L114.6 256.9L167.2 277.6L219.8 297L272.5 292.5L325.1 289L377.7 292.8L430.3 295L482.9 310.5L535.5 312.9L588.2 325.9L640.8 337.1"/><g clip-path="url(#k03-clip-m)"><path class="k03-price" d="M62 210.7L63.8 191.2L65.5 176L67.3 171L69 156.5L70.8 150.1L72.5 135.3L74.3 133L76 115.5L77.8 109.1L79.5 98L81.3 105.7L83 106.1L84.8 124.6L86.6 134.3L88.3 124.2L90.1 116.8L91.8 118.5L93.6 132L95.3 125.2L97.1 120.5L98.8 137.4L100.6 124.9L102.3 122.6L104.1 133L105.8 133L107.6 144.1L109.4 139.7L111.1 153.8L112.9 151.5L114.6 164.9L116.4 156.9L118.1 163.3L119.9 163.6L121.6 152.2L123.4 152.5L125.1 153.2L126.9 164.9L128.6 161.2L130.4 152.2L132.2 140.4L133.9 144.1L135.7 149.5L137.4 156.5L139.2 158.2L140.9 171L142.7 162.2L144.4 154.8L146.2 138.7L147.9 132.3L149.7 133L151.4 116.5L153.2 115.2L155 119.5L156.7 115.8L158.5 125.6L160.2 123.6L162 122.2L163.7 127.3L165.5 124.6L167.2 123.6L169 120.2L170.7 112.1L172.5 104.7L174.2 99.3L176 96.6L177.8 94.6L179.5 80.2L181.3 72.4L183 81.2L184.8 71.4L186.5 61L188.3 63.3L190 53.6L191.8 56.6L193.5 58.6L195.3 46.9L197 47.5L198.8 52.2L200.6 57L202.3 49.9L204.1 44.2L205.8 47.2L207.6 45.2L209.3 37.4L211.1 49.9L212.8 46.9L214.6 42.8L216.3 45.9L218.1 46.2L219.8 49.9L221.6 60.3L223.4 63.7L225.1 55.3L226.9 55.6L228.6 47.2L230.4 42.5L232.1 39.5L233.9 42.2L235.6 38.5L237.4 42.5L239.1 40.5L240.9 38.8L242.6 36.8L244.4 47.9L246.2 49.2L247.9 45.5L249.7 63L251.4 61.7L253.2 61.7L254.9 58L256.7 57.6L258.4 60.7L260.2 70.1L261.9 78.5L263.7 87.9L265.4 93.6L267.2 91.9L269 90.6L270.7 88.9L272.5 73.4L274.2 76.1L276 85.2L277.7 89.9L279.5 93.3L281.2 100L283 110.8L284.7 114.1L286.5 116.2L288.2 102L290 102.4L291.8 103.7L293.5 106.4L295.3 106.1L297 101L298.8 112.8L300.5 113.5L302.3 119.5L304 125.6L305.8 122.9L307.5 120.2L309.3 127.3L311 127.6L312.8 118.9L314.6 122.9L316.3 118.2L318.1 115.2L319.8 122.2L321.6 119.5L323.3 114.5L325.1 105.1L326.8 102.4L328.6 103.7L330.3 106.7L332.1 111.5L333.8 117.2L335.6 128.3L337.4 112.5L339.1 117.8L340.9 120.2L342.6 117.8L344.4 108.4L346.1 109.8L347.9 112.5L349.6 118.5L351.4 115.5L353.1 127.3L354.9 129.3L356.6 128.3L358.4 132.6L360.2 128.6L361.9 125.6L363.7 124.6L365.4 120.5L367.2 117.8L368.9 118.2L370.7 122.6L372.4 124.6L374.2 120.5L375.9 119.2L377.7 117.5L379.4 121.9L381.2 120.5L383 116.8L384.7 109.8L386.5 102.4L388.2 104.4L390 98.7L391.7 97.3L393.5 92.3L395.2 89.9L397 92.6L398.7 99.7L400.5 97L402.2 98.7L404 103.4L405.8 99L407.5 103.4L409.3 103.4L411 104.7L412.8 109.4L414.5 105.7L416.3 108.1L418 112.5L419.8 115.8L421.5 109.8L423.3 115.5L425 108.8L426.8 102.7L428.6 106.7L430.3 108.1L432.1 109.1L433.8 112.1L435.6 114.8L437.3 113.1L439.1 106.4L440.8 104L442.6 107.7L444.3 110.1L446.1 106.1L447.8 107.1L449.6 112.1L451.4 114.8L453.1 112.8L454.9 111.1L456.6 111.1L458.4 111.1L460.1 106.4L461.9 108.4L463.6 106.4L465.4 106.7L467.1 101.7L468.9 95.3L470.6 98.7L472.4 92.3L474.2 86.9L475.9 77.8L477.7 72.8L479.4 75.5L481.2 73.1L482.9 73.1L484.7 69.7L486.4 69.1L488.2 76.5L489.9 76.5L491.7 67.4L493.4 70.1L495.2 72.4L497 80.8L498.7 82.9L500.5 79.8L502.2 83.9L504 88.2L505.7 92.9L507.5 85.2L509.2 80.2L511 85.9L512.7 80.5L514.5 82.2L516.2 94.6L518 83.5L519.8 86.6L521.5 89.9L523.3 90.9L525 87.2L526.8 80.8L528.5 83.9L530.3 85.5L532 86.6L533.8 87.2L535.5 89.2L537.3 90.3L539 86.9L540.8 85.5L542.6 85.5L544.3 91.9L546.1 86.9L547.8 95L549.6 91.3L551.3 89.9L553.1 87.9L554.8 80.5L556.6 76.1L558.3 76.1L560.1 89.6L561.8 89.2L563.6 89.6L565.4 91.9L567.1 86.2L568.9 88.9L570.6 94L572.4 88.6L574.1 92.9L575.9 98.3L577.6 99.7L579.4 103.7L581.1 111.1L582.9 108.8L584.6 110.8L586.4 102.7L588.2 94.3L589.9 103.4L591.7 90.3L593.4 89.6L595.2 80.5L596.9 81.5L598.7 79.8L600.4 84.2L602.2 76.5L603.9 85.5L605.7 88.9L607.4 81.8L609.2 96.6L611 96L612.7 81.2L614.5 79.8L616.2 81.2L618 85.9L619.7 91.3L621.5 86.6L623.2 88.6L625 86.6L626.7 83.2L628.5 80.5L630.2 82.2L632 94.3L633.8 95.3L635.5 95.3L637.3 102.4L639 105.1L640.8 103.4L642.5 103L644.3 111.5L646 114.8L647.8 111.5L649.5 122.9L651.3 115.8L653 121.2L654.8 120.2L656.6 132.6L658.3 143.1L660.1 133L661.8 128.3L663.6 119.9L665.3 120.9L667.1 127.3L668.8 143.1L670.6 138.7L672.3 143.7L674.1 141.1L675.8 145.8L677.6 143.7L679.4 143.4L681.1 130.3L682.9 138.4L684.6 136.7L686.4 144.1L688.1 131.3L689.9 141.4L691.6 152.5L693.4 146.4L695.1 146.8L696.9 144.4L698.6 122.9L700.4 104L702.2 110.8L703.9 108.1L705.7 111.8L707.4 124.2L709.2 116.5L710.9 117.2L712.7 118.9L714.4 138.7L716.2 153.2L717.9 150.8L719.7 144.4L721.4 130.6L723.2 126.3L725 108.8L726.7 105.1L728.5 117.5L730.2 101.7L732 98.3L733.7 87.2L735.5 74.1L737.2 65.7L739 62.3L740.7 67L742.5 61.3L744.2 41.8L746 33.4"/><path class="k03-held" d="M114.6 164.9L116.4 156.9L118.1 163.3L119.9 163.6L121.6 152.2L123.4 152.5L125.1 153.2L126.9 164.9L128.6 161.2L130.4 152.2L132.2 140.4L133.9 144.1L135.7 149.5L137.4 156.5L139.2 158.2L140.9 171L142.7 162.2L144.4 154.8L146.2 138.7L147.9 132.3L149.7 133L151.4 116.5L153.2 115.2L155 119.5L156.7 115.8L158.5 125.6L160.2 123.6L162 122.2L163.7 127.3L165.5 124.6L167.2 123.6L169 120.2L170.7 112.1L172.5 104.7L174.2 99.3L176 96.6L177.8 94.6L179.5 80.2L181.3 72.4L183 81.2L184.8 71.4L186.5 61L188.3 63.3L190 53.6L191.8 56.6L193.5 58.6L195.3 46.9L197 47.5L198.8 52.2L200.6 57L202.3 49.9L204.1 44.2L205.8 47.2L207.6 45.2L209.3 37.4L211.1 49.9L212.8 46.9L214.6 42.8L216.3 45.9L218.1 46.2L219.8 49.9L221.6 60.3L223.4 63.7L225.1 55.3L226.9 55.6L228.6 47.2L230.4 42.5L232.1 39.5L233.9 42.2L235.6 38.5L237.4 42.5L239.1 40.5L240.9 38.8L242.6 36.8L244.4 47.9L246.2 49.2L247.9 45.5L249.7 63L251.4 61.7L253.2 61.7L254.9 58L256.7 57.6L258.4 60.7L260.2 70.1L261.9 78.5L263.7 87.9L265.4 93.6L267.2 91.9L269 90.6L270.7 88.9L272.5 73.4L274.2 76.1L276 85.2L277.7 89.9L279.5 93.3L281.2 100L283 110.8L284.7 114.1L286.5 116.2L288.2 102L290 102.4L291.8 103.7L293.5 106.4L295.3 106.1L297 101L298.8 112.8L300.5 113.5L302.3 119.5L304 125.6L305.8 122.9L307.5 120.2L309.3 127.3L311 127.6L312.8 118.9L314.6 122.9L316.3 118.2L318.1 115.2L319.8 122.2L321.6 119.5L323.3 114.5L325.1 105.1L326.8 102.4L328.6 103.7L330.3 106.7L332.1 111.5L333.8 117.2L335.6 128.3L337.4 112.5L339.1 117.8L340.9 120.2L342.6 117.8L344.4 108.4L346.1 109.8L347.9 112.5L349.6 118.5L351.4 115.5L353.1 127.3L354.9 129.3L356.6 128.3L358.4 132.6L360.2 128.6L361.9 125.6L363.7 124.6L365.4 120.5L367.2 117.8L368.9 118.2L370.7 122.6L372.4 124.6L374.2 120.5L375.9 119.2L377.7 117.5L379.4 121.9L381.2 120.5L383 116.8L384.7 109.8L386.5 102.4L388.2 104.4L390 98.7L391.7 97.3L393.5 92.3L395.2 89.9L397 92.6L398.7 99.7L400.5 97L402.2 98.7L404 103.4L405.8 99L407.5 103.4L409.3 103.4L411 104.7L412.8 109.4L414.5 105.7L416.3 108.1L418 112.5L419.8 115.8L421.5 109.8L423.3 115.5L425 108.8L426.8 102.7L428.6 106.7L430.3 108.1L432.1 109.1L433.8 112.1L435.6 114.8L437.3 113.1L439.1 106.4L440.8 104L442.6 107.7L444.3 110.1L446.1 106.1L447.8 107.1L449.6 112.1L451.4 114.8L453.1 112.8L454.9 111.1L456.6 111.1L458.4 111.1L460.1 106.4L461.9 108.4L463.6 106.4L465.4 106.7L467.1 101.7L468.9 95.3L470.6 98.7L472.4 92.3L474.2 86.9L475.9 77.8L477.7 72.8L479.4 75.5L481.2 73.1L482.9 73.1L484.7 69.7L486.4 69.1L488.2 76.5L489.9 76.5L491.7 67.4L493.4 70.1L495.2 72.4L497 80.8L498.7 82.9L500.5 79.8L502.2 83.9L504 88.2L505.7 92.9L507.5 85.2L509.2 80.2L511 85.9L512.7 80.5L514.5 82.2L516.2 94.6L518 83.5L519.8 86.6L521.5 89.9L523.3 90.9L525 87.2L526.8 80.8L528.5 83.9L530.3 85.5L532 86.6L533.8 87.2L535.5 89.2L537.3 90.3L539 86.9L540.8 85.5L542.6 85.5L544.3 91.9L546.1 86.9L547.8 95L549.6 91.3L551.3 89.9L553.1 87.9L554.8 80.5L556.6 76.1L558.3 76.1L560.1 89.6L561.8 89.2L563.6 89.6L565.4 91.9L567.1 86.2L568.9 88.9L570.6 94L572.4 88.6L574.1 92.9L575.9 98.3L577.6 99.7L579.4 103.7L581.1 111.1L582.9 108.8L584.6 110.8L586.4 102.7L588.2 94.3L589.9 103.4L591.7 90.3L593.4 89.6L595.2 80.5L596.9 81.5L598.7 79.8L600.4 84.2L602.2 76.5L603.9 85.5L605.7 88.9L607.4 81.8L609.2 96.6L611 96L612.7 81.2L614.5 79.8L616.2 81.2L618 85.9L619.7 91.3L621.5 86.6L623.2 88.6L625 86.6L626.7 83.2L628.5 80.5L630.2 82.2L632 94.3L633.8 95.3L635.5 95.3L637.3 102.4L639 105.1L640.8 103.4"/></g><circle class="k03-check" data-at="30" cx="114.6" cy="164.9" r="3.5"/><circle class="k03-check" data-at="60" cx="167.2" cy="123.6" r="3.5"/><circle class="k03-check" data-at="90" cx="219.8" cy="49.9" r="3.5"/><circle class="k03-check" data-at="120" cx="272.5" cy="73.4" r="3.5"/><circle class="k03-check" data-at="150" cx="325.1" cy="105.1" r="3.5"/><circle class="k03-check" data-at="180" cx="377.7" cy="117.5" r="3.5"/><circle class="k03-check" data-at="210" cx="430.3" cy="108.1" r="3.5"/><circle class="k03-check" data-at="240" cx="482.9" cy="73.1" r="3.5"/><circle class="k03-check" data-at="270" cx="535.5" cy="89.2" r="3.5"/><circle class="k03-check" data-at="300" cx="588.2" cy="94.3" r="3.5"/><circle class="k03-check" data-at="330" cx="640.8" cy="103.4" r="3.5"/><g class="k03-in" data-at="30"><circle cx="114.6" cy="164.9" r="9"/><text x="114.6" y="169.4" text-anchor="middle">1</text></g><g class="k03-out" data-at="330"><circle cx="640.8" cy="103.4" r="9"/><text x="640.8" y="107.9" text-anchor="middle">1</text></g></svg>
+<svg class="chart__svg chart__svg--s" viewBox="0 0 290 330" width="290" height="330" font-size="13.5" aria-hidden="true" focusable="false"><defs><clipPath id="k03-clip-s"><rect data-clip x="0" y="0" width="290" height="330"/></clipPath></defs><path class="c-grid" d="M54 244.7H282"/><text class="c-m c-num" x="46" y="249.2" text-anchor="end">10,400</text><path class="c-grid" d="M54 136.6H282"/><text class="c-m c-num" x="46" y="141.1" text-anchor="end">10,500</text><path class="c-grid" d="M54 28.5H282"/><text class="c-m c-num" x="46" y="33" text-anchor="end">10,600</text><text class="c-m c-num" x="71.5" y="322" text-anchor="middle">09:00</text><text class="c-m c-num" x="176.8" y="322" text-anchor="middle">12:00</text><text class="c-m c-num" x="282" y="322" text-anchor="end">15:00</text><path class="k03-band" d="M54 172L71.5 142.1L89.1 125.5L106.6 109.9L124.2 113.5L141.7 116.3L159.2 113.3L176.8 111.5L194.3 99.1L211.8 97.2L229.4 86.7L246.9 77.7L246.9 273.6L229.4 264.6L211.8 254.1L194.3 252.2L176.8 239.8L159.2 238L141.7 234.9L124.2 237.8L106.6 241.3L89.1 225.8L71.5 209.2L54 179.3Z"/><path class="k03-edge" d="M54 172L71.5 142.1L89.1 125.5L106.6 109.9L124.2 113.5L141.7 116.3L159.2 113.3L176.8 111.5L194.3 99.1L211.8 97.2L229.4 86.7L246.9 77.7"/><path class="k03-edge" d="M54 179.3L71.5 209.2L89.1 225.8L106.6 241.3L124.2 237.8L141.7 234.9L159.2 238L176.8 239.8L194.3 252.2L211.8 254.1L229.4 264.6L246.9 273.6"/><g clip-path="url(#k03-clip-s)"><path class="k03-price" d="M54 172L54.6 156.3L55.2 144.2L55.8 140.1L56.3 128.5L56.9 123.4L57.5 111.5L58.1 109.6L58.7 95.5L59.3 90.4L59.8 81.5L60.4 87.7L61 88L61.6 102.8L62.2 110.7L62.8 102.6L63.4 96.6L63.9 98L64.5 108.8L65.1 103.4L65.7 99.6L66.3 113.1L66.9 103.1L67.4 101.2L68 109.6L68.6 109.6L69.2 118.5L69.8 115L70.4 126.3L71 124.4L71.5 135.3L72.1 128.8L72.7 133.9L73.3 134.2L73.9 125L74.5 125.3L75 125.8L75.6 135.3L76.2 132.3L76.8 125L77.4 115.5L78 118.5L78.6 122.8L79.1 128.5L79.7 129.9L80.3 140.1L80.9 133.1L81.5 127.2L82.1 114.2L82.6 109L83.2 109.6L83.8 96.3L84.4 95.3L85 98.8L85.6 95.8L86.2 103.6L86.7 102L87.3 100.9L87.9 105L88.5 102.8L89.1 102L89.7 99.3L90.2 92.8L90.8 86.9L91.4 82.6L92 80.4L92.6 78.8L93.2 67.2L93.8 60.9L94.3 68L94.9 60.1L95.5 51.8L96.1 53.6L96.7 45.8L97.3 48.2L97.8 49.9L98.4 40.4L99 40.9L99.6 44.7L100.2 48.5L100.8 42.8L101.4 38.2L101.9 40.7L102.5 39.1L103.1 32.8L103.7 42.8L104.3 40.4L104.9 37.2L105.4 39.6L106 39.9L106.6 42.8L107.2 51.2L107.8 53.9L108.4 47.2L109 47.4L109.5 40.7L110.1 36.9L110.7 34.5L111.3 36.6L111.9 33.6L112.5 36.9L113 35.3L113.6 33.9L114.2 32.3L114.8 41.2L115.4 42.3L116 39.3L116.6 53.4L117.1 52.3L117.7 52.3L118.3 49.3L118.9 49L119.5 51.5L120.1 59L120.6 65.8L121.2 73.4L121.8 78L122.4 76.6L123 75.5L123.6 74.2L124.2 61.8L124.7 63.9L125.3 71.2L125.9 75L126.5 77.7L127.1 83.1L127.7 91.7L128.2 94.5L128.8 96.1L129.4 84.7L130 85L130.6 86.1L131.2 88.2L131.8 88L132.3 83.9L132.9 93.4L133.5 93.9L134.1 98.8L134.7 103.6L135.3 101.5L135.8 99.3L136.4 105L137 105.3L137.6 98.2L138.2 101.5L138.8 97.7L139.4 95.3L139.9 100.9L140.5 98.8L141.1 94.7L141.7 87.2L142.3 85L142.9 86.1L143.4 88.5L144 92.3L144.6 96.9L145.2 105.8L145.8 93.1L146.4 97.4L147 99.3L147.5 97.4L148.1 89.9L148.7 90.9L149.3 93.1L149.9 98L150.5 95.5L151 105L151.6 106.6L152.2 105.8L152.8 109.3L153.4 106.1L154 103.6L154.6 102.8L155.1 99.6L155.7 97.4L156.3 97.7L156.9 101.2L157.5 102.8L158.1 99.6L158.6 98.5L159.2 97.2L159.8 100.7L160.4 99.6L161 96.6L161.6 90.9L162.2 85L162.7 86.6L163.3 82L163.9 80.9L164.5 76.9L165.1 75L165.7 77.2L166.2 82.8L166.8 80.7L167.4 82L168 85.8L168.6 82.3L169.2 85.8L169.8 85.8L170.3 86.9L170.9 90.7L171.5 87.7L172.1 89.6L172.7 93.1L173.3 95.8L173.8 90.9L174.4 95.5L175 90.1L175.6 85.3L176.2 88.5L176.8 89.6L177.4 90.4L177.9 92.8L178.5 95L179.1 93.6L179.7 88.2L180.3 86.3L180.9 89.3L181.4 91.2L182 88L182.6 88.8L183.2 92.8L183.8 95L184.4 93.4L185 92L185.5 92L186.1 92L186.7 88.2L187.3 89.9L187.9 88.2L188.5 88.5L189 84.5L189.6 79.3L190.2 82L190.8 76.9L191.4 72.6L192 65.3L192.6 61.2L193.1 63.4L193.7 61.5L194.3 61.5L194.9 58.8L195.5 58.2L196.1 64.2L196.6 64.2L197.2 56.9L197.8 59L198.4 60.9L199 67.7L199.6 69.3L200.2 66.9L200.7 70.1L201.3 73.6L201.9 77.4L202.5 71.2L203.1 67.2L203.7 71.7L204.2 67.4L204.8 68.8L205.4 78.8L206 69.9L206.6 72.3L207.2 75L207.8 75.8L208.3 72.8L208.9 67.7L209.5 70.1L210.1 71.5L210.7 72.3L211.3 72.8L211.8 74.5L212.4 75.3L213 72.6L213.6 71.5L214.2 71.5L214.8 76.6L215.4 72.6L215.9 79L216.5 76.1L217.1 75L217.7 73.4L218.3 67.4L218.9 63.9L219.4 63.9L220 74.7L220.6 74.5L221.2 74.7L221.8 76.6L222.4 72L223 74.2L223.5 78.2L224.1 73.9L224.7 77.4L225.3 81.7L225.9 82.8L226.5 86.1L227 92L227.6 90.1L228.2 91.7L228.8 85.3L229.4 78.5L230 85.8L230.6 75.3L231.1 74.7L231.7 67.4L232.3 68.2L232.9 66.9L233.5 70.4L234.1 64.2L234.6 71.5L235.2 74.2L235.8 68.5L236.4 80.4L237 79.9L237.6 68L238.2 66.9L238.7 68L239.3 71.7L239.9 76.1L240.5 72.3L241.1 73.9L241.7 72.3L242.2 69.6L242.8 67.4L243.4 68.8L244 78.5L244.6 79.3L245.2 79.3L245.8 85L246.3 87.2L246.9 85.8L247.5 85.5L248.1 92.3L248.7 95L249.3 92.3L249.8 101.5L250.4 95.8L251 100.1L251.6 99.3L252.2 109.3L252.8 117.7L253.4 109.6L253.9 105.8L254.5 99L255.1 99.9L255.7 105L256.3 117.7L256.9 114.2L257.4 118.2L258 116.1L258.6 119.9L259.2 118.2L259.8 118L260.4 107.4L261 113.9L261.5 112.6L262.1 118.5L262.7 108.2L263.3 116.3L263.9 125.3L264.5 120.4L265 120.7L265.6 118.8L266.2 101.5L266.8 86.3L267.4 91.7L268 89.6L268.6 92.6L269.1 102.6L269.7 96.3L270.3 96.9L270.9 98.2L271.5 114.2L272.1 125.8L272.6 123.9L273.2 118.8L273.8 107.7L274.4 104.2L275 90.1L275.6 87.2L276.2 97.2L276.7 84.5L277.3 81.7L277.9 72.8L278.5 62.3L279.1 55.5L279.7 52.8L280.2 56.6L280.8 52L281.4 36.3L282 29.6"/><path class="k03-held" d="M71.5 135.3L72.1 128.8L72.7 133.9L73.3 134.2L73.9 125L74.5 125.3L75 125.8L75.6 135.3L76.2 132.3L76.8 125L77.4 115.5L78 118.5L78.6 122.8L79.1 128.5L79.7 129.9L80.3 140.1L80.9 133.1L81.5 127.2L82.1 114.2L82.6 109L83.2 109.6L83.8 96.3L84.4 95.3L85 98.8L85.6 95.8L86.2 103.6L86.7 102L87.3 100.9L87.9 105L88.5 102.8L89.1 102L89.7 99.3L90.2 92.8L90.8 86.9L91.4 82.6L92 80.4L92.6 78.8L93.2 67.2L93.8 60.9L94.3 68L94.9 60.1L95.5 51.8L96.1 53.6L96.7 45.8L97.3 48.2L97.8 49.9L98.4 40.4L99 40.9L99.6 44.7L100.2 48.5L100.8 42.8L101.4 38.2L101.9 40.7L102.5 39.1L103.1 32.8L103.7 42.8L104.3 40.4L104.9 37.2L105.4 39.6L106 39.9L106.6 42.8L107.2 51.2L107.8 53.9L108.4 47.2L109 47.4L109.5 40.7L110.1 36.9L110.7 34.5L111.3 36.6L111.9 33.6L112.5 36.9L113 35.3L113.6 33.9L114.2 32.3L114.8 41.2L115.4 42.3L116 39.3L116.6 53.4L117.1 52.3L117.7 52.3L118.3 49.3L118.9 49L119.5 51.5L120.1 59L120.6 65.8L121.2 73.4L121.8 78L122.4 76.6L123 75.5L123.6 74.2L124.2 61.8L124.7 63.9L125.3 71.2L125.9 75L126.5 77.7L127.1 83.1L127.7 91.7L128.2 94.5L128.8 96.1L129.4 84.7L130 85L130.6 86.1L131.2 88.2L131.8 88L132.3 83.9L132.9 93.4L133.5 93.9L134.1 98.8L134.7 103.6L135.3 101.5L135.8 99.3L136.4 105L137 105.3L137.6 98.2L138.2 101.5L138.8 97.7L139.4 95.3L139.9 100.9L140.5 98.8L141.1 94.7L141.7 87.2L142.3 85L142.9 86.1L143.4 88.5L144 92.3L144.6 96.9L145.2 105.8L145.8 93.1L146.4 97.4L147 99.3L147.5 97.4L148.1 89.9L148.7 90.9L149.3 93.1L149.9 98L150.5 95.5L151 105L151.6 106.6L152.2 105.8L152.8 109.3L153.4 106.1L154 103.6L154.6 102.8L155.1 99.6L155.7 97.4L156.3 97.7L156.9 101.2L157.5 102.8L158.1 99.6L158.6 98.5L159.2 97.2L159.8 100.7L160.4 99.6L161 96.6L161.6 90.9L162.2 85L162.7 86.6L163.3 82L163.9 80.9L164.5 76.9L165.1 75L165.7 77.2L166.2 82.8L166.8 80.7L167.4 82L168 85.8L168.6 82.3L169.2 85.8L169.8 85.8L170.3 86.9L170.9 90.7L171.5 87.7L172.1 89.6L172.7 93.1L173.3 95.8L173.8 90.9L174.4 95.5L175 90.1L175.6 85.3L176.2 88.5L176.8 89.6L177.4 90.4L177.9 92.8L178.5 95L179.1 93.6L179.7 88.2L180.3 86.3L180.9 89.3L181.4 91.2L182 88L182.6 88.8L183.2 92.8L183.8 95L184.4 93.4L185 92L185.5 92L186.1 92L186.7 88.2L187.3 89.9L187.9 88.2L188.5 88.5L189 84.5L189.6 79.3L190.2 82L190.8 76.9L191.4 72.6L192 65.3L192.6 61.2L193.1 63.4L193.7 61.5L194.3 61.5L194.9 58.8L195.5 58.2L196.1 64.2L196.6 64.2L197.2 56.9L197.8 59L198.4 60.9L199 67.7L199.6 69.3L200.2 66.9L200.7 70.1L201.3 73.6L201.9 77.4L202.5 71.2L203.1 67.2L203.7 71.7L204.2 67.4L204.8 68.8L205.4 78.8L206 69.9L206.6 72.3L207.2 75L207.8 75.8L208.3 72.8L208.9 67.7L209.5 70.1L210.1 71.5L210.7 72.3L211.3 72.8L211.8 74.5L212.4 75.3L213 72.6L213.6 71.5L214.2 71.5L214.8 76.6L215.4 72.6L215.9 79L216.5 76.1L217.1 75L217.7 73.4L218.3 67.4L218.9 63.9L219.4 63.9L220 74.7L220.6 74.5L221.2 74.7L221.8 76.6L222.4 72L223 74.2L223.5 78.2L224.1 73.9L224.7 77.4L225.3 81.7L225.9 82.8L226.5 86.1L227 92L227.6 90.1L228.2 91.7L228.8 85.3L229.4 78.5L230 85.8L230.6 75.3L231.1 74.7L231.7 67.4L232.3 68.2L232.9 66.9L233.5 70.4L234.1 64.2L234.6 71.5L235.2 74.2L235.8 68.5L236.4 80.4L237 79.9L237.6 68L238.2 66.9L238.7 68L239.3 71.7L239.9 76.1L240.5 72.3L241.1 73.9L241.7 72.3L242.2 69.6L242.8 67.4L243.4 68.8L244 78.5L244.6 79.3L245.2 79.3L245.8 85L246.3 87.2L246.9 85.8"/></g><circle class="k03-check" data-at="30" cx="71.5" cy="135.3" r="3.5"/><circle class="k03-check" data-at="60" cx="89.1" cy="102" r="3.5"/><circle class="k03-check" data-at="90" cx="106.6" cy="42.8" r="3.5"/><circle class="k03-check" data-at="120" cx="124.2" cy="61.8" r="3.5"/><circle class="k03-check" data-at="150" cx="141.7" cy="87.2" r="3.5"/><circle class="k03-check" data-at="180" cx="159.2" cy="97.2" r="3.5"/><circle class="k03-check" data-at="210" cx="176.8" cy="89.6" r="3.5"/><circle class="k03-check" data-at="240" cx="194.3" cy="61.5" r="3.5"/><circle class="k03-check" data-at="270" cx="211.8" cy="74.5" r="3.5"/><circle class="k03-check" data-at="300" cx="229.4" cy="78.5" r="3.5"/><circle class="k03-check" data-at="330" cx="246.9" cy="85.8" r="3.5"/><g class="k03-in" data-at="30"><circle cx="71.5" cy="135.3" r="9"/><text x="71.5" y="139.8" text-anchor="middle">1</text></g><g class="k03-out" data-at="330"><circle cx="246.9" cy="85.8" r="9"/><text x="246.9" y="90.3" text-anchor="middle">1</text></g></svg>
+          </div>
+          <p class="k03-note"><strong>These prices are made up.</strong> They have trends that last for hours, which suits this rule, so its gains here say nothing about real prices. <span id="k03-example">I chose this first day because the two versions part ways on it. </span>I left out costs. An order fills at the next minute’s opening price. <span translate="no">K03</span>’s stop is so far away that these days almost never reach it. Times are Chicago time.</p>
+        </div>
+
+        <div class="tool__result k03-result">
+          <p id="k03-summary" aria-live="polite">Over this whole made-up day, K03 made one trade and gained 45.75 points before costs. Its fixed stop, 316.00 points below the entry, was not reached.</p>
+          <div class="table-scroll" id="k03-table" tabindex="0" role="region" aria-label="Trades on this made-up day">
+            <table class="table">
+              <thead><tr><th scope="col">Trade</th><th scope="col">In</th><th scope="col">Out</th><th scope="col">Why it left</th><th scope="col" class="num">Points</th></tr></thead>
+              <tbody id="k03-rows"><tr><th scope="row">1, long</th><td>09:00</td><td>14:00</td><td>Back inside the band</td><td class="num">+45.75</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section"><div class="wrap split">
+    <div class="section-head"><h2>S1 follows the paper more closely</h2></div>
+    <div class="stack">
+      <div class="prose">
+        <p>K03 came first. It left out two parts of the paper: leaving at the VWAP, which is the volume-weighted average price since the open, and entering again on the same day. It also added a stop of its own. S1 has both parts and no stop. The paper also changes the size of its trades from day to day, and neither version does.</p>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="K03 and S1 compared">
+        <table class="table">
+          <thead><tr><th scope="col">Rule</th><th scope="col" translate="no">K03</th><th scope="col" translate="no">S1</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Trades a day</th><td>One at most</td><td>Can be more than one</td></tr>
+            <tr><th scope="row">Leaves when</th><td>The price is back inside the band</td><td>The price is back inside the band, or back at the VWAP</td></tr>
+            <tr><th scope="row">Fixed stop</th><td>Yes, at three times the usual move of a day</td><td>No</td></tr>
+            <tr><th scope="row">Enters again</th><td>No</td><td>Yes, outside the band and beyond the VWAP</td></tr>
+            <tr><th scope="row">Checks</th><td>09:00 to 14:00</td><td>09:00 to 14:30</td></tr>
+            <tr><th scope="row">Always out by</th><td>14:58</td><td>15:00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="section section--field"><div class="wrap">
+    <div class="split">
+      <h2>Both made money in the backtest</h2>
+      <div class="prose">
+        <p>I ran both on Nasdaq-100 futures prices from June 2010 to February 2024, one contract at a time. S1 made 2,455 trades and K03 made 1,986. Their daily results correlate at 0.86, so I count them as one idea and not two.</p>
+      </div>
+    </div>
+    <div class="grid grid--2 k03-charts">
+<figure class="figure" id="chart-k03-net" aria-labelledby="chart-k03-net-title">
+<h3 class="figure__title" id="chart-k03-net-title">Worse fills cut the profit, but do not erase it</h3>
+<div class="figure__plot"><div class="chart">
+<svg class="chart__svg chart__svg--m" viewBox="0 0 680 166" width="680" height="166" font-size="15" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><path class="c-key1" d="M0 2H10Q14 2 14 6V10Q14 14 10 14H0Z"/><text class="c-n" x="22" y="13">S1</text><path class="c-key2" d="M60 2H70Q74 2 74 6V10Q74 14 70 14H60Z"/><text class="c-n" x="82" y="13">K03</text><path class="c-axis" d="M150 28L150 74"/><text x="0" y="56"><tspan class="c-b">No extra tick</tspan></text><path class="c-bar1" d="M150 36H586Q590 36 590 40V46Q590 50 586 50H150Z"/><text class="c-n c-num" x="598" y="48">$80.43</text><path class="c-bar2" d="M150 52H538.13Q542.13 52 542.13 56V62Q542.13 66 538.13 66H150Z"/><text class="c-n c-num" x="550.13" y="64">$71.68</text><path class="c-axis" d="M150 73L150 119"/><text x="0" y="101"><tspan class="c-b">One extra tick</tspan></text><path class="c-bar1" d="M150 81H531.29Q535.29 81 535.29 85V91Q535.29 95 531.29 95H150Z"/><text class="c-n c-num" x="543.29" y="93">$70.43</text><path class="c-bar2" d="M150 97H483.43Q487.43 97 487.43 101V107Q487.43 111 483.43 111H150Z"/><text class="c-n c-num" x="495.43" y="109">$61.68</text><path class="c-axis" d="M150 118L150 164"/><text x="0" y="146"><tspan class="c-b">Two extra ticks</tspan></text><path class="c-bar1" d="M150 126H476.59Q480.59 126 480.59 130V136Q480.59 140 476.59 140H150Z"/><text class="c-n c-num" x="488.59" y="138">$60.43</text><path class="c-bar2" d="M150 142H428.72Q432.72 142 432.72 146V152Q432.72 156 428.72 156H150Z"/><text class="c-n c-num" x="440.72" y="154">$51.68</text></svg>
+<svg class="chart__svg chart__svg--s" viewBox="0 0 350 228" width="350" height="228" font-size="13.5" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><path class="c-key1" d="M0 2H10Q14 2 14 6V10Q14 14 10 14H0Z"/><text class="c-n" x="22" y="13">S1</text><path class="c-key2" d="M60 2H70Q74 2 74 6V10Q74 14 70 14H60Z"/><text class="c-n" x="82" y="13">K03</text><path class="c-axis" d="M0 55L0 89"/><text x="0" y="48"><tspan class="c-b">No extra tick</tspan></text><path class="c-bar1" d="M0 58H276Q280 58 280 62V67Q280 71 276 71H0Z"/><text class="c-n c-num" x="288" y="69.5">$80.43</text><path class="c-bar2" d="M0 73H245.54Q249.54 73 249.54 77V82Q249.54 86 245.54 86H0Z"/><text class="c-n c-num" x="257.54" y="84.5">$71.68</text><path class="c-axis" d="M0 121L0 155"/><text x="0" y="114"><tspan class="c-b">One extra tick</tspan></text><path class="c-bar1" d="M0 124H241.19Q245.19 124 245.19 128V133Q245.19 137 241.19 137H0Z"/><text class="c-n c-num" x="253.19" y="135.5">$70.43</text><path class="c-bar2" d="M0 139H210.73Q214.73 139 214.73 143V148Q214.73 152 210.73 152H0Z"/><text class="c-n c-num" x="222.73" y="150.5">$61.68</text><path class="c-axis" d="M0 187L0 221"/><text x="0" y="180"><tspan class="c-b">Two extra ticks</tspan></text><path class="c-bar1" d="M0 190H206.37Q210.37 190 210.37 194V199Q210.37 203 206.37 203H0Z"/><text class="c-n c-num" x="218.37" y="201.5">$60.43</text><path class="c-bar2" d="M0 205H175.91Q179.91 205 179.91 209V214Q179.91 218 175.91 218H0Z"/><text class="c-n c-num" x="187.91" y="216.5">$51.68</text></svg>
+</div><p class="vh">Net result a trade, S1 then K03. No extra tick: $80.43 and $71.68. One extra tick: $70.43 and $61.68. Two extra ticks: $60.43 and $51.68.</p></div>
+<p class="figure__caption">Net result a trade, after commission and measured slippage, the gap between the price expected and the price paid. A tick is the smallest price step. One extra tick on the way in and one on the way out cost $10 a trade.</p>
+<details class="figure__data"><summary>Show data<span class="vh"> for “Worse fills cut the profit, but do not erase it”</span></summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data for “Worse fills cut the profit, but do not erase it”"><table class="table"><thead><tr><th scope="col">Slippage added on each side</th><th scope="col" class="num">S1</th><th scope="col" class="num">K03</th></tr></thead>
+<tbody><tr><th scope="row">No extra tick</th><td class="num">$80.43</td><td class="num">$71.68</td></tr>
+<tr><th scope="row">One extra tick</th><td class="num">$70.43</td><td class="num">$61.68</td></tr>
+<tr><th scope="row">Two extra ticks</th><td class="num">$60.43</td><td class="num">$51.68</td></tr></tbody></table></div></details>
+</figure>
+<figure class="figure" id="chart-k03-periods" aria-labelledby="chart-k03-periods-title">
+<h3 class="figure__title" id="chart-k03-periods-title">Most of the profit is recent</h3>
+<div class="figure__plot"><div class="chart">
+<svg class="chart__svg chart__svg--m" viewBox="0 0 680 256" width="680" height="256" font-size="15" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><path class="c-key1" d="M0 2H10Q14 2 14 6V10Q14 14 10 14H0Z"/><text class="c-n" x="22" y="13">S1</text><path class="c-key2" d="M60 2H70Q74 2 74 6V10Q74 14 70 14H60Z"/><text class="c-n" x="82" y="13">K03</text><path class="c-axis" d="M205 28L205 74"/><text x="0" y="56"><tspan class="c-b">Period 1</tspan> <tspan class="c-m" dx="3">oldest</tspan></text><path class="c-bar1" d="M205 36H205Q202.6 36 202.6 38.4V47.6Q202.6 50 205 50H205Z"/><text class="c-n c-num" x="195.6" y="48" text-anchor="end">−$646</text><path class="c-bar2" d="M205 52H188.09Q184.09 52 184.09 56V62Q184.09 66 188.09 66H205Z"/><text class="c-n c-num" x="177.09" y="64" text-anchor="end">−$5,636</text><path class="c-axis" d="M205 73L205 119"/><text x="0" y="101"><tspan class="c-b">Period 2</tspan></text><path class="c-bar1" d="M205 81H224.37Q228.37 81 228.37 85V91Q228.37 95 224.37 95H205Z"/><text class="c-n c-num" x="236.37" y="93">$6,298</text><path class="c-bar2" d="M205 97H219.34Q223.34 97 223.34 101V107Q223.34 111 219.34 111H205Z"/><text class="c-n c-num" x="231.34" y="109">$4,941</text><path class="c-axis" d="M205 118L205 164"/><text x="0" y="146"><tspan class="c-b">Period 3</tspan></text><path class="c-bar1" d="M205 126H287.92Q291.92 126 291.92 130V136Q291.92 140 287.92 140H205Z"/><text class="c-n c-num" x="299.92" y="138">$23,424</text><path class="c-bar2" d="M205 142H266.36Q270.36 142 270.36 146V152Q270.36 156 266.36 156H205Z"/><text class="c-n c-num" x="278.36" y="154">$17,613</text><path class="c-axis" d="M205 163L205 209"/><text x="0" y="191"><tspan class="c-b">Period 4</tspan></text><path class="c-bar1" d="M205 171H440.82Q444.82 171 444.82 175V181Q444.82 185 440.82 185H205Z"/><text class="c-n c-num" x="452.82" y="183">$64,626</text><path class="c-bar2" d="M205 187H405.47Q409.47 187 409.47 191V197Q409.47 201 405.47 201H205Z"/><text class="c-n c-num" x="417.47" y="199">$55,100</text><path class="c-axis" d="M205 208L205 254"/><text x="0" y="236"><tspan class="c-b">Period 5</tspan> <tspan class="c-m" dx="3">newest</tspan></text><path class="c-bar1" d="M205 216H586Q590 216 590 220V226Q590 230 586 230H205Z"/><text class="c-n c-num" x="598" y="228">$103,750</text><path class="c-bar2" d="M205 232H461.99Q465.99 232 465.99 236V242Q465.99 246 461.99 246H205Z"/><text class="c-n c-num" x="473.99" y="244">$70,333</text></svg>
+<svg class="chart__svg chart__svg--s" viewBox="0 0 350 360" width="350" height="360" font-size="13.5" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><path class="c-key1" d="M0 2H10Q14 2 14 6V10Q14 14 10 14H0Z"/><text class="c-n" x="22" y="13">S1</text><path class="c-key2" d="M60 2H70Q74 2 74 6V10Q74 14 70 14H60Z"/><text class="c-n" x="82" y="13">K03</text><path class="c-axis" d="M86 55L86 89"/><text x="0" y="48"><tspan class="c-b">Period 1</tspan> <tspan class="c-m" dx="3">oldest</tspan></text><path class="c-bar1" d="M86 58H86Q84.89 58 84.89 59.11V69.89Q84.89 71 86 71H86Z"/><text class="c-n c-num" x="77.89" y="69.5" text-anchor="end">−$646</text><path class="c-bar2" d="M86 73H80.33Q76.33 73 76.33 77V82Q76.33 86 80.33 86H86Z"/><text class="c-n c-num" x="69.33" y="84.5" text-anchor="end">−$5,636</text><path class="c-axis" d="M86 121L86 155"/><text x="0" y="114"><tspan class="c-b">Period 2</tspan></text><path class="c-bar1" d="M86 124H92.81Q96.81 124 96.81 128V133Q96.81 137 92.81 137H86Z"/><text class="c-n c-num" x="104.81" y="135.5">$6,298</text><path class="c-bar2" d="M86 139H90.48Q94.48 139 94.48 143V148Q94.48 152 90.48 152H86Z"/><text class="c-n c-num" x="102.48" y="150.5">$4,941</text><path class="c-axis" d="M86 187L86 221"/><text x="0" y="180"><tspan class="c-b">Period 3</tspan></text><path class="c-bar1" d="M86 190H122.19Q126.19 190 126.19 194V199Q126.19 203 122.19 203H86Z"/><text class="c-n c-num" x="134.19" y="201.5">$23,424</text><path class="c-bar2" d="M86 205H112.22Q116.22 205 116.22 209V214Q116.22 218 112.22 218H86Z"/><text class="c-n c-num" x="124.22" y="216.5">$17,613</text><path class="c-axis" d="M86 253L86 287"/><text x="0" y="246"><tspan class="c-b">Period 4</tspan></text><path class="c-bar1" d="M86 256H192.88Q196.88 256 196.88 260V265Q196.88 269 192.88 269H86Z"/><text class="c-n c-num" x="204.88" y="267.5">$64,626</text><path class="c-bar2" d="M86 271H176.53Q180.53 271 180.53 275V280Q180.53 284 176.53 284H86Z"/><text class="c-n c-num" x="188.53" y="282.5">$55,100</text><path class="c-axis" d="M86 319L86 353"/><text x="0" y="312"><tspan class="c-b">Period 5</tspan> <tspan class="c-m" dx="3">newest</tspan></text><path class="c-bar1" d="M86 322H260Q264 322 264 326V331Q264 335 260 335H86Z"/><text class="c-n c-num" x="272" y="333.5">$103,750</text><path class="c-bar2" d="M86 337H202.67Q206.67 337 206.67 341V346Q206.67 350 202.67 350H86Z"/><text class="c-n c-num" x="214.67" y="348.5">$70,333</text></svg>
+</div><p class="vh">Backtested net result, S1 then K03, oldest period first. Period 1: a loss of $646 and a loss of $5,636. Period 2: $6,298 and $4,941. Period 3: $23,424 and $17,613. Period 4: $64,626 and $55,100. Period 5: $103,750 and $70,333.</p></div>
+<p class="figure__caption">Net result in five periods of equal length, in time order, with no extra tick. The last two periods hold about 85 percent of S1’s profit and 88 percent of K03’s.</p>
+<details class="figure__data"><summary>Show data<span class="vh"> for “Most of the profit is recent”</span></summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data for “Most of the profit is recent”"><table class="table"><thead><tr><th scope="col">Period, oldest first</th><th scope="col" class="num">S1</th><th scope="col" class="num">K03</th></tr></thead>
+<tbody><tr><th scope="row">Period 1</th><td class="num">−$646</td><td class="num">−$5,636</td></tr>
+<tr><th scope="row">Period 2</th><td class="num">$6,298</td><td class="num">$4,941</td></tr>
+<tr><th scope="row">Period 3</th><td class="num">$23,424</td><td class="num">$17,613</td></tr>
+<tr><th scope="row">Period 4</th><td class="num">$64,626</td><td class="num">$55,100</td></tr>
+<tr><th scope="row">Period 5</th><td class="num">$103,750</td><td class="num">$70,333</td></tr></tbody></table></div></details>
+</figure>
+    </div>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div class="split">
+      <h2>Neither passed</h2>
+      <div class="prose">
+        <p>A Sharpe ratio is the average return divided by how much returns swing, here over a year. The more ideas I try, the better the best one looks by luck, so I use two corrections.</p>
+        <p>The haircut lowers the Sharpe ratio because this idea was one of 21 candidates in the stage that first tested it. The deflated Sharpe ratio runs from 0 to 1. It says how surely a result beats the best of 1,076 lucky tries. By my own calculation, the best of that many independent tries with no edge, all on the same 14 years, would still show a yearly Sharpe ratio of about 0.87.</p>
+      </div>
+    </div>
+    <div class="grid grid--2 k03-charts">
+<figure class="figure" id="chart-k03-haircut" aria-labelledby="chart-k03-haircut-title">
+<h3 class="figure__title" id="chart-k03-haircut-title">The haircut puts S1 under the bar</h3>
+<div class="figure__plot"><div class="chart">
+<svg class="chart__svg chart__svg--m" viewBox="0 0 680 212" width="680" height="212" font-size="15" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><circle class="c-pt2" cx="7" cy="9" r="5"/><text class="c-n" x="20" y="14">Before the haircut</text><circle class="c-pt1" cx="177" cy="9" r="6"/><text class="c-n" x="190" y="14">After</text><path class="c-grid" d="M110 184L668 184"/><path class="c-axis" d="M110 177L110 184"/><text class="c-m c-num" x="110" y="204" text-anchor="middle">0</text><path class="c-axis" d="M221.6 177L221.6 184"/><text class="c-m c-num" x="221.6" y="204" text-anchor="middle">0.2</text><path class="c-axis" d="M333.2 177L333.2 184"/><text class="c-m c-num" x="333.2" y="204" text-anchor="middle">0.4</text><path class="c-axis" d="M444.8 177L444.8 184"/><text class="c-m c-num" x="444.8" y="204" text-anchor="middle">0.6</text><path class="c-axis" d="M556.4 177L556.4 184"/><text class="c-m c-num" x="556.4" y="204" text-anchor="middle">0.8</text><path class="c-axis" d="M668 177L668 184"/><text class="c-m c-num" x="668" y="204" text-anchor="end">1.0</text><path class="c-target" d="M556.4 52L556.4 184"/><text class="c-n" x="556.4" y="45" text-anchor="middle">needed 0.80</text><text class="c-b" x="0" y="79">S1</text><path class="c-bar-line" d="M487.54 74L625.87 74"/><circle class="c-pt1" cx="487.54" cy="74" r="7"/><circle class="c-pt2" cx="625.87" cy="74" r="6"/><text class="c-b c-num" x="474.54" y="79" text-anchor="end">0.68</text><text class="c-n c-num" x="637.87" y="79">0.92</text><text class="c-b" x="0" y="145">K03</text><path class="c-bar-line" d="M322.77 140L509.86 140"/><circle class="c-pt1" cx="322.77" cy="140" r="7"/><circle class="c-pt2" cx="509.86" cy="140" r="6"/><text class="c-b c-num" x="309.77" y="145" text-anchor="end">0.38</text><text class="c-n c-num" x="509.86" y="164" text-anchor="middle">0.72</text></svg>
+<svg class="chart__svg chart__svg--s" viewBox="0 0 350 246" width="350" height="246" font-size="13.5" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><circle class="c-pt2" cx="7" cy="9" r="5"/><text class="c-n" x="20" y="14">Before the haircut</text><circle class="c-pt1" cx="177" cy="9" r="6"/><text class="c-n" x="190" y="14">After</text><path class="c-grid" d="M4 218L304 218"/><path class="c-axis" d="M4 211L4 218"/><text class="c-m c-num" x="4" y="238" text-anchor="middle">0</text><path class="c-axis" d="M64 211L64 218"/><text class="c-m c-num" x="64" y="238" text-anchor="middle">0.2</text><path class="c-axis" d="M124 211L124 218"/><text class="c-m c-num" x="124" y="238" text-anchor="middle">0.4</text><path class="c-axis" d="M184 211L184 218"/><text class="c-m c-num" x="184" y="238" text-anchor="middle">0.6</text><path class="c-axis" d="M244 211L244 218"/><text class="c-m c-num" x="244" y="238" text-anchor="middle">0.8</text><path class="c-axis" d="M304 211L304 218"/><text class="c-m c-num" x="304" y="238" text-anchor="end">1.0</text><path class="c-target" d="M244 70L244 218"/><text class="c-n" x="244" y="63" text-anchor="middle">needed 0.80</text><text class="c-b" x="0" y="79">S1</text><path class="c-bar-line" d="M206.98 92L281.35 92"/><circle class="c-pt1" cx="206.98" cy="92" r="7"/><circle class="c-pt2" cx="281.35" cy="92" r="6"/><text class="c-b c-num" x="193.98" y="97" text-anchor="end">0.68</text><text class="c-n c-num" x="293.35" y="97">0.92</text><text class="c-b" x="0" y="161">K03</text><path class="c-bar-line" d="M118.39 174L218.98 174"/><circle class="c-pt1" cx="118.39" cy="174" r="7"/><circle class="c-pt2" cx="218.98" cy="174" r="6"/><text class="c-b c-num" x="105.39" y="179" text-anchor="end">0.38</text><text class="c-n c-num" x="218.98" y="198" text-anchor="middle">0.72</text></svg>
+</div><p class="vh">Yearly Sharpe ratio before and after the haircut, against the 0.80 that S1 needed. S1: 0.92 before, 0.68 after. K03: 0.72 before, 0.38 after.</p></div>
+<p class="figure__caption">Yearly Sharpe ratio with one extra tick a side. I wrote the 0.80 bar down before S1 ran. K03 is older, and is shown against the same bar.</p>
+<details class="figure__data"><summary>Show data<span class="vh"> for “The haircut puts S1 under the bar”</span></summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data for “The haircut puts S1 under the bar”"><table class="table"><thead><tr><th scope="col">Version</th><th scope="col" class="num">Before</th><th scope="col" class="num">After</th><th scope="col" class="num">Needed</th></tr></thead>
+<tbody><tr><th scope="row">S1</th><td class="num">0.92</td><td class="num">0.68</td><td class="num">0.80</td></tr>
+<tr><th scope="row">K03</th><td class="num">0.72</td><td class="num">0.38</td><td class="num">0.80</td></tr></tbody></table></div></details>
+</figure>
+<figure class="figure" id="chart-k03-deflated" aria-labelledby="chart-k03-deflated-title">
+<h3 class="figure__title" id="chart-k03-deflated-title">Neither reaches the bar for 1,076 tries</h3>
+<div class="figure__plot"><div class="chart">
+<svg class="chart__svg chart__svg--m" viewBox="0 0 680 212" width="680" height="212" font-size="15" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><path class="c-grid" d="M110 184L668 184"/><path class="c-axis" d="M110 177L110 184"/><text class="c-m c-num" x="110" y="204" text-anchor="middle">0</text><path class="c-axis" d="M221.6 177L221.6 184"/><text class="c-m c-num" x="221.6" y="204" text-anchor="middle">0.2</text><path class="c-axis" d="M333.2 177L333.2 184"/><text class="c-m c-num" x="333.2" y="204" text-anchor="middle">0.4</text><path class="c-axis" d="M444.8 177L444.8 184"/><text class="c-m c-num" x="444.8" y="204" text-anchor="middle">0.6</text><path class="c-axis" d="M556.4 177L556.4 184"/><text class="c-m c-num" x="556.4" y="204" text-anchor="middle">0.8</text><path class="c-axis" d="M668 177L668 184"/><text class="c-m c-num" x="668" y="204" text-anchor="end">1.0</text><text class="c-n" x="668" y="45" text-anchor="end">needed 0.95</text><path class="c-track" d="M110 65H640.1V83H110Z"/><path class="c-bar1" d="M110 65H532.7Q536.7 65 536.7 69V79Q536.7 83 532.7 83H110Z"/><path class="c-target" d="M640.1 59L640.1 89"/><text class="c-b" x="0" y="79">S1</text><text class="c-b c-num" x="545.7" y="79">0.76</text><path class="c-track" d="M110 131H640.1V149H110Z"/><path class="c-bar2" d="M110 131H346.55Q350.55 131 350.55 135V145Q350.55 149 346.55 149H110Z"/><path class="c-target" d="M640.1 125L640.1 155"/><text class="c-b" x="0" y="145">K03</text><text class="c-b c-num" x="359.55" y="145">0.43</text></svg>
+<svg class="chart__svg chart__svg--s" viewBox="0 0 350 246" width="350" height="246" font-size="13.5" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><path class="c-grid" d="M4 218L344 218"/><path class="c-axis" d="M4 211L4 218"/><text class="c-m c-num" x="4" y="238" text-anchor="middle">0</text><path class="c-axis" d="M72 211L72 218"/><text class="c-m c-num" x="72" y="238" text-anchor="middle">0.2</text><path class="c-axis" d="M140 211L140 218"/><text class="c-m c-num" x="140" y="238" text-anchor="middle">0.4</text><path class="c-axis" d="M208 211L208 218"/><text class="c-m c-num" x="208" y="238" text-anchor="middle">0.6</text><path class="c-axis" d="M276 211L276 218"/><text class="c-m c-num" x="276" y="238" text-anchor="middle">0.8</text><path class="c-axis" d="M344 211L344 218"/><text class="c-m c-num" x="344" y="238" text-anchor="end">1.0</text><text class="c-n" x="344" y="65" text-anchor="end">needed 0.95</text><path class="c-track" d="M4 85H327V99H4Z"/><path class="c-bar1" d="M4 85H260Q264 85 264 89V95Q264 99 260 99H4Z"/><path class="c-target" d="M327 79L327 105"/><text class="c-b" x="0" y="76">S1</text><text class="c-b c-num" x="273" y="97">0.76</text><path class="c-track" d="M4 167H327V181H4Z"/><path class="c-bar2" d="M4 167H146.57Q150.57 167 150.57 171V177Q150.57 181 146.57 181H4Z"/><path class="c-target" d="M327 161L327 187"/><text class="c-b" x="0" y="158">K03</text><text class="c-b c-num" x="159.57" y="179">0.43</text></svg>
+</div><p class="vh">Deflated Sharpe ratio, against 0.95 needed. S1: 0.76. K03: 0.43.</p></div>
+<p class="figure__caption">Deflated Sharpe ratio with no extra tick. It counts every trial in the project, not only the ones for this rule.</p>
+<details class="figure__data"><summary>Show data<span class="vh"> for “Neither reaches the bar for 1,076 tries”</span></summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data for “Neither reaches the bar for 1,076 tries”"><table class="table"><thead><tr><th scope="col">Version</th><th scope="col" class="num">Deflated Sharpe ratio</th><th scope="col" class="num">Needed</th></tr></thead>
+<tbody><tr><th scope="row">S1</th><td class="num">0.76</td><td class="num">0.95</td></tr>
+<tr><th scope="row">K03</th><td class="num">0.43</td><td class="num">0.95</td></tr></tbody></table></div></details>
+</figure>
+    </div>
+    <div class="split k03-after">
+      <h3>What happens next</h3>
+      <div class="prose">
+        <p>S1 did better than K03, so it takes K03’s place as my reference. My search for new ideas is paused.</p>
+        <p>I keep some price data unread, for one final test. Neither version has had that test. By the rule I wrote down before the run, S1 is not strong enough yet to propose it.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="section section--field"><div class="wrap split">
+    <div class="section-head"><h2>It did not carry over to other markets</h2></div>
+    <div class="stack stack--lg">
+      <div class="prose">
+        <p>I ran K03’s rule on gold, crude oil, the euro and wheat, and kept every result. Crude oil made $511, and lost $7,561 once I added extra slippage. The same idea had already lost money on Dow and Russell 2000 futures.</p>
+        <p>I stopped testing this rule on anything but stock index futures. Of the seven markets I tried it on, only the Nasdaq still made money after extra slippage. A later check found that a version closer to the paper could not have covered its costs in these four markets either.</p>
+      </div>
+<figure class="figure" id="chart-k03-elsewhere" aria-labelledby="chart-k03-elsewhere-title">
+<h3 class="figure__title" id="chart-k03-elsewhere-title">Three of the four markets lost money</h3>
+<div class="figure__plot"><div class="chart">
+<svg class="chart__svg chart__svg--m" viewBox="0 0 680 168" width="680" height="168" font-size="15" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><path class="c-axis" d="M600 6L600 164"/><text class="c-b" x="0" y="27">Micro gold</text><path class="c-bar2" d="M600 14H543.04Q539.04 14 539.04 18V26Q539.04 30 543.04 30H600Z"/><text class="c-n c-num" x="531.04" y="27" text-anchor="end">−$2,697</text><text class="c-b" x="0" y="69">Micro crude oil</text><path class="c-bar1" d="M600 56H607.55Q611.55 56 611.55 60V68Q611.55 72 607.55 72H600Z"/><text class="c-n c-num" x="619.55" y="69">$511</text><text class="c-b" x="0" y="111">Micro euro</text><path class="c-bar2" d="M600 98H266Q262 98 262 102V110Q262 114 266 114H600Z"/><text class="c-n c-num" x="254" y="111" text-anchor="end">−$14,953</text><text class="c-b" x="0" y="153">Wheat</text><path class="c-bar2" d="M600 140H487.41Q483.41 140 483.41 144V152Q483.41 156 487.41 156H600Z"/><text class="c-n c-num" x="475.41" y="153" text-anchor="end">−$5,158</text></svg>
+<svg class="chart__svg chart__svg--s" viewBox="0 0 350 232" width="350" height="232" font-size="13.5" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><path class="c-axis" d="M290 4L290 228"/><text class="c-b" x="0" y="16">Micro gold</text><path class="c-bar2" d="M290 26H257.21Q253.21 26 253.21 30V36Q253.21 40 257.21 40H290Z"/><text class="c-n c-num" x="245.21" y="38" text-anchor="end">−$2,697</text><text class="c-b" x="0" y="76">Micro crude oil</text><path class="c-bar1" d="M290 86H292.97Q296.97 86 296.97 90V96Q296.97 100 292.97 100H290Z"/><text class="c-n c-num" x="304.97" y="98">$511</text><text class="c-b" x="0" y="136">Micro euro</text><path class="c-bar2" d="M290 146H90Q86 146 86 150V156Q86 160 90 160H290Z"/><text class="c-n c-num" x="78" y="158" text-anchor="end">−$14,953</text><text class="c-b" x="0" y="196">Wheat</text><path class="c-bar2" d="M290 206H223.63Q219.63 206 219.63 210V216Q219.63 220 223.63 220H290Z"/><text class="c-n c-num" x="211.63" y="218" text-anchor="end">−$5,158</text></svg>
+</div><p class="vh">Net result of K03’s rule on one contract. Micro gold: a loss of $2,697. Micro crude oil: $511. Micro euro: a loss of $14,953. Wheat: a loss of $5,158.</p></div>
+<p class="figure__caption">Net result of one contract at the usual cost, with no extra slippage. Most of the euro loss came from 87 stop exits that may reflect a fault in the older price file. I kept the result.</p>
+<details class="figure__data"><summary>Show data<span class="vh"> for “Three of the four markets lost money”</span></summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data for “Three of the four markets lost money”"><table class="table"><thead><tr><th scope="col">Market, one contract</th><th scope="col" class="num">Trades</th><th scope="col" class="num">Net, usual cost</th><th scope="col" class="num">Net, extra slippage</th></tr></thead>
+<tbody><tr><th scope="row">Micro gold</th><td class="num">1,791</td><td class="num">−$2,697</td><td class="num">−$9,861</td></tr>
+<tr><th scope="row">Micro crude oil</th><td class="num">2,018</td><td class="num">$511</td><td class="num">−$7,561</td></tr>
+<tr><th scope="row">Micro euro</th><td class="num">1,948</td><td class="num">−$14,953</td><td class="num">−$19,823</td></tr>
+<tr><th scope="row">Wheat</th><td class="num">649</td><td class="num">−$5,158</td><td class="num">−$21,383</td></tr></tbody></table></div></details>
+</figure>
+    </div>
+  </div></section>
+
+  <section class="section"><div class="wrap split">
+    <div class="section-head"><h2>How I tested it</h2></div>
+    <div>
+      <details class="more" id="method">
+        <summary><h3>The backtest and its rules</h3></summary>
+        <div class="more__body prose">
+          <ul>
+            <li>One contract of the E-mini Nasdaq-100 future, on one-minute prices, over 3,531 trading days.</li>
+            <li>The band starts from today’s 08:30 open and yesterday’s 15:00 close. It is widened by the average move from the open to that time of day over the 14 days before.</li>
+            <li>An order fills at the next minute’s opening price. Commission and measured slippage are taken off.</li>
+            <li>K03’s stop is three times the average move from the open to its exit time, over the 20 days before.</li>
+            <li>S1’s rule, its main figure and what each outcome would mean were written down before the run. There was one setting and no tuning.</li>
+            <li>The haircut multiplies the chance of a lucky result by 21, then turns it back into a Sharpe ratio. The figures here use Topstep’s commission. With Lucid’s, S1 also rounds to 0.68.</li>
+            <li>There is also a power test, which asks if the gain is large enough to tell from luck in this many trades. Both versions failed it.</li>
+          </ul>
+        </div>
+      </details>
+      <details class="more" id="sources">
+        <summary><h3>Sources</h3></summary>
+        <div class="more__body">
+          <p class="prose">The research and code files below are not in the public repository yet. They come with the next public update.</p>
+          <ol class="sources">
+            <li><a href="https://www.alexandria.unisg.ch/handle/20.500.14171/122124">Zarattini, Aziz and Barbon (2024), Beat the Market: An Effective Intraday Momentum Strategy for S&amp;P500 ETF (SPY), SSRN 4824172, Swiss Finance Institute Research Paper 24-97</a><span>The published rule.</span></li>
+            <li><bdi translate="no">research/s1_k03_results.md</bdi><span>Results of both versions, the haircut and the pass marks.</span></li>
+            <li><bdi translate="no">research/s1_rule.md</bdi><span>S1’s rule and what each outcome would mean, written before the run.</span></li>
+            <li><bdi translate="no">backtester/strategies/k03_nq_noise.py</bdi> and <bdi translate="no">s1_nq_noise_vwap.py</bdi><span>The exact rules, which the drawing above follows.</span></li>
+            <li><bdi translate="no">research/2026-11-to-12/</bdi>, stages D.B, E.C, E.F and E.G<span>How K03 was found, the other markets, S1’s run, and the check against the paper.</span></li>
+            <li><bdi translate="no">research/2026-11-to-12/trials.md</bdi><span>The Dow and Russell 2000 trials, and the running count.</span></li>
+            <li>Project registry, 19&nbsp;December 2026<span>The five periods. They add up to the totals in the results file. The registry itself is private.</span></li>
+          </ol>
+        </div>
+      </details>
+      <p class="onward k03-onward"><a href="/projects/trading/propexperiment/">See the rest of <span translate="no">PropExperiment</span></a>, the search this rule comes from.</p>
+    </div>
+  </div></section>
+</main>
+
+<footer>
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <div class="photo">
+      <picture>
+        <source type="image/avif" sizes="100vw" srcset="/assets/img/background-contact-640.avif 640w, /assets/img/background-contact-1280.avif 1280w, /assets/img/background-contact-2400.avif 2400w">
+        <img src="/assets/img/background-contact-1280.webp" srcset="/assets/img/background-contact-640.webp 640w, /assets/img/background-contact-1280.webp 1280w, /assets/img/background-contact-2400.webp 2400w" sizes="100vw" width="2400" height="1800" alt="" loading="lazy" style="--focus: 50% 60%">
+      </picture>
+    </div>
+    <div class="wrap">
+      <div class="contact__panel glass glass--surface" data-light data-lens="26">
+        <h2 id="contact-title">Contact</h2>
+        <dl class="contact__list">
+          <div><dt>Email</dt><dd><a href="mailto:kiros1134@gmail.com">kiros1134@gmail.com</a></dd></div>
+          <div><dt>GitHub</dt><dd><a href="https://github.com/kirosli00tuff">github.com/kirosli00tuff</a></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <nav class="sitelinks wrap" aria-label="Site">
+    <ul role="list">
+      <li><a href="/">Home</a></li>
+      <li><a href="/projects/trading/">Trading Research</a></li>
+      <li><a href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+      <li><a href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+      <li><a href="/projects/robotics/">VEX Robotics</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li>© 2026 <span translate="no">Kiros Li</span></li>
+    </ul>
+  </nav>
+</footer>
+</body>
+</html>

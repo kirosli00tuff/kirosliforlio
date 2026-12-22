@@ -6,6 +6,14 @@
 .picture figcaption { margin-top: 0.75rem; color: var(--ink-2); font-size: var(--t-small); line-height: 1.55; }
 .picture--plain img { background: #fff; border: 1px solid var(--line); }
 
+/* Screens of the desktop app: dark pictures with small text, so they take the full width and square off a little */
+.app { display: grid; gap: var(--s-7); margin-top: var(--s-8); }
+.app > * { min-width: 0; }
+.app .picture :is(img, video) { width: 100%; border-radius: var(--r-md); }
+.app .picture figcaption { max-width: var(--measure); }
+@media (min-width: 44rem) { .app__phone { display: none; } }
+.app .more__body > .picture { padding-bottom: var(--s-5); }
+
 /* ---------- Page transitions ----------
    Cross-document view transitions. Browsers without them load the page as usual.
    A card and the matching page header share a name (see COMPONENTS.md), so one grows into the other. */
@@ -48,6 +56,7 @@
 .vt-aitrader { view-transition-name: project-aitrader; }
 .vt-propexperiment { view-transition-name: project-propexperiment; }
 .vt-simulator { view-transition-name: project-simulator; }
+.vt-k03 { view-transition-name: project-k03; }
 .vt-robot { view-transition-name: project-robot; }
 
 /* Titles keep their own width so a growing heading does not stretch */

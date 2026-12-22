@@ -259,6 +259,12 @@ html:not(.js) .nav__item:focus-within .nav__menu > ul { opacity: 1; }
   html.is-locked, html.is-locked body { overflow: hidden; }
 }
 
+/* No script on a 320 px phone: the three links stay in the bar, so they move closer together */
+@media (max-width: 23.99rem) {
+  html:not(.js) .nav__link { padding-inline: 0.375rem; font-size: 0.875rem; }
+  html:not(.js) .nav__brand { font-size: 0.875rem; }
+}
+
 /* ---------- Buttons ---------- */
 
 .btn {
@@ -596,7 +602,7 @@ html:not(.js) .nav__item:focus-within .nav__menu > ul { opacity: 1; }
 
 .method { border-bottom: 1px solid var(--line); }
 .method > div, .method > li { padding-block: 1.25rem; border-top: 1px solid var(--line); }
-.method dt, .method h3 { font-size: var(--t-body); font-weight: 600; line-height: 1.45; letter-spacing: -0.006em; }
+.method dt, .method :is(h3, h4) { font-size: var(--t-body); font-weight: 600; line-height: 1.45; letter-spacing: -0.006em; }
 .method dd, .method p { color: var(--ink-2); max-width: var(--measure); }
 
 @media (min-width: 44rem) {
@@ -722,6 +728,7 @@ ol.method > li::before {
 .more__body > * + * { margin-top: 1.5rem; }
 .more__body > .method, .more__body > .sources { border-bottom: 0; }
 .more__body > .method > :first-child, .more__body > .sources > :first-child { border-top: 0; padding-top: 0.25rem; }
+.more__body > ol.method > :first-child::before { top: 0.25rem; }
 
 /* ---------- Tool (simulator): controls, stage, result ---------- */
 
@@ -762,6 +769,7 @@ ol.method > li::before {
 .result__claim { max-width: 22em; font-size: var(--t-h2); line-height: 1.22; letter-spacing: -0.026em; text-wrap: balance; }
 .result .prose { margin-top: 1.5rem; }
 .result .facts { margin-top: 2.5rem; }
+.result .prose + .figure { margin-top: var(--s-7); }
 .result + .section:not(.section--field) { padding-top: var(--section); }
 
 /* ---------- Timeline ---------- */

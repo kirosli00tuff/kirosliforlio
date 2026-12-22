@@ -3,13 +3,16 @@ import { animate, createEased } from './frame.js';
 
 const LIVE = 'assembly-live';
 const SMALL = '(max-width: 43.99rem)';
+const TOO_LOW = '(max-height: 21.99rem)';
 const MAX_DPR = 2;
 const WINDOW = 5;       // decoded frames kept on each side of the current one
 const KEEP_EVERY = 10;  // frames that stay decoded, so a fast jump always has something close
 const PARALLEL = 4;     // downloads at a time
-const HOLD = 0.1;       // share of a screen to scroll before the build starts
-// Where each step starts, as a share of the sequence. Set by the render.
-const STARTS = [0, 0.127, 0.28, 0.415, 0.568, 0.712, 0.822];
+const HOLD = 0.1;       // share of a screen to scroll before the build starts, at least
+// Where each step starts, as a share of the sequence. Set by the render: at these frames of 60 no part is in the air.
+const LAST_FRAME = 59;
+const STARTS = [0, 7, 16, 24, 33, 41, 48].map((frame) => frame / LAST_FRAME);
+const BUILD_SHARE = 0.55; // share of a step's scroll in which its parts move; then they hold still for reading
 
 const root = document.documentElement;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -20,9 +23,14 @@ export function loadOrder(count) {
   return [...new Set([0, count - 1, ...all.filter((index) => index % 4 === 0), ...all])];
 }
 
-/** The step that is going on at a point of the sequence, 0 to 1. */
-export function stepAt(progress, starts = STARTS) {
-  return starts.reduce((current, start, index) => (progress >= start ? index : current), 0);
+/** Where the page is at a point of the scroll, 0 to 1: the step, the share of the frame sequence, and whether the
+    parts hold still. Every step gets the same amount of scroll, however many frames it has. */
+export function placeAt(progress, starts = STARTS) {
+  const at = clamp(progress, 0, 1) * starts.length;
+  const step = Math.min(Math.floor(at), starts.length - 1);
+  const built = clamp((at - step) / BUILD_SHARE, 0, 1);
+  const end = starts[step + 1] ?? 1;
+  return { step, share: starts[step] + (end - starts[step]) * built, isHeld: built === 1 };
 }
 
 /** Downloads every frame once and keeps only the ones near the current frame decoded. */
@@ -63,12 +71,16 @@ function createFrames(count, urlOf, onReady) {
     async load() {
       const queue = loadOrder(count);
       await fetchOne(queue.shift()); // fails here when the browser cannot decode the format
+      const failed = [];
       const worker = async () => {
         while (queue.length > 0 && !isStopped) {
-          await fetchOne(queue.shift()).catch((error) => console.warn('assembly.js:', error));
+          const index = queue.shift();
+          await fetchOne(index).catch(() => failed.push(index));
         }
       };
       await Promise.all(Array.from({ length: PARALLEL }, worker));
+      // One more try. A second failure ends the stage: the text must not describe a robot that is not on the screen.
+      for (const index of failed) if (!isStopped) await fetchOne(index);
     },
     moveTo(index) {
       current = index;
@@ -118,7 +130,7 @@ function initAssembly(section) {
   const urlOf = (index) => `${section.dataset.path}${size}/${String(index).padStart(2, '0')}.avif`;
   const position = createEased(0, 0.2);
   let drawn = -1;
-  let shownStep = -1;
+  let shown = '';
   let wanted = -1;
 
   const draw = (isForced = false) => {
@@ -131,9 +143,11 @@ function initAssembly(section) {
 
   const frames = createFrames(count, urlOf, () => draw());
 
-  const showStep = (index) => {
-    if (index === shownStep) return;
-    shownStep = index;
+  const showStep = ({ step: index, isHeld }) => {
+    const key = `${index} ${isHeld}`;
+    if (key === shown) return;
+    shown = key;
+    list.classList.toggle('is-held', isHeld); // phones show the problem and its fix in the second half of a step
     steps.forEach((step, at) => {
       step.classList.toggle('is-current', at === index);
       step.classList.toggle('is-built', at < index);
@@ -147,7 +161,6 @@ function initAssembly(section) {
       frames.moveTo(index);
     }
     draw();
-    showStep(stepAt(position.value / (count - 1)));
   };
 
   const tick = () => {
@@ -159,7 +172,10 @@ function initAssembly(section) {
   const progress = () => {
     const { top, height } = track.getBoundingClientRect();
     const screen = pin.offsetHeight;
-    const hold = screen * HOLD;
+    // Where the title lies on the stage, the build waits until it has moved clear of the list.
+    const titleEnd = intro.getBoundingClientRect().bottom - top;
+    const listStart = list.getBoundingClientRect().top - pin.getBoundingClientRect().top;
+    const hold = Math.max(screen * HOLD, titleEnd - listStart);
     return clamp((-top - hold) / (height - screen - hold), 0, 1);
   };
 
@@ -167,7 +183,9 @@ function initAssembly(section) {
     // On wide screens the list waits until the title has moved out of its way.
     const isClear = intro.getBoundingClientRect().bottom < list.getBoundingClientRect().top;
     section.classList.toggle('is-under-way', isClear);
-    position.to(progress() * (count - 1));
+    const place = placeAt(progress());
+    showStep(place);
+    position.to(place.share * (count - 1));
     animate(tick);
   };
 
@@ -188,7 +206,11 @@ function initAssembly(section) {
     near.disconnect();
     sizes.disconnect();
     frames.stop();
+    // The page gets shorter here. What the reader is looking at below the stage stays where it is.
+    const next = section.nextElementSibling;
+    const before = next.getBoundingClientRect().top;
     root.classList.remove(LIVE);
+    if (before < window.innerHeight) window.scrollBy({ top: next.getBoundingClientRect().top - before, behavior: 'instant' });
   };
 
   const fail = (error) => {
@@ -206,16 +228,19 @@ function initAssembly(section) {
   }, { rootMargin: '100% 0px' });
   const sizes = new ResizeObserver(resize);
 
-  position.jump(progress() * (count - 1));
+  position.jump(placeAt(progress()).share * (count - 1));
   render();
   resize();
   near.observe(section);
   sizes.observe(canvas);
   window.addEventListener('scroll', onScroll, { passive: true, signal });
   window.addEventListener('resize', onScroll, { passive: true, signal });
-  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', ({ matches }) => {
-    if (matches) stop();
-  }, { signal });
+  // Motion turned off, or a small phone turned on its side: the still picture and the full list
+  for (const query of ['(prefers-reduced-motion: reduce)', TOO_LOW]) {
+    window.matchMedia(query).addEventListener('change', ({ matches }) => {
+      if (matches) stop();
+    }, { signal });
+  }
 }
 
 const section = document.querySelector('[data-assembly]');

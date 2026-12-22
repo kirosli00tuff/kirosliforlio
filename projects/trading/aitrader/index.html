@@ -39,6 +39,7 @@
 }
 </style>
 <link rel="stylesheet" href="/assets/css/live.css">
+<link rel="stylesheet" href="/assets/css/aitrader.css">
 <script type="module" src="/assets/js/live.js"></script>
 <style>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -91,7 +92,7 @@
 <div class="wrap">
 <div class="opening__head">
 <h1 class="vt-aitrader" translate="no">AiTrader</h1>
-<p class="lead">A paper-trading system with strict safety limits, and the working home of my test of whether an AI’s reading of headlines predicts stock moves.</p>
+<p class="lead">A paper-trading system with strict safety limits. It also runs my test of whether an AI’s reading of headlines predicts stock moves.</p>
 </div>
 <!--CHART:AT-1-LEAD-->
 <figure class="figure figure--lead" id="chart-at-1-lead" aria-labelledby="chart-at-1-lead-title">
@@ -109,6 +110,7 @@
 </div>
 </section>
 
+<!-- Result -->
 <section class="section">
 <div class="wrap uneven">
 <div class="story-main">
@@ -118,14 +120,14 @@
 <p>I fixed the question, the tests and the pass marks on 28&nbsp;July 2026, before any data existed. This is called pre-registration.</p>
 <p>Before I can read the result, the data has to pass a check that asks whether there is enough of it. The first check ran on 28&nbsp;October 2026. At the latest one, on <time data-live="date" datetime="2026-12-16">16 December 2026</time>, there were <span class="nums" data-live="usable">10,309</span> usable headlines and <span class="nums" data-live="required">16,592</span> were required. A headline is usable if the model said positive or negative and the stock’s later move is on record.</p>
 <p><span class="live-swap" data-enough="There are now enough headlines. No result is published on this page yet, so I make no claim about whether the answers predict anything."><span>Every check so far has failed. No effect has been computed, so I make no claim about whether the answers predict anything.</span></span></p>
-<p>If the check has not passed by the 120th trading session, the final test runs once anyway. The report must then say that the rule for enough data was not met.</p>
+<p>The last session that counts is <time datetime="2027-01-15">15&nbsp;January 2027</time>, the 120th trading session. If the check has not passed by then, the final test runs once anyway. The report must then say that the rule for enough data was not met.</p>
 <p>At the check of 16&nbsp;December 2026 the collector had stored 49,717 records over 95 collection days, the latest being 14&nbsp;December 2026. That is not a count of headlines. A record is either one headline the collector found, or a note that a stock had no news that day or could not be checked.</p>
 </div>
 </div>
 <div class="story-side">
 <h2 class="h3">The system it lives in</h2>
 <div class="prose">
-<p><span translate="no">AiTrader</span> reads market data and news, proposes trades and carries them out on paper, which means the orders are simulated and no real money moves. Live trading is off by default on every venue. A safety layer checks every order against hard limits, such as a maximum daily loss, and no other part of the program can bypass it.</p>
+<p><span translate="no">AiTrader</span> reads market data and news, proposes trades and carries them out on paper, which means the orders are simulated and no real money moves. Live trading is off by default on every venue. A safety layer checks every order that opens a position against hard limits, such as a maximum daily loss. The AI models cannot overrule it.</p>
 </div>
 <h2 class="h3">Links</h2>
 <ul class="sources" role="list">
@@ -137,6 +139,57 @@
 </div>
 </section>
 
+<section class="section section--field">
+<div class="wrap">
+<figure class="figure" id="headline-path" aria-labelledby="headline-path-title">
+<h2 id="headline-path-title">How one headline becomes one test row</h2>
+<div class="figure__plot"><div class="chart" data-motion="draw"><div class="path">
+<p class="path__headline">“Quillmoor Foods names a new finance chief”</p>
+<p class="path__note">The headline, the company and its ticker, QLMR, are invented for this example.</p>
+<ol class="path__steps" role="list">
+<li class="path__step" style="--i: 0"><h3>Collect</h3><p>The collector finds the headline and stores it with the time it was published.</p></li>
+<li class="path__step" style="--i: 1"><h3>Check the time</h3><p>It has to know when the news came out.</p><p class="path__out">Left out: no time, or a time in the future.</p></li>
+<li class="path__step" style="--i: 2"><h3>Drop repeats</h3><p>A repeated headline counts once.</p><p class="path__out">Left out: an article already seen that day, or the same wording for the same stock.</p></li>
+<li class="path__step" style="--i: 3"><h3>Ask the model</h3><p>It sees the ticker and the headline, and answers positive, negative or neutral.</p><p class="path__out">Not usable: neutral.</p></li>
+<li class="path__step" style="--i: 4"><h3>Record the move</h3><p>The stock’s move over the next session is stored beside the average stock’s. The rules forbid reading it before the final test.</p><p class="path__out">Left out: the stock did not trade.</p></li>
+<li class="path__step" style="--i: 5"><h3>One usable row</h3><p>Positive or negative, with the later move on record.</p></li>
+</ol>
+</div></div></div>
+</figure>
+</div>
+</section>
+
+<section class="section">
+<div class="wrap why">
+<div>
+<h2>Why it takes so many headlines</h2>
+<div class="prose">
+<p>A stock moves every day for many reasons, and one headline is a small part of that. The smaller its part, the more headlines I need to tell it from chance.</p>
+<p>The effect here is how far a stock moves the way the answer pointed, on average, compared with the average stock. I set the size to look for, 0.30%, before any data existed.</p>
+</div>
+</div>
+<!--DRAW:EFFECT-->
+<figure class="figure" id="chart-effect" aria-labelledby="chart-effect-title">
+<h3 class="figure__title" id="chart-effect-title">Half the effect takes four times the headlines</h3>
+<div class="figure__plot"><div class="chart">
+<svg class="chart__svg chart__svg--m" viewBox="0 0 680 400" width="680" height="400" font-size="15" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><text class="c-m" x="0" y="16">Headlines required</text><path class="c-axis" d="M66 340L664 340"/><text class="c-m c-num" x="56" y="345" text-anchor="end">0</text><path class="c-grid" d="M66 255.43L664 255.43"/><text class="c-m c-num" x="56" y="260.43" text-anchor="end">20,000</text><path class="c-grid" d="M66 170.86L664 170.86"/><text class="c-m c-num" x="56" y="175.86" text-anchor="end">40,000</text><path class="c-grid" d="M66 86.29L664 86.29"/><text class="c-m c-num" x="56" y="91.29" text-anchor="end">60,000</text><text class="c-m c-num" x="101.88" y="364" text-anchor="middle">0.15%</text><text class="c-m c-num" x="281.28" y="364" text-anchor="middle">0.30%</text><text class="c-m c-num" x="460.68" y="364" text-anchor="middle">0.45%</text><text class="c-m c-num" x="640.08" y="364" text-anchor="middle">0.60%</text><text class="c-m" x="664" y="394" text-anchor="end">Size of the effect</text><path class="c-axis" d="M281.28 340L281.28 269.84"/><path class="c-line1" d="M101.88 59.36L110.85 85.45L119.82 108.06L128.79 127.79L137.76 145.11L146.73 160.39L155.7 173.94L164.67 186.01L173.64 196.82L182.61 206.52L191.58 215.27L200.55 223.19L209.52 230.37L218.49 236.92L227.46 242.89L236.43 248.36L245.4 253.38L254.37 258L263.34 262.26L272.31 266.2L281.28 269.84L290.25 273.22L299.22 276.36L308.19 279.29L317.16 282.02L326.13 284.56L335.1 286.95L344.07 289.18L353.04 291.28L362.01 293.25L370.98 295.1L379.95 296.84L388.92 298.48L397.89 300.04L406.86 301.5L415.83 302.89L424.8 304.2L433.77 305.45L442.74 306.63L451.71 307.75L460.68 308.82L469.65 309.83L478.62 310.8L487.59 311.72L496.56 312.59L505.53 313.43L514.5 314.23L523.47 314.99L532.44 315.72L541.41 316.42L550.38 317.09L559.35 317.73L568.32 318.35L577.29 318.93L586.26 319.5L595.23 320.04L604.2 320.56L613.17 321.07L622.14 321.55L631.11 322.01L640.08 322.46"/><circle class="c-pt2" cx="101.88" cy="59.36" r="5"/><circle class="c-pt1" cx="281.28" cy="269.84" r="6"/><circle class="c-pt2" cx="640.08" cy="322.46" r="5"/><text class="c-n c-num" x="115.88" y="64.36">66,368</text><text class="c-big c-num" x="293.28" y="239.84">16,592</text><text x="293.28" y="260.84">at 0.30%, the size I test</text><text class="c-n c-num" x="640.08" y="308.46" text-anchor="middle">4,148</text></svg>
+<svg class="chart__svg chart__svg--s" viewBox="0 0 350 322" width="350" height="322" font-size="13.5" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><text class="c-m" x="0" y="16">Headlines required</text><path class="c-axis" d="M64 268L328 268"/><text class="c-m c-num" x="54" y="273" text-anchor="end">0</text><path class="c-grid" d="M64 202.86L328 202.86"/><text class="c-m c-num" x="54" y="207.86" text-anchor="end">20,000</text><path class="c-grid" d="M64 137.71L328 137.71"/><text class="c-m c-num" x="54" y="142.71" text-anchor="end">40,000</text><path class="c-grid" d="M64 72.57L328 72.57"/><text class="c-m c-num" x="54" y="77.57" text-anchor="end">60,000</text><text class="c-m c-num" x="79.84" y="292" text-anchor="middle">0.15%</text><text class="c-m c-num" x="159.04" y="292" text-anchor="middle">0.30%</text><text class="c-m c-num" x="238.24" y="292" text-anchor="middle">0.45%</text><text class="c-m c-num" x="317.44" y="292" text-anchor="middle">0.60%</text><text class="c-m" x="328" y="316" text-anchor="end">Size of the effect</text><path class="c-axis" d="M159.04 268L159.04 213.96"/><path class="c-line1" d="M79.84 51.83L83.8 71.93L87.76 89.35L91.72 104.54L95.68 117.88L99.64 129.65L103.6 140.09L107.56 149.39L111.52 157.71L115.48 165.18L119.44 171.92L123.4 178.02L127.36 183.56L131.32 188.6L135.28 193.2L139.24 197.41L143.2 201.28L147.16 204.84L151.12 208.12L155.08 211.15L159.04 213.96L163 216.56L166.96 218.98L170.92 221.24L174.88 223.34L178.84 225.3L182.8 227.14L186.76 228.86L190.72 230.47L194.68 231.99L198.64 233.41L202.6 234.76L206.56 236.02L210.52 237.22L214.48 238.35L218.44 239.42L222.4 240.43L226.36 241.39L230.32 242.3L234.28 243.16L238.24 243.98L242.2 244.76L246.16 245.51L250.12 246.21L254.08 246.89L258.04 247.53L262 248.15L265.96 248.74L269.92 249.3L273.88 249.84L277.84 250.35L281.8 250.85L285.76 251.32L289.72 251.77L293.68 252.21L297.64 252.63L301.6 253.03L305.56 253.42L309.52 253.79L313.48 254.15L317.44 254.49"/><circle class="c-pt2" cx="79.84" cy="51.83" r="5"/><circle class="c-pt1" cx="159.04" cy="213.96" r="6"/><circle class="c-pt2" cx="317.44" cy="254.49" r="5"/><text class="c-n c-num" x="93.84" y="56.83">66,368</text><text class="c-big c-num" x="171.04" y="185.96">16,592</text><text x="171.04" y="204.96">at 0.30%, the size I test</text><text class="c-n c-num" x="317.44" y="240.49" text-anchor="middle">4,148</text></svg>
+</div><p class="vh">A falling curve. An effect of 0.15% would need 66,368 headlines, the 0.30% I test needed 16,592, and an effect of 0.60% would need 4,148.</p></div>
+<p class="figure__caption">I computed this curve from the public rule for the check. It starts from the 16,592 headlines required on 16&nbsp;December 2026 and changes only the size of the effect. The test itself uses 0.30% and nothing else.</p>
+<details class="figure__data"><summary>Show data<span class="vh"> for “Half the effect takes four times the headlines”</span></summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data for “Half the effect takes four times the headlines”"><table class="table"><thead><tr><th scope="col">Size of the effect</th><th scope="col" class="num">Required (computed)</th></tr></thead>
+<tbody><tr><th scope="row">0.15%</th><td class="num">66,368</td></tr>
+<tr><th scope="row">0.20%</th><td class="num">37,332</td></tr>
+<tr><th scope="row">0.25%</th><td class="num">23,893</td></tr>
+<tr><th scope="row">0.30%</th><td class="num">16,592</td></tr>
+<tr><th scope="row">0.40%</th><td class="num">9,333</td></tr>
+<tr><th scope="row">0.50%</th><td class="num">5,974</td></tr>
+<tr><th scope="row">0.60%</th><td class="num">4,148</td></tr></tbody></table></div></details>
+</figure>
+<!--/DRAW:EFFECT-->
+</div>
+</section>
+
 <section class="section">
 <div class="wrap">
 <details class="more" id="news-test">
@@ -144,7 +197,19 @@
 <div class="more__body">
 <div class="prose">
 <p>Each weekday a collector pulls company news, drops duplicates and sends each eligible headline to the model. A session that is missed is never filled in later. By 16&nbsp;December 2026 three sessions were missing for good, and the log lists them as gaps.</p>
-<p>Each answer is a prediction of whether the stock will do better or worse than the average stock in its test group over the next trading session. A return is the percentage change in a price, and the rules forbid reading the returns before the final readout.</p>
+</div>
+<!--DRAW:CALENDAR-->
+<figure class="figure" id="chart-calendar" aria-labelledby="chart-calendar-title">
+<h3 class="figure__title" id="chart-calendar-title">95 of the first 98 sessions were collected</h3>
+<div class="figure__plot"><div class="chart">
+<svg class="chart__svg chart__svg--m" viewBox="0 0 680 251" width="680" height="251" font-size="15" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><text class="c-m" x="0" y="61">Mon</text><text class="c-m" x="0" y="111">Wed</text><text class="c-m" x="0" y="161">Fri</text><path class="c-key1" d="M46 71h20v20h-20ZM46 96h20v20h-20ZM46 121h20v20h-20ZM46 146h20v20h-20ZM71 46h20v20h-20ZM71 71h20v20h-20ZM71 96h20v20h-20ZM71 121h20v20h-20ZM71 146h20v20h-20ZM96 46h20v20h-20ZM96 71h20v20h-20ZM96 96h20v20h-20ZM96 121h20v20h-20ZM96 146h20v20h-20ZM121 46h20v20h-20ZM121 71h20v20h-20ZM121 96h20v20h-20ZM121 121h20v20h-20ZM121 146h20v20h-20ZM146 46h20v20h-20ZM146 71h20v20h-20ZM146 96h20v20h-20ZM146 121h20v20h-20ZM171 46h20v20h-20ZM171 71h20v20h-20ZM171 96h20v20h-20ZM171 121h20v20h-20ZM171 146h20v20h-20ZM196 71h20v20h-20ZM196 96h20v20h-20ZM196 121h20v20h-20ZM196 146h20v20h-20ZM221 46h20v20h-20ZM221 96h20v20h-20ZM221 121h20v20h-20ZM221 146h20v20h-20ZM246 46h20v20h-20ZM246 71h20v20h-20ZM246 96h20v20h-20ZM246 121h20v20h-20ZM246 146h20v20h-20ZM271 46h20v20h-20ZM271 71h20v20h-20ZM271 96h20v20h-20ZM271 121h20v20h-20ZM271 146h20v20h-20ZM296 46h20v20h-20ZM296 71h20v20h-20ZM296 96h20v20h-20ZM296 121h20v20h-20ZM296 146h20v20h-20ZM321 46h20v20h-20ZM321 71h20v20h-20ZM321 96h20v20h-20ZM321 121h20v20h-20ZM321 146h20v20h-20ZM346 46h20v20h-20ZM346 71h20v20h-20ZM346 96h20v20h-20ZM346 121h20v20h-20ZM346 146h20v20h-20ZM371 46h20v20h-20ZM371 71h20v20h-20ZM371 96h20v20h-20ZM371 121h20v20h-20ZM396 46h20v20h-20ZM396 71h20v20h-20ZM396 96h20v20h-20ZM396 121h20v20h-20ZM396 146h20v20h-20ZM421 46h20v20h-20ZM421 71h20v20h-20ZM421 96h20v20h-20ZM421 121h20v20h-20ZM421 146h20v20h-20ZM446 46h20v20h-20ZM446 71h20v20h-20ZM446 96h20v20h-20ZM446 121h20v20h-20ZM446 146h20v20h-20ZM471 46h20v20h-20ZM471 71h20v20h-20ZM471 96h20v20h-20ZM471 146h20v20h-20ZM496 46h20v20h-20ZM496 71h20v20h-20ZM496 96h20v20h-20ZM496 121h20v20h-20ZM496 146h20v20h-20ZM521 46h20v20h-20ZM521 71h20v20h-20ZM521 96h20v20h-20ZM521 121h20v20h-20ZM521 146h20v20h-20ZM546 46h20v20h-20Z"/><path class="cal-ahead" d="M546.5 71.5h19v19h-19ZM546.5 96.5h19v19h-19ZM546.5 121.5h19v19h-19ZM546.5 146.5h19v19h-19ZM571.5 46.5h19v19h-19ZM571.5 71.5h19v19h-19ZM571.5 96.5h19v19h-19ZM571.5 121.5h19v19h-19ZM596.5 46.5h19v19h-19ZM596.5 71.5h19v19h-19ZM596.5 96.5h19v19h-19ZM596.5 121.5h19v19h-19ZM621.5 46.5h19v19h-19ZM621.5 71.5h19v19h-19ZM621.5 96.5h19v19h-19ZM621.5 121.5h19v19h-19ZM621.5 146.5h19v19h-19ZM646.5 46.5h19v19h-19ZM646.5 71.5h19v19h-19ZM646.5 96.5h19v19h-19ZM646.5 121.5h19v19h-19ZM646.5 146.5h19v19h-19Z"/><path class="cal-missing" d="M146.75 146.75h18.5v18.5h-18.5ZM151.6 151.6L160.4 160.4M160.4 151.6L151.6 160.4"/><path class="cal-missing" d="M221.75 71.75h18.5v18.5h-18.5ZM226.6 76.6L235.4 85.4M235.4 76.6L226.6 85.4"/><path class="cal-missing" d="M371.75 146.75h18.5v18.5h-18.5ZM376.6 151.6L385.4 160.4M385.4 151.6L376.6 160.4"/><text class="c-m" x="71" y="187">Aug</text><text class="c-m" x="171" y="187">Sep</text><text class="c-m" x="271" y="187">Oct</text><text class="c-m" x="396" y="187">Nov</text><text class="c-m" x="496" y="187">Dec</text><text class="c-m" x="621" y="187">Jan</text><path class="cal-lead" d="M156 171L156 197"/><text class="c-b" x="156" y="211" text-anchor="middle">28 Aug</text><path class="cal-lead" d="M231 32L231 42"/><text class="c-b" x="231" y="26" text-anchor="middle">15 Sep</text><path class="cal-lead" d="M381 171L381 197"/><text class="c-b" x="381" y="211" text-anchor="middle">30 Oct</text><path class="cal-end" d="M646 146h20v20h-20Z"/><text class="c-b" x="666" y="26" text-anchor="end">15 Jan 2027, the last session</text><path class="cal-lead" d="M656 32L656 42"/><path class="c-key1" d="M46.75 230.75h12.5v12.5h-12.5Z"/><text class="c-n" x="67" y="244">95 collected</text><path class="cal-missing" d="M196.75 230.75h12.5v12.5h-12.5Z"/><text class="c-n" x="217" y="244">3 missing</text><path class="cal-ahead" d="M326.75 230.75h12.5v12.5h-12.5Z"/><text class="c-n" x="347" y="244">22 later</text></svg>
+<svg class="chart__svg chart__svg--s" viewBox="0 0 350 174.5" width="350" height="174.5" font-size="13.5" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><text class="c-m" x="0" y="52">Mon</text><text class="c-m" x="0" y="77">Wed</text><text class="c-m" x="0" y="102">Fri</text><path class="c-key1" d="M36 54.5h10v10h-10ZM36 67h10v10h-10ZM36 79.5h10v10h-10ZM36 92h10v10h-10ZM48.5 42h10v10h-10ZM48.5 54.5h10v10h-10ZM48.5 67h10v10h-10ZM48.5 79.5h10v10h-10ZM48.5 92h10v10h-10ZM61 42h10v10h-10ZM61 54.5h10v10h-10ZM61 67h10v10h-10ZM61 79.5h10v10h-10ZM61 92h10v10h-10ZM73.5 42h10v10h-10ZM73.5 54.5h10v10h-10ZM73.5 67h10v10h-10ZM73.5 79.5h10v10h-10ZM73.5 92h10v10h-10ZM86 42h10v10h-10ZM86 54.5h10v10h-10ZM86 67h10v10h-10ZM86 79.5h10v10h-10ZM98.5 42h10v10h-10ZM98.5 54.5h10v10h-10ZM98.5 67h10v10h-10ZM98.5 79.5h10v10h-10ZM98.5 92h10v10h-10ZM111 54.5h10v10h-10ZM111 67h10v10h-10ZM111 79.5h10v10h-10ZM111 92h10v10h-10ZM123.5 42h10v10h-10ZM123.5 67h10v10h-10ZM123.5 79.5h10v10h-10ZM123.5 92h10v10h-10ZM136 42h10v10h-10ZM136 54.5h10v10h-10ZM136 67h10v10h-10ZM136 79.5h10v10h-10ZM136 92h10v10h-10ZM148.5 42h10v10h-10ZM148.5 54.5h10v10h-10ZM148.5 67h10v10h-10ZM148.5 79.5h10v10h-10ZM148.5 92h10v10h-10ZM161 42h10v10h-10ZM161 54.5h10v10h-10ZM161 67h10v10h-10ZM161 79.5h10v10h-10ZM161 92h10v10h-10ZM173.5 42h10v10h-10ZM173.5 54.5h10v10h-10ZM173.5 67h10v10h-10ZM173.5 79.5h10v10h-10ZM173.5 92h10v10h-10ZM186 42h10v10h-10ZM186 54.5h10v10h-10ZM186 67h10v10h-10ZM186 79.5h10v10h-10ZM186 92h10v10h-10ZM198.5 42h10v10h-10ZM198.5 54.5h10v10h-10ZM198.5 67h10v10h-10ZM198.5 79.5h10v10h-10ZM211 42h10v10h-10ZM211 54.5h10v10h-10ZM211 67h10v10h-10ZM211 79.5h10v10h-10ZM211 92h10v10h-10ZM223.5 42h10v10h-10ZM223.5 54.5h10v10h-10ZM223.5 67h10v10h-10ZM223.5 79.5h10v10h-10ZM223.5 92h10v10h-10ZM236 42h10v10h-10ZM236 54.5h10v10h-10ZM236 67h10v10h-10ZM236 79.5h10v10h-10ZM236 92h10v10h-10ZM248.5 42h10v10h-10ZM248.5 54.5h10v10h-10ZM248.5 67h10v10h-10ZM248.5 92h10v10h-10ZM261 42h10v10h-10ZM261 54.5h10v10h-10ZM261 67h10v10h-10ZM261 79.5h10v10h-10ZM261 92h10v10h-10ZM273.5 42h10v10h-10ZM273.5 54.5h10v10h-10ZM273.5 67h10v10h-10ZM273.5 79.5h10v10h-10ZM273.5 92h10v10h-10ZM286 42h10v10h-10Z"/><path class="cal-ahead" d="M286.5 55h9v9h-9ZM286.5 67.5h9v9h-9ZM286.5 80h9v9h-9ZM286.5 92.5h9v9h-9ZM299 42.5h9v9h-9ZM299 55h9v9h-9ZM299 67.5h9v9h-9ZM299 80h9v9h-9ZM311.5 42.5h9v9h-9ZM311.5 55h9v9h-9ZM311.5 67.5h9v9h-9ZM311.5 80h9v9h-9ZM324 42.5h9v9h-9ZM324 55h9v9h-9ZM324 67.5h9v9h-9ZM324 80h9v9h-9ZM324 92.5h9v9h-9ZM336.5 42.5h9v9h-9ZM336.5 55h9v9h-9ZM336.5 67.5h9v9h-9ZM336.5 80h9v9h-9ZM336.5 92.5h9v9h-9Z"/><path class="cal-missing" d="M86.75 92.75h8.5v8.5h-8.5ZM88.8 94.8L93.2 99.2M93.2 94.8L88.8 99.2"/><path class="cal-missing" d="M124.25 55.25h8.5v8.5h-8.5ZM126.3 57.3L130.7 61.7M130.7 57.3L126.3 61.7"/><path class="cal-missing" d="M199.25 92.75h8.5v8.5h-8.5ZM201.3 94.8L205.7 99.2M205.7 94.8L201.3 99.2"/><text class="c-m" x="48.5" y="118.5">Aug</text><text class="c-m" x="98.5" y="118.5">Sep</text><text class="c-m" x="148.5" y="118.5">Oct</text><text class="c-m" x="211" y="118.5">Nov</text><text class="c-m" x="261" y="118.5">Dec</text><text class="c-m" x="323.5" y="118.5">Jan</text><path class="cal-lead" d="M91 104.5L91 126.5"/><text class="c-b" x="91" y="140.5" text-anchor="middle">28 Aug</text><path class="cal-lead" d="M128.5 28L128.5 38"/><text class="c-b" x="128.5" y="22" text-anchor="middle">15 Sep</text><path class="cal-lead" d="M203.5 104.5L203.5 126.5"/><text class="c-b" x="203.5" y="140.5" text-anchor="middle">30 Oct</text><path class="cal-end" d="M336 92h10v10h-10Z"/><text class="c-b" x="346" y="22" text-anchor="end">Last: 15 Jan</text><path class="cal-lead" d="M341 28L341 38"/><path class="c-key1" d="M0.75 158.25h8.5v8.5h-8.5Z"/><text class="c-n" x="17" y="167.5">95 collected</text><path class="cal-missing" d="M117.75 158.25h8.5v8.5h-8.5Z"/><text class="c-n" x="134" y="167.5">3 missing</text><path class="cal-ahead" d="M214.75 158.25h8.5v8.5h-8.5Z"/><text class="c-n" x="231" y="167.5">22 later</text></svg>
+</div><p class="vh">A calendar with one square for each of the 120 trading sessions from 28 July 2026 to 15 January 2027. Up to 14 December 2026, 95 sessions were collected and 3 are missing: 28 August, 15 September and 30 October. The other 22 come later.</p></div>
+<figcaption>One square is one trading session, as the public record stood on 16&nbsp;December 2026. Weekends and market holidays have no square. Collected means that the collector stored records for that session. On two of them, 5 and 22&nbsp;October, the model gave no answers.</figcaption>
+</figure>
+<!--/DRAW:CALENDAR-->
+<div class="prose">
+<p>Each answer is a prediction of whether the stock will do better or worse than the average of all the stocks in the test over the next trading session. A return is the percentage change in a price, and the rules forbid reading the returns before the final test.</p>
 <p>The check, called the gate, asks whether there are enough headlines to detect an effect of 0.30%. A second AI model works out the gate’s numbers again with its own code.</p>
 </div>
 </div>
@@ -154,7 +219,24 @@
 <div class="more__body">
 <div class="prose">
 <p>A group of language models, a small neural network, a set of fixed trading rules and a signal that follows very large investors each score an idea. The program blends their scores, and the safety layer checks the order that comes out.</p>
-<p>Turning on live trading takes an explicit approval step in the app. The core is written in C++ and the advisers in Python. The README calls the whole system Market AI Lab.</p>
+</div>
+<figure class="figure" id="order-path" aria-labelledby="order-path-title">
+<h3 class="figure__title" id="order-path-title">What an order has to pass before a paper trade</h3>
+<div class="figure__plot"><div class="chart"><div class="path path--order">
+<ol class="path__steps" role="list">
+<li class="path__step" style="--i: 0"><h4>New order</h4><p>The program wants to open a position.</p></li>
+<li class="path__step path__step--check" style="--i: 1"><h4>Trading halted?</h4><p>The kill switch is on, a restart by hand is due, or a pause after losses is running.</p></li>
+<li class="path__step path__step--check" style="--i: 2"><h4>Lost too much today?</h4><p>The day’s loss has reached its limit, in total or at one trading venue.</p></li>
+<li class="path__step path__step--check" style="--i: 3"><h4>Too big?</h4><p>The order, the total at risk, the number of positions, or the share in one stock or group is over its limit.</p></li>
+<li class="path__step path__step--check" style="--i: 4"><h4>Weak or stale?</h4><p>Too many losses in a row, low confidence, a small expected gain, too few models in agreement, or an old signal.</p></li>
+<li class="path__step" style="--i: 5"><h4>Paper trade</h4><p>The order is filled on paper.</p></li>
+</ol>
+<p class="path__fail">A yes to any of the four questions blocks the order, and the first reason is saved.</p>
+</div></div></div>
+<figcaption>The checks in the order the code runs them. They apply to orders that open a position. Closing a position does not go through them.</figcaption>
+</figure>
+<div class="prose">
+<p>Turning on live trading takes an explicit approval step in the app. The core is written in C++, and the parts that score an idea in Python. The README calls the whole system Market AI Lab.</p>
 </div>
 </div>
 </details>
@@ -190,12 +272,18 @@
 <div class="more__body">
 <ol class="sources">
 <li><a href="https://github.com/kirosli00tuff/AiTrader/blob/e95b1cf183ed3e71ea339db0299bce51112392ea/README.md#L1-L100"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">README.md</bdi>, lines 1 to 100</a><span>What <bdi translate="no">AiTrader</bdi> is, its safety layers and live trading off by default. Commit <bdi translate="no">e95b1cf</bdi>.</span></li>
-<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/e95b1cf183ed3e71ea339db0299bce51112392ea/reports/c2/gate_log.jsonl#L1-L6"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">reports/c2/gate_log.jsonl</bdi>, lines 1 to 6</a><span>The log of every check: usable headlines and the number required. Commit <bdi translate="no">e95b1cf</bdi>.</span></li>
-<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/e95b1cf183ed3e71ea339db0299bce51112392ea/reports/C.2b_RETURN_20261216.md#L9-L17"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">reports/C.2b_RETURN_20261216.md</bdi>, lines 9 to 17</a><span>The check of 16&nbsp;December 2026 and its recomputation. Commit <bdi translate="no">e95b1cf</bdi>.</span></li>
-<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/e95b1cf183ed3e71ea339db0299bce51112392ea/reports/C.2b_RETURN_20261216.md#L171-L175"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">reports/C.2b_RETURN_20261216.md</bdi>, lines 171 to 175</a><span>The number of records and of collection days. Commit <bdi translate="no">e95b1cf</bdi>.</span></li>
-<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/e95b1cf183ed3e71ea339db0299bce51112392ea/EXPERIMENT.md#L1072-L1095"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">EXPERIMENT.md</bdi>, lines 1072 to 1095</a><span>The hard stop and what the report must say. Commit <bdi translate="no">e95b1cf</bdi>.</span></li>
-<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/e95b1cf183ed3e71ea339db0299bce51112392ea/EXPERIMENT.md#L1112-L1121"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">EXPERIMENT.md</bdi>, lines 1112 to 1121</a><span>The earlier negative results. Commit <bdi translate="no">e95b1cf</bdi>.</span></li>
-<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/e95b1cf183ed3e71ea339db0299bce51112392ea/news_experiment/collect.py#L15-L20"><bdi translate="no">AiTrader</bdi>, news_experiment/collect.py, lines 15 to 20</a><span>What the collector stores as one record. Commit <bdi translate="no">e95b1cf</bdi>.</span></li>
+<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/daf5553eebacf69b601bae79e3ad44cbe7e08a9f/reports/c2/gate_log.jsonl#L1-L6"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">reports/c2/gate_log.jsonl</bdi>, lines 1 to 6</a><span>The log of every check: usable headlines and the number required. Commit <bdi translate="no">daf5553</bdi>.</span></li>
+<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/daf5553eebacf69b601bae79e3ad44cbe7e08a9f/reports/C.2b_RETURN_20261216.md#L9-L17"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">reports/C.2b_RETURN_20261216.md</bdi>, lines 9 to 17</a><span>The check of 16&nbsp;December 2026 and its recomputation. Commit <bdi translate="no">daf5553</bdi>.</span></li>
+<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/daf5553eebacf69b601bae79e3ad44cbe7e08a9f/reports/C.2b_RETURN_20261216.md#L171-L175"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">reports/C.2b_RETURN_20261216.md</bdi>, lines 171 to 175</a><span>The number of records and of collection days. Commit <bdi translate="no">daf5553</bdi>.</span></li>
+<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/daf5553eebacf69b601bae79e3ad44cbe7e08a9f/EXPERIMENT.md#L1072-L1095"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">EXPERIMENT.md</bdi>, lines 1072 to 1095</a><span>The hard stop and what the report must say. Commit <bdi translate="no">daf5553</bdi>.</span></li>
+<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/daf5553eebacf69b601bae79e3ad44cbe7e08a9f/EXPERIMENT.md#L1112-L1121"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">EXPERIMENT.md</bdi>, lines 1112 to 1121</a><span>The earlier negative results. Commit <bdi translate="no">daf5553</bdi>.</span></li>
+<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/daf5553eebacf69b601bae79e3ad44cbe7e08a9f/news_experiment/collect.py#L15-L20"><bdi translate="no">AiTrader</bdi>, news_experiment/collect.py, lines 15 to 20</a><span>What the collector stores as one record. Commit <bdi translate="no">daf5553</bdi>.</span></li>
+<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/daf5553eebacf69b601bae79e3ad44cbe7e08a9f/news_experiment/collect.py#L351-L442"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">news_experiment/collect.py</bdi>, lines 351 to 442</a><span>The steps from a found headline to the model’s answer. Commit <bdi translate="no">daf5553</bdi>.</span></li>
+<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/daf5553eebacf69b601bae79e3ad44cbe7e08a9f/news_eval/stats.py#L710-L711"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">news_eval/stats.py</bdi>, lines 710 to 711</a><span>The rule for the required number, which the curve is computed from. Commit <bdi translate="no">daf5553</bdi>.</span></li>
+<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/daf5553eebacf69b601bae79e3ad44cbe7e08a9f/reports/c2/snap_20261216/snapshot.json"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">reports/c2/snap_20261216/snapshot.json</bdi></a><span>The sessions with stored records, used for the calendar. Commit <bdi translate="no">daf5553</bdi>.</span></li>
+<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/daf5553eebacf69b601bae79e3ad44cbe7e08a9f/reports/C.2b_RETURN_20261216.md#L35-L35"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">reports/C.2b_RETURN_20261216.md</bdi>, line 35</a><span>The three missing sessions. Commit <bdi translate="no">daf5553</bdi>.</span></li>
+<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/daf5553eebacf69b601bae79e3ad44cbe7e08a9f/risk/risk_gate.cpp#L16-L87"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">risk/risk_gate.cpp</bdi>, lines 16 to 87</a><span>The checks on a new order. Commit <bdi translate="no">daf5553</bdi>.</span></li>
+<li><a href="https://github.com/kirosli00tuff/AiTrader/blob/daf5553eebacf69b601bae79e3ad44cbe7e08a9f/core/engine.cpp#L1154-L1154"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">core/engine.cpp</bdi>, line 1154</a><span>Closing a position skips those checks. Commit <bdi translate="no">daf5553</bdi>.</span></li>
 <li><a href="https://github.com/kirosli00tuff/llm-news-drift/blob/55697792bf5a1be8e68ad748dbf893c2188a4b48/README.md#L5-L36"><bdi translate="no">llm-news-drift</bdi>, <bdi translate="no">README.md</bdi>, lines 5 to 36</a><span>The question and method of the news test, in short. Commit <bdi translate="no">5569779</bdi>.</span></li>
 </ol>
 </div>
