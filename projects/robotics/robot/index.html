@@ -32,10 +32,12 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(min-
 <link rel="stylesheet" href="/assets/css/media.css">
 <link rel="stylesheet" href="/assets/css/charts.css">
 <link rel="stylesheet" href="/assets/css/assembly.css">
+<link rel="stylesheet" href="/assets/css/explore.css">
 <style>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <script type="module" src="/assets/js/site.js"></script>
 <script type="module" src="/assets/js/assembly.js" onerror="document.documentElement.classList.remove('assembly-live')"></script>
+<script type="module" src="/assets/js/explore.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -162,7 +164,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(min-
         <div class="assembly__head">
           <h2 id="build-title">From the wheels up</h2>
           <p class="lead">This is our CAD model, with 437&nbsp;parts. <span class="assembly-hint">Scroll to put it together, or <a href="#results">skip to how it did</a>.</span></p>
-          <p class="small muted">It has the hood we designed after our second tournament. The team never modelled the mesh, the rubber bands or two of the six drive motors, so those were added here from photos of the robot. The aligner is not shown.</p>
+          <p class="small muted">It has the hood we designed after our second tournament. The team never modelled the mesh, the rubber bands or two of the six drive motors, so those were added here from photos of the robot in February 2026.</p>
         </div>
       </div>
     </div>
@@ -172,7 +174,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(min-
           <div class="assembly__stage">
             <picture class="assembly__final">
               <source type="image/avif" srcset="/assets/img/robot/640/59.avif 640w, /assets/img/robot/1200/59.avif 1200w" sizes="(min-width: 60rem) 48rem, 92vw">
-              <img src="/assets/img/robot/robot-1200.webp" width="1200" height="1200" loading="lazy" alt="Render of the whole robot: a wheeled base, a slanted metal frame, red gears and air cylinders, white flex wheels at the front, and grey plastic plates at the top and front.">
+              <img src="/assets/img/robot/robot-1200.webp" width="1200" height="1200" loading="lazy" alt="Render of the whole robot: a wheeled base, a slanted metal frame, rollers under black mesh, red gears and air cylinders, white flex wheels at the front, and grey plastic plates at the top and front.">
             </picture>
             <picture class="assembly__first">
               <source type="image/avif" media="(max-width: 43.99rem)" srcset="/assets/img/robot/640/00.avif">
@@ -181,13 +183,13 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(min-
             <canvas class="assembly__canvas" width="1200" height="1200" role="img" aria-label="Render of the robot, which goes together from the wheels up as the page scrolls."></canvas>
           </div>
           <ol class="assembly__steps" role="list">
-          <li class="assembly__step"><h3>Drivetrain</h3><div class="step__body"><p class="step__what">The base that drives. It has three wheels on each side, and gears make them turn together.</p><ul class="step__facts" role="list"><li>Six motors drive it, three on each side. One on each side is stacked above the others to save space.</li><li>The 2.75-&#8288;inch wheels have small rollers around the rim, so the robot can slide sideways in a turn.</li><li>The outer rail on each side is 15&nbsp;inches long and the inner one 12.5.</li></ul><p class="step__fix">The problem: our old base had uneven friction. We built it again with an extra washer at every screw joint, so that metal does not scrape on metal.</p></div></li>
+          <li class="assembly__step"><h3>Drivetrain</h3><div class="step__body"><p class="step__what">The base that drives. It has three wheels on each side, and gears make them turn together.</p><ul class="step__facts" role="list"><li>Six motors sit at the back, two stacked on the others, to leave more space at the front.</li><li>Gears of 36 and 48&nbsp;teeth take 600&nbsp;turns a minute down to 450 at the wheels.</li><li>The 2.75-&#8288;inch wheels have small rollers around the rim, so the robot can slide sideways in a turn.</li></ul><p class="step__fix">The problem: our old base had uneven friction. We built it again with an extra washer at every screw joint, so that metal does not scrape on metal.</p></div></li>
           <li class="assembly__step"><h3>Frame</h3><div class="step__body"><p class="step__what">It holds the rollers above the base and leans back, because the blocks travel up and to the rear.</p><ul class="step__facts" role="list"><li>The two main rails are 17.5&nbsp;inches long and lean back 27&nbsp;degrees.</li><li>The whole robot has to fit into an 18-&#8288;inch cube when a match starts.</li></ul><p class="step__fix">The problem: the rollers stood higher than the 18-&#8288;inch limit. We moved them down by two holes.</p></div></li>
           <li class="assembly__step"><h3>Front rollers</h3><div class="step__body"><p class="step__what">They pull blocks in from the floor. We call them the floating intake, because they can lift.</p><ul class="step__facts" role="list"><li>Five soft 2-&#8288;inch flex wheels bend around a block, even at an odd angle.</li><li>We compared three options. Out of 25, flex wheels got 21.5, chain 17 and rubber bands 14.5.</li><li>A chain turns a second, smaller row at the same speed.</li></ul><p class="step__fix">The problem: two blocks at once got stuck. We added plastic guides to let in one at a time. Blocks still got stuck sometimes.</p></div></li>
           <li class="assembly__step"><h3>Middle rollers</h3><div class="step__body"><p class="step__what">They carry the blocks up through the S. Two curved plastic guides keep the blocks in line.</p><ul class="step__facts" role="list"><li>Two motors drive the intake with 16.5&nbsp;watts, at 600&nbsp;turns a minute.</li><li>A pair of gears reverses the direction between the lower and upper rollers.</li><li>Rubber bands around the red sprockets grip the blocks.</li></ul><p class="step__fix">The problem: blocks got stuck on the sprockets while the hood held them back. We moved the guides closer together and covered the sprockets with mesh.</p></div></li>
           <li class="assembly__step"><h3>Top rollers</h3><div class="step__body"><p class="step__what">They choose the goal. Turning one way they send a block to the long goal, and in reverse to the center goal.</p><ul class="step__facts" role="list"><li>The lower row has its own motor. Its middle wheel is smaller, to hold a block better.</li><li>An optical sensor reads each block’s colour. For a wrong one, the wheels reverse for a moment and throw it out.</li></ul><p class="step__fix">The problem: our earlier hood was a loose flap, and the last block or two stayed inside because nothing pushed them from behind. So we chose a second row of driven wheels on top, to push each block out.</p></div></li>
           <li class="assembly__step"><h3>Scraper</h3><div class="step__body"><p class="step__what">It swings down in front and pulls blocks out of a loader, one of the four tubes at the edge of the field.</p><ul class="step__facts" role="list"><li>Each loader holds six blocks when a match starts.</li></ul><p class="step__fix">The problem: it broke right at the start of a solo run at a tournament. We wound zip ties side by side in its place and finished the run.</p></div></li>
-          <li class="assembly__step"><h3>Air, battery and arm</h3><div class="step__body"><p class="step__what">The last parts give the robot its power. The arm on top pulls blocks back out of a goal.</p><ul class="step__facts" role="list"><li>Two tanks store the air for six cylinders. They are filled before a match, because a pump on the robot is not allowed.</li></ul><p class="step__fix">The problem: every push uses up air. So the cylinder only lifts the arm, and rubber bands pull it back down.</p></div></li>
+          <li class="assembly__step"><h3>Air, battery and arm</h3><div class="step__body"><p class="step__what">The last parts give the robot its power. The arm on top pulls blocks back out of a goal.</p><ul class="step__facts" role="list"><li>Two tanks store air for six cylinders. Pumps are not allowed, so we fill them before a match.</li><li>The real tanks were wrapped in drink cans. The wraps in the model are a made-up design.</li><li>The bent axle at the back is the aligner. It centres the robot on a goal.</li></ul><p class="step__fix">The problem: every push uses up air. So the cylinder only lifts the arm, and rubber bands pull it back down.</p></div></li>
           </ol>
         </div>
       </div>
@@ -218,8 +220,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(min-
         <details class="more" id="aligner">
           <summary><h3>The aligner, my part of the robot</h3></summary>
           <div class="more__body"><div class="prose">
-            <p>I was in charge of the aligner. It is a curved plastic edge that slides around the post of a goal and brings the robot to the middle, so the driver does not have to line up exactly. In our first test we put the robot to one side of a post and drove straight, and it settled in the centre.</p>
-            <p>Then three things went wrong. The pieces were 12.5&nbsp;inches wide, and the rules allow plastic up to 4 by 8&nbsp;inches. We cut the top into three pieces and the bottom into two. At the tournament it was too big and a hassle to drive around with, and in January it broke at a scrimmage. One bent axle replaced it.</p>
+            <p>I was in charge of the aligner. It was a curved plastic edge that slid around the post of a goal and brought the robot to the middle, so the driver did not have to line up exactly. In our first test we put the robot to one side of a post and drove straight, and it settled in the centre.</p>
+            <p>Then three things went wrong. The pieces were 12.5&nbsp;inches wide, and the rules allow plastic up to 4 by 8&nbsp;inches. We cut the top into three pieces and the bottom into two. At the tournament it was too big and a hassle to drive around with, and in January it broke at a scrimmage. One bent axle replaced it. That is the aligner in the model: the V-&#8288;shaped bar at the back.</p>
           </div></div>
         </details>
         <details class="more" id="front-rollers">

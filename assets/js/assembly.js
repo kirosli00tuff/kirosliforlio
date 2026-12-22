@@ -14,6 +14,10 @@ const LAST_FRAME = 59;
 const STARTS = [0, 7, 16, 24, 33, 41, 48].map((frame) => frame / LAST_FRAME);
 const BUILD_SHARE = 0.55; // share of a step's scroll in which its parts move; then they hold still for reading
 
+/** Shared with explore.js, which can put a 3D view over the frames: how far the build is (0 to 1), whether the
+    frames are covered, `onChange` to hear about it, and `redraw` to bring the current frame back. */
+export const build = { share: 1, isCovered: false, onChange: null, redraw: null };
+
 const root = document.documentElement;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
@@ -135,7 +139,7 @@ function initAssembly(section) {
 
   const draw = (isForced = false) => {
     const frame = frames.nearest(wanted);
-    if (!frame || (!isForced && frame.index === drawn)) return;
+    if (!frame || (!isForced && (build.isCovered || frame.index === drawn))) return;
     context.drawImage(frame.bitmap, 0, 0, canvas.width, canvas.height);
     drawn = frame.index;
     canvas.classList.add('is-drawn');
@@ -161,6 +165,8 @@ function initAssembly(section) {
       frames.moveTo(index);
     }
     draw();
+    build.share = clamp(position.value / (count - 1), 0, 1);
+    build.onChange?.();
   };
 
   const tick = () => {
@@ -206,10 +212,13 @@ function initAssembly(section) {
     near.disconnect();
     sizes.disconnect();
     frames.stop();
+    build.share = 1; // the still picture shows the finished robot
+    build.redraw = null;
     // The page gets shorter here. What the reader is looking at below the stage stays where it is.
     const next = section.nextElementSibling;
     const before = next.getBoundingClientRect().top;
     root.classList.remove(LIVE);
+    build.onChange?.();
     if (before < window.innerHeight) window.scrollBy({ top: next.getBoundingClientRect().top - before, behavior: 'instant' });
   };
 
@@ -228,6 +237,7 @@ function initAssembly(section) {
   }, { rootMargin: '100% 0px' });
   const sizes = new ResizeObserver(resize);
 
+  build.redraw = () => draw(true);
   position.jump(placeAt(progress()).share * (count - 1));
   render();
   resize();
@@ -248,6 +258,7 @@ if (section && root.classList.contains(LIVE)) {
   try {
     initAssembly(section);
   } catch (error) {
+    build.share = 1;
     root.classList.remove(LIVE);
     console.warn('assembly.js: showing the still picture instead', error);
   }
