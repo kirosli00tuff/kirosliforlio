@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page not found | Kiros</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbfbfd">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/glass.css">
+<link rel="stylesheet" href="/assets/css/components.css">
+<link rel="stylesheet" href="/assets/css/media.css">
+<style>
+/* 404 only: two photo sections never touch, so the contact block sits on the plain page */
+.contact { padding-block: var(--section); }
+.hero__panel h1 { margin-top: 0; }
+@media (max-width: 43.99rem) { .hero .photo img { object-position: 12% 50%; } }
+.contact__panel { padding: 0; }
+</style>
+<style>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script type="module" src="/assets/js/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <nav class="nav__bar glass glass--chrome" aria-label="Main" data-light data-lens="20">
+    <a class="nav__brand" href="/" translate="no">kirosliforlio</a>
+    <ul class="nav__list">
+      <li><a class="nav__link" href="/">Home</a></li>
+      <li class="nav__item">
+        <button class="nav__link" type="button" data-menu-button aria-expanded="false" aria-controls="menu-projects">Projects
+          <svg class="nav__chevron" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 3.5 3 3 3-3"/></svg>
+        </button>
+        <div class="nav__menu glass glass--chrome" id="menu-projects">
+          <ul>
+            <li><a class="menu__link" href="/projects/trading/">Trading Research</a>
+              <ul class="menu__sub">
+                <li><a class="menu__link" href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+                <li><a class="menu__link" href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+              </ul>
+            </li>
+            <li><a class="menu__link" href="/projects/robotics/">VEX Robotics</a></li>
+          </ul>
+        </div>
+      </li>
+      <li><a class="nav__link" href="#contact">Contact</a></li>
+    </ul>
+    <button class="nav__toggle" type="button" data-sheet-button aria-expanded="false" aria-controls="sheet">Menu</button>
+  </nav>
+  <div class="sheet glass glass--overlay" id="sheet">
+    <ul class="sheet__inner">
+      <li><a class="menu__link" href="/">Home</a></li>
+      <li><a class="menu__link" href="/projects/trading/">Trading Research</a>
+        <ul class="menu__sub">
+          <li><a class="menu__link" href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+          <li><a class="menu__link" href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+        </ul>
+      </li>
+      <li><a class="menu__link" href="/projects/robotics/">VEX Robotics</a></li>
+      <li><a class="menu__link" href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<section class="hero hero--home">
+  <div class="photo">
+    <picture>
+      <source type="image/avif" sizes="100vw" srcset="/assets/img/background-404-640.avif 640w, /assets/img/background-404-1280.avif 1280w, /assets/img/background-404-2400.avif 2400w">
+      <img src="/assets/img/background-404-1280.webp" srcset="/assets/img/background-404-640.webp 640w, /assets/img/background-404-1280.webp 1280w, /assets/img/background-404-2400.webp 2400w" sizes="100vw" width="2400" height="1600" alt="" fetchpriority="high" style="--focus: 50% 50%">
+    </picture>
+  </div>
+  <div class="wrap">
+    <div class="hero__panel glass glass--surface" data-light data-lens="28">
+      <h1>Page not found</h1>
+      <p class="lead">Nothing lives at this address. The link may be old, because this site was rebuilt.</p>
+      <div class="actions"><a class="btn" href="/">Go to Home</a></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <div class="contact__panel">
+        <h2 id="contact-title">Contact</h2>
+        <dl class="contact__list">
+          <div><dt>Email</dt><dd><a href="mailto:kiros1134@gmail.com">kiros1134@gmail.com</a></dd></div>
+          <div><dt>GitHub</dt><dd><a href="https://github.com/kirosli00tuff">github.com/kirosli00tuff</a></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <nav class="sitelinks wrap" aria-label="Site">
+    <ul role="list">
+      <li><a href="/">Home</a></li>
+      <li><a href="/projects/trading/">Trading Research</a></li>
+      <li><a href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+      <li><a href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+      <li><a href="/projects/robotics/">VEX Robotics</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li>© 2026 <span translate="no">kirosliforlio</span></li>
+    </ul>
+  </nav>
+</footer>
+</body>
+</html>

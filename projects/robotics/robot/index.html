@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The robot, part by part | Kiros</title>
+<meta name="description" content="A render of our VEX team’s CAD model that goes together from the wheels up as you scroll.">
+<meta name="theme-color" content="#fbfbfd">
+<script>
+document.documentElement.classList.add('js');
+// The scroll version is on only with motion allowed and no data saver. Everyone else gets the finished robot and the list.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !(navigator.connection && navigator.connection.saveData)) document.documentElement.classList.add('assembly-live');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/glass.css">
+<link rel="stylesheet" href="/assets/css/components.css">
+<link rel="stylesheet" href="/assets/css/media.css">
+<link rel="stylesheet" href="/assets/css/assembly.css">
+<style>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/assembly.js" onerror="document.documentElement.classList.remove('assembly-live')"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <nav class="nav__bar glass glass--chrome" aria-label="Main" data-light data-lens="20">
+    <a class="nav__brand" href="/" translate="no">kirosliforlio</a>
+    <ul class="nav__list">
+      <li><a class="nav__link" href="/">Home</a></li>
+      <li class="nav__item">
+        <button class="nav__link is-current" type="button" data-menu-button aria-expanded="false" aria-controls="menu-projects">Projects
+          <svg class="nav__chevron" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 3.5 3 3 3-3"/></svg>
+        </button>
+        <div class="nav__menu glass glass--chrome" id="menu-projects">
+          <ul>
+            <li><a class="menu__link" href="/projects/trading/">Trading Research</a>
+              <ul class="menu__sub">
+                <li><a class="menu__link" href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+                <li><a class="menu__link" href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+              </ul>
+            </li>
+            <li><a class="menu__link" href="/projects/robotics/">VEX Robotics</a></li>
+          </ul>
+        </div>
+      </li>
+      <li><a class="nav__link" href="#contact">Contact</a></li>
+    </ul>
+    <button class="nav__toggle" type="button" data-sheet-button aria-expanded="false" aria-controls="sheet">Menu</button>
+  </nav>
+  <div class="sheet glass glass--overlay" id="sheet">
+    <ul class="sheet__inner">
+      <li><a class="menu__link" href="/">Home</a></li>
+      <li><a class="menu__link" href="/projects/trading/">Trading Research</a>
+        <ul class="menu__sub">
+          <li><a class="menu__link" href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+          <li><a class="menu__link" href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+        </ul>
+      </li>
+      <li><a class="menu__link" href="/projects/robotics/">VEX Robotics</a></li>
+      <li><a class="menu__link" href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <section class="assembly" data-assembly data-frames="60" data-path="/assets/img/robot/" aria-labelledby="robot-title">
+    <div class="assembly__intro">
+      <div class="wrap">
+        <div class="assembly__head">
+          <a class="back" href="/projects/robotics/">Back to VEX Robotics</a>
+          <h1 class="vt-robot" id="robot-title">The robot, part by part</h1>
+          <p class="lead">This is a render of our team’s CAD model, which has 437&nbsp;parts. <span class="assembly-hint">Scroll to put it together from the wheels up.</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="assembly__track">
+      <div class="assembly__pin">
+        <div class="wrap assembly__layout">
+          <div class="assembly__stage">
+            <picture class="assembly__final">
+              <source type="image/avif" srcset="/assets/img/robot/640/59.avif 640w, /assets/img/robot/1200/59.avif 1200w" sizes="(min-width: 60rem) 48rem, 92vw">
+              <img src="/assets/img/robot/robot-1200.webp" width="1200" height="1200" loading="lazy" alt="Render of the whole robot: a wheeled base, a slanted metal frame, red gears and air cylinders, white flex wheels at the front, and grey plastic plates at the top and front.">
+            </picture>
+            <picture class="assembly__first">
+              <source type="image/avif" media="(max-width: 43.99rem)" srcset="/assets/img/robot/640/00.avif">
+              <img src="/assets/img/robot/1200/00.avif" width="1200" height="1200" fetchpriority="high" alt="">
+            </picture>
+            <canvas class="assembly__canvas" width="1200" height="1200" role="img" aria-label="Render of the robot, which goes together from the wheels up as the page scrolls."></canvas>
+          </div>
+          <ol class="assembly__steps" role="list">
+          <li class="assembly__step"><h2>Drivetrain</h2><p>Six wheels run along two rails and are geared together. The motors sit between the rails.</p></li>
+          <li class="assembly__step"><h2>Frame</h2><p>Metal channels lean back over the base, and struts cross them on each side.</p></li>
+          <li class="assembly__step"><h2>Front rollers</h2><p>Flex wheels take the balls in. We chose them because balls had been catching on the sprockets of the old rubber-band rollers.</p></li>
+          <li class="assembly__step"><h2>Middle rollers</h2><p>Chains and gears turn more wheels further up. Two curved plastic guides stand in front of them.</p></li>
+          <li class="assembly__step"><h2>Top rollers</h2><p>Another row of wheels sits at the top, held between plastic brackets.</p></li>
+          <li class="assembly__step"><h2>Front plate</h2><p>A low frame reaches out at the front and holds a plate with our team number, 98549V.</p></li>
+          <li class="assembly__step"><h2>Air, battery and side plate</h2><p>Two air tanks and the battery go in last, with a bent plastic plate and an arm on one side.</p></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <p class="onward"><a href="/projects/robotics/">Back to VEX Robotics</a></p>
+    </div>
+  </section>
+</main>
+<footer>
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <div class="photo">
+      <picture>
+        <source type="image/avif" sizes="100vw" srcset="/assets/img/background-contact-640.avif 640w, /assets/img/background-contact-1280.avif 1280w, /assets/img/background-contact-2400.avif 2400w">
+        <img src="/assets/img/background-contact-1280.webp" srcset="/assets/img/background-contact-640.webp 640w, /assets/img/background-contact-1280.webp 1280w, /assets/img/background-contact-2400.webp 2400w" sizes="100vw" width="2400" height="1800" alt="" loading="lazy" style="--focus: 50% 60%">
+      </picture>
+    </div>
+    <div class="wrap">
+      <div class="contact__panel glass glass--surface" data-light data-lens="26">
+        <h2 id="contact-title">Contact</h2>
+        <dl class="contact__list">
+          <div><dt>Email</dt><dd><a href="mailto:kiros1134@gmail.com">kiros1134@gmail.com</a></dd></div>
+          <div><dt>GitHub</dt><dd><a href="https://github.com/kirosli00tuff">github.com/kirosli00tuff</a></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <nav class="sitelinks wrap" aria-label="Site">
+    <ul role="list">
+      <li><a href="/">Home</a></li>
+      <li><a href="/projects/trading/">Trading Research</a></li>
+      <li><a href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+      <li><a href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+      <li><a href="/projects/robotics/">VEX Robotics</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li>© 2026 <span translate="no">kirosliforlio</span></li>
+    </ul>
+  </nav>
+</footer>
+</body>
+</html>

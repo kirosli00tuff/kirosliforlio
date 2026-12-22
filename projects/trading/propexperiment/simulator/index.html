@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Evaluation simulator: 200 accounts, random trades | Kiros</title>
+<meta name="description" content="Watch 200 simulated accounts pass or fail a trading firm’s evaluation. The trades are random, and the rules come from public plan files.">
+<meta name="theme-color" content="#fbfbfd">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/glass.css">
+<link rel="stylesheet" href="/assets/css/components.css">
+<link rel="stylesheet" href="/assets/css/media.css">
+<link rel="stylesheet" href="/assets/css/simulator.css">
+<style>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/simulator.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <nav class="nav__bar glass glass--chrome" aria-label="Main" data-light data-lens="20">
+    <a class="nav__brand" href="/" translate="no">kirosliforlio</a>
+    <ul class="nav__list">
+      <li><a class="nav__link" href="/">Home</a></li>
+      <li class="nav__item">
+        <button class="nav__link is-current" type="button" data-menu-button aria-expanded="false" aria-controls="menu-projects">Projects
+          <svg class="nav__chevron" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 3.5 3 3 3-3"/></svg>
+        </button>
+        <div class="nav__menu glass glass--chrome" id="menu-projects">
+          <ul>
+            <li><a class="menu__link" href="/projects/trading/">Trading Research</a>
+              <ul class="menu__sub">
+                <li><a class="menu__link" href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+                <li><a class="menu__link" href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+              </ul>
+            </li>
+            <li><a class="menu__link" href="/projects/robotics/">VEX Robotics</a></li>
+          </ul>
+        </div>
+      </li>
+      <li><a class="nav__link" href="#contact">Contact</a></li>
+    </ul>
+    <button class="nav__toggle" type="button" data-sheet-button aria-expanded="false" aria-controls="sheet">Menu</button>
+  </nav>
+  <div class="sheet glass glass--overlay" id="sheet">
+    <ul class="sheet__inner">
+      <li><a class="menu__link" href="/">Home</a></li>
+            <li><a class="menu__link" href="/projects/trading/">Trading Research</a>
+              <ul class="menu__sub">
+                <li><a class="menu__link" href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+                <li><a class="menu__link" href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+              </ul>
+            </li>
+            <li><a class="menu__link" href="/projects/robotics/">VEX Robotics</a></li>
+      <li><a class="menu__link" href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="opening">
+    <div class="wrap">
+      <a class="back" href="/projects/trading/propexperiment/#backtester">Back to <span translate="no">PropExperiment</span></a>
+      <div class="opening__head opening__head--split">
+        <h1 class="vt-simulator">Evaluation simulator</h1>
+        <p class="lead">Some trading firms sell an evaluation. You pass by reaching a profit target before you lose too much. Press Run to see how many of 200 simulated accounts pass by chance.</p>
+      </div>
+
+      <noscript><p class="lead sim-nojs">The simulation needs JavaScript. It gives 200 accounts random trades and applies one firm’s rules to each. In a separate check with 400,000 accounts and no edge, 25.4% passed the Topstep 50K Combine rules. This is a simulation with random outcomes. It is not a result from my project, and it is not advice.</p></noscript>
+
+      <div class="tool">
+        <form class="tool__controls" id="sim-form" novalidate>
+          <div class="control">
+            <label for="sim-plan">Evaluation plan</label>
+            <select id="sim-plan" aria-describedby="sim-rules" autocomplete="off">
+              <option value="topstep" selected>Topstep 50K Combine</option>
+              <option value="bulenox">Bulenox 50K, Option 1</option>
+              <option value="lucid">LucidFlex 50K</option>
+              <option value="mffu">MyFundedFutures Builder 50K</option>
+            </select>
+            <p class="sim-rules" id="sim-rules"></p>
+          </div>
+          <div class="control">
+            <div class="control__row"><label for="sim-chance">Win chance per trade</label><output for="sim-chance" id="sim-chance-out">50%, no edge</output></div>
+            <input id="sim-chance" type="range" min="50" max="60" step="1" value="50" autocomplete="off">
+          </div>
+          <div class="control">
+            <label for="sim-seed">Seed</label>
+            <input class="sim-seed" id="sim-seed" type="text" inputmode="numeric" value="1" maxlength="10" autocomplete="off" spellcheck="false" aria-describedby="sim-seed-help sim-seed-error">
+            <p class="sim-rules" id="sim-seed-help">The same seed repeats the same luck.</p>
+            <p class="sim-error" id="sim-seed-error" role="alert"></p>
+          </div>
+          <div class="sim-run">
+            <button class="btn" type="submit" id="sim-start">Run</button>
+          </div>
+        </form>
+
+        <div class="tool__stage sim-stage" id="sim-stage">
+          <div class="sim-stage__bar">
+            <dl class="sim-counts">
+              <div class="is-passed"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="currentColor"/></svg><dt>Passed</dt><dd id="sim-passed">0</dd></div>
+              <div><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 3 8 8M11 3l-8 8"/></svg><dt>Failed</dt><dd id="sim-failed">0</dd></div>
+              <div><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 3h8v8H3z"/></svg><dt>Out of time</dt><dd id="sim-open">0</dd></div>
+              <div><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M1 9.5 5 5l4 4 4-5"/></svg><dt>Trading</dt><dd id="sim-running">0</dd></div>
+            </dl>
+            <div class="sim-slot">
+              <button class="sim-new" type="button" id="sim-new">Run with a new seed</button>
+              <div class="sim-playback" id="sim-playback" hidden>
+                <button class="playpause" type="button" data-state="paused" id="sim-pause">Pause</button>
+                <button class="sim-skip" type="button" id="sim-skip">Skip to the result</button>
+              </div>
+            </div>
+          </div>
+          <canvas id="sim-canvas" width="1200" height="675" role="img" aria-label="Line chart of 200 account balances by trading day, with the profit target and the floor. The result is given in words and in a table after the chart."></canvas>
+          <p class="sim-note">This is a simulation with random outcomes. It is not a result from my project, and it is not advice. Each line is one account. The thick line is account 1, and the dashed line is its floor.</p>
+        </div>
+
+        <div class="tool__result sim-result">
+          <p id="sim-summary" aria-live="polite">The result appears here at the end of a run.</p>
+          <div class="table-scroll" id="sim-table" tabindex="0" role="region" aria-label="Result of the run" hidden>
+            <table class="table">
+              <thead><tr><th scope="col">Outcome</th><th scope="col" class="num">Accounts</th><th scope="col" class="num">Share</th><th scope="col" class="num">Median days</th></tr></thead>
+              <tbody>
+                <tr id="sim-row-passed"><th scope="row">Passed</th><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+                <tr id="sim-row-failed"><th scope="row">Failed</th><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+                <tr id="sim-row-open"><th scope="row">Out of time</th><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section"><div class="wrap split">
+    <div class="section-head"><h2>A pass can be luck</h2></div>
+    <div>
+      <div class="prose">
+        <p>With no edge, about one account in four still passes the Topstep rules. So a single pass does not show that a strategy works.</p>
+        <p>The floor is the balance at which an account fails. It rises as the account makes money, so an account can fail without being below its starting balance.</p>
+        <p>I assume ten trades a day, each winning or losing $200, with no costs. The rules were read on 16 and 17 November 2026 and may have changed since. No firm is recommended here.</p>
+      </div>
+      <div class="sim-details">
+        <details class="more" id="method">
+          <summary><h3>Method and assumptions</h3></summary>
+          <div class="more__body prose">
+            <p>The trader is invented. These numbers are my assumptions, not firm rules or project data:</p>
+            <ul>
+              <li>Ten trades on every trading day. Each one wins or loses $200, and nothing is charged for trading.</li>
+              <li>The chance of a win is 50% unless you move the slider. Each trade is independent of the last.</li>
+              <li>The balance is checked after each trade, not while a trade is open.</li>
+              <li>An account still open after 60 trading days stops there and counts as out of time.</li>
+            </ul>
+            <p>The rules are applied in the order the project’s engine uses. The floor is tested first, then the daily loss limit. The target, the best-day rule and the minimum days are tested at the end of the day.</p>
+            <p>A run has 200 accounts, so its pass rate usually lands within about 6 percentage points of the long-run rate. The same seed gives each account the same random numbers under every plan, which makes two plans easier to compare.</p>
+          </div>
+        </details>
+        <details class="more" id="rules">
+          <summary><h3>The rules of each plan</h3></summary>
+          <div class="more__body">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Evaluation rules of the four plans">
+              <table class="table">
+                <thead><tr><th scope="col">Rule</th><th scope="col">Topstep Combine</th><th scope="col">Bulenox Option 1</th><th scope="col">LucidFlex</th><th scope="col">MyFundedFutures Builder</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Profit target</th><td>$3,000</td><td>$3,000</td><td>$3,000</td><td>$3,000</td></tr>
+                  <tr><th scope="row">Floor below the peak</th><td>$2,000</td><td>$2,500</td><td>$2,000</td><td>$2,000</td></tr>
+                  <tr><th scope="row">Peak is taken</th><td>At the close</td><td>During the day</td><td>At the close</td><td>At the close</td></tr>
+                  <tr><th scope="row">Floor stops rising at</th><td>The start</td><td>Never</td><td>Start plus $100</td><td>Start plus $100</td></tr>
+                  <tr><th scope="row">Touching the floor</th><td>Fails</td><td>Allowed</td><td>Fails</td><td>Allowed</td></tr>
+                  <tr><th scope="row">Daily loss limit</th><td>None</td><td>None</td><td>$1,200, ends the day</td><td>$1,000, ends the day</td></tr>
+                  <tr><th scope="row">Best day, share of profit</th><td>Under 55%</td><td>No rule</td><td>At most 40%</td><td>No rule</td></tr>
+                  <tr><th scope="row">Minimum trading days</th><td>2</td><td>1</td><td>1</td><td>1</td></tr>
+                  <tr><th scope="row">Time limit</th><td>None</td><td>30 calendar days</td><td>None</td><td>None</td></tr>
+                  <tr><th scope="row">Rules read</th><td>16 Nov 2026</td><td>16 Nov 2026</td><td>17 Nov 2026</td><td>16 Nov 2026</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="prose">All four are $50,000 accounts. Some entries are the stricter reading of an unclear firm page, and the plan files mark them. The 30 calendar days are counted as 21 trading days, as in the project’s own simulation.</p>
+          </div>
+        </details>
+        <details class="more" id="not-modelled">
+          <summary><h3>What is not modelled</h3></summary>
+          <div class="more__body prose">
+            <p>I leave out Topstep’s limits on trading around major news, the time by which positions must be closed, contract limits, and the rules that close an account for inactivity. Topstep’s daily loss limit is optional, and I treat it as not chosen. LucidFlex is the version with its daily loss limit on.</p>
+            <p>Fees, commissions, resets and the funded stage after a pass are also left out. A real trade moves up and down before it closes. That would touch the floor more often than this simulation shows.</p>
+          </div>
+        </details>
+        <details class="more" id="check">
+          <summary><h3>How the maths was checked</h3></summary>
+          <div class="more__body">
+            <p class="prose">A second program, written separately in Python, applied the same rules and assumptions to 400,000 accounts per setting. Its pass rates matched this page’s code to within 0.2 percentage points.</p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Pass rates from the separate check">
+              <table class="table">
+                <thead><tr><th scope="col">Plan</th><th scope="col" class="num">50% chance to win</th><th scope="col" class="num">55% chance to win</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Topstep Combine</th><td class="num">25.4%</td><td class="num">73.3%</td></tr>
+                  <tr><th scope="row">Bulenox Option 1</th><td class="num">22.6%</td><td class="num">70.4%</td></tr>
+                  <tr><th scope="row">LucidFlex</th><td class="num">24.1%</td><td class="num">72.9%</td></tr>
+                  <tr><th scope="row">MyFundedFutures Builder</th><td class="num">28.4%</td><td class="num">77.4%</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="prose">There is also an exact answer for a simpler case. With fair coin flips, a $3,000 target and a floor that stays $2,000 below the start, the chance of passing is 2,000 / (3,000 + 2,000), or 40%. A floor that rises until it reaches the start cuts that to 25.7%, and one that never stops rising cuts it to 23.9%. The code reproduces all three when the target is tested after every trade.</p>
+          </div>
+        </details>
+        <details class="more" id="sources">
+          <summary><h3>Sources</h3></summary>
+          <div class="more__body">
+            <ol class="sources">
+              <li><a href="https://github.com/kirosli00tuff/prop-firm-backtester/blob/2ebcbe7af01827376dff006ea6bd02c2aa195214/config/firms/topstep/combine_xfa_standard_50k.toml#L14-L34" translate="no">topstep/combine_xfa_standard_50k.toml</a><span>Topstep 50K Combine rules, commit 2ebcbe7.</span></li>
+              <li><a href="https://github.com/kirosli00tuff/prop-firm-backtester/blob/2ebcbe7af01827376dff006ea6bd02c2aa195214/config/firms/bulenox/qualification_option1_50k.toml#L79-L99" translate="no">bulenox/qualification_option1_50k.toml</a><span>Bulenox 50K Qualification rules, Option 1, commit 2ebcbe7.</span></li>
+              <li><a href="https://github.com/kirosli00tuff/prop-firm-backtester/blob/2ebcbe7af01827376dff006ea6bd02c2aa195214/config/firms/lucid/lucidflex_50k.toml#L79-L99" translate="no">lucid/lucidflex_50k.toml</a><span>LucidFlex 50K rules, commit 2ebcbe7.</span></li>
+              <li><a href="https://github.com/kirosli00tuff/prop-firm-backtester/blob/2ebcbe7af01827376dff006ea6bd02c2aa195214/config/firms/mffu/builder_50k.toml#L13-L33" translate="no">mffu/builder_50k.toml</a><span>MyFundedFutures Builder 50K rules, commit 2ebcbe7.</span></li>
+              <li><a href="https://github.com/kirosli00tuff/prop-firm-backtester/blob/2ebcbe7af01827376dff006ea6bd02c2aa195214/docs/PROP_RULES_SCHEMA.md?plain=1#L154-L171" translate="no">docs/PROP_RULES_SCHEMA.md</a><span>How the project’s engine applies each rule, commit 2ebcbe7.</span></li>
+              <li><a href="https://github.com/kirosli00tuff/prop-firm-backtester/blob/2ebcbe7af01827376dff006ea6bd02c2aa195214/docs/PROP_MC.md?plain=1#L42-L46" translate="no">docs/PROP_MC.md</a><span>The project’s own simulation, and 30 calendar days as 21 trading days, commit 2ebcbe7.</span></li>
+            </ol>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div></section>
+</main>
+
+<footer>
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <div class="photo">
+      <picture>
+        <source type="image/avif" sizes="100vw" srcset="/assets/img/background-contact-640.avif 640w, /assets/img/background-contact-1280.avif 1280w, /assets/img/background-contact-2400.avif 2400w">
+        <img src="/assets/img/background-contact-1280.webp" srcset="/assets/img/background-contact-640.webp 640w, /assets/img/background-contact-1280.webp 1280w, /assets/img/background-contact-2400.webp 2400w" sizes="100vw" width="2400" height="1800" alt="" loading="lazy" style="--focus: 50% 60%">
+      </picture>
+    </div>
+    <div class="wrap">
+      <div class="contact__panel glass glass--surface" data-light data-lens="26">
+        <h2 id="contact-title">Contact</h2>
+        <dl class="contact__list">
+          <div><dt>Email</dt><dd><a href="mailto:kiros1134@gmail.com">kiros1134@gmail.com</a></dd></div>
+          <div><dt>GitHub</dt><dd><a href="https://github.com/kirosli00tuff">github.com/kirosli00tuff</a></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <nav class="sitelinks wrap" aria-label="Site">
+    <ul role="list">
+      <li><a href="/">Home</a></li>
+      <li><a href="/projects/trading/">Trading Research</a></li>
+      <li><a href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+      <li><a href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+      <li><a href="/projects/robotics/">VEX Robotics</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li>© 2026 <span translate="no">kirosliforlio</span></li>
+    </ul>
+  </nav>
+</footer>
+</body>
+</html>

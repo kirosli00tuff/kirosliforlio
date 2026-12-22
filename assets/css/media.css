@@ -1,0 +1,58 @@
+/* media.css: pictures and movement. Pictures, page transitions. */
+
+/* ---------- Pictures ---------- */
+
+.picture img { width: 100%; border-radius: var(--r-lg); }
+.picture figcaption { margin-top: 0.75rem; color: var(--ink-2); font-size: var(--t-small); line-height: 1.55; }
+.picture--plain img { background: #fff; border: 1px solid var(--line); }
+
+/* ---------- Page transitions ----------
+   Cross-document view transitions. Browsers without them load the page as usual.
+   A card and the matching page header share a name (see COMPONENTS.md), so one grows into the other. */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+
+::view-transition-group(*) { animation-duration: 340ms; animation-timing-function: cubic-bezier(0.22, 0.75, 0.25, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
+
+/* The nav stays still. Its glass is named on the element that carries the backdrop filter, so the
+   filter keeps working during the transition; the words sit above it. */
+.nav__bar > .glass__edge { view-transition-name: nav-edge; }
+.nav__bar::before { view-transition-name: nav-glass; }
+.nav__brand { view-transition-name: nav-brand; }
+.nav__toggle { view-transition-name: nav-toggle; }
+.nav__pill { view-transition-name: nav-pill; }
+
+/* Name the links, never .nav__list or .nav__item: WebKit makes a named element a backdrop root,
+   and the Projects menu inside it would lose its blur. */
+.nav__list > li:nth-of-type(1) > .nav__link { view-transition-name: nav-home; }
+.nav__list > li:nth-of-type(2) > .nav__link { view-transition-name: nav-projects; }
+.nav__list > li:nth-of-type(3) > .nav__link { view-transition-name: nav-contact; }
+
+::view-transition-group(nav-glass), ::view-transition-group(nav-edge) { overflow: clip; border-radius: 1.75rem; }
+
+::view-transition-group(.still) { z-index: 1; }
+::view-transition-old(.still) { display: none; }
+::view-transition-new(.still) { animation: none; }
+
+.nav__bar > .glass__edge, .nav__bar::before, .nav__brand, .nav__toggle, .nav__pill, .nav__link { view-transition-class: still; }
+
+/* Card pictures and page headers are cropped differently: fill the moving box, never stretch. */
+::view-transition-image-pair(.grow) { overflow: clip; border-radius: 1.5rem; }
+::view-transition-old(.grow), ::view-transition-new(.grow) { width: 100%; height: 100%; object-fit: cover; }
+
+.vt-trading { view-transition-name: project-trading; }
+.vt-robotics { view-transition-name: project-robotics; view-transition-class: grow; }
+.vt-aitrader { view-transition-name: project-aitrader; }
+.vt-propexperiment { view-transition-name: project-propexperiment; }
+.vt-simulator { view-transition-name: project-simulator; }
+.vt-robot { view-transition-name: project-robot; }
+
+/* Titles keep their own width so a growing heading does not stretch */
+[class*="vt-"]:is(h1, h2, h3) { width: fit-content; }
+
+@media print {
+  details::details-content { content-visibility: visible; block-size: auto; }
+}

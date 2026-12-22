@@ -1,0 +1,231 @@
+/* glass.css: the material, nothing else.
+
+   Two zones. The body, where the text is, is one even, light blur: no shape of the photo survives in
+   it, only its colour. In the outer 16 px the glass is a little clearer: the photo bends at the rim,
+   blurred enough that it shades the edge and never leaves a fragment.
+
+   Layers, back to front:
+     .glass            two-layer drop shadow, radius, stacking context
+     .glass__edge      the band: backdrop blur, the lens in Chromium, the thickness shadows. Added by
+                       glass.js from 44rem up; without it (phones, no JS) the body runs to the rim
+     ::before          the body: wide backdrop blur, tint, grain; with an edge it fades out over the band
+     .glass__light     pointer highlight and lit rim, added by glass.js (fine pointers only)
+     ::after           specular rim, a masked gradient border
+     content
+
+   The filters sit on layers inside .glass, so .glass is never a "backdrop root": a glass menu inside
+   the glass nav still sees the photo. For the same reason, never put opacity, filter, mask or
+   mix-blend-mode on a .glass element or on a wrapper between it and the photo.
+
+   Evenness comes from two numbers. The blur is wide, so rock and snow average out, and the tint sets
+   how much of what is left shows: a channel v ends at v * (1 - tint) + tint. */
+
+.glass {
+  /* surface tier is the default */
+  --g-blur: 72px;
+  --g-sat: 2;
+  --g-body: 0.72;          /* tint alpha behind text */
+  --g-tint: 246 250 255;
+  --g-band: 16px;          /* width of the outer band */
+  --g-edge-blur: 10px;
+  --g-shadow:
+    0 1px 2px rgb(var(--shadow-rgb) / 0.16),
+    0 28px 56px -18px rgb(var(--shadow-rgb) / 0.42);
+  --g-inner:
+    inset 0 1px 1px rgb(255 255 255 / 0.8),
+    inset 0 0 12px rgb(255 255 255 / 0.4),
+    inset 0 -1px 1px rgb(var(--shadow-rgb) / 0.22);
+  --g-edge: 1.25px;
+  --g-radius: var(--r-xl);
+
+  /* Text colours on glass are darker, so the glass itself can stay clear */
+  --ink-2: #26282d;
+  --ink-3: #303238;
+  --blue: #002f66;
+  --blue-deep: #001c40;
+  --line: rgb(var(--shadow-rgb) / 0.2);
+
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--g-radius);
+  box-shadow: var(--g-shadow);
+  color: var(--ink);
+}
+
+.glass--chrome {
+  --g-blur: 28px;
+  --g-body: 0.68;
+  --g-band: 12px;
+  --g-shadow:
+    0 1px 2px rgb(var(--shadow-rgb) / 0.14),
+    0 10px 28px -8px rgb(var(--shadow-rgb) / 0.34);
+}
+
+.glass--overlay {
+  --g-blur: 48px;
+  --g-body: 0.74;
+  --g-shadow:
+    0 2px 6px rgb(var(--shadow-rgb) / 0.18),
+    0 40px 90px -20px rgb(var(--shadow-rgb) / 0.55);
+}
+
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  /* Safari 17 and older: prefixed, and it does not read custom properties here */
+  -webkit-backdrop-filter: blur(64px) saturate(2);
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  background-color: rgb(var(--g-tint) / var(--g-body));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .14 0 0 0 0 .22 .5 .5 0 0 -.42'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+  box-shadow: var(--g-inner);
+  pointer-events: none;
+}
+
+/* ---------- The outer band ---------- */
+
+/* Added after the content by glass.js: no spacing rule for children may reach them */
+.glass > .glass__edge, .glass > .glass__light { margin: 0 !important; }
+
+.glass__edge {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  border-radius: inherit;
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(var(--g-edge-blur)) saturate(1.4);
+  background: linear-gradient(150deg, rgb(255 255 255 / 0.56), rgb(255 255 255 / 0.44) 45%, rgb(255 255 255 / 0.5));
+  box-shadow: var(--g-inner);
+  pointer-events: none;
+}
+
+/* Chromium only, see glass.js: the band bends the photo */
+.glass__edge.has-lens { backdrop-filter: var(--g-lens) blur(var(--g-edge-blur)) saturate(1.4); }
+
+/* The body fades in over the band and follows the corners: two bars for the sides, one quarter
+   circle for each corner. All six meet exactly at the radius. */
+.glass.has-edge::before {
+  --rim-in: rgb(0 0 0 / 0.4);
+  --mid-in: rgb(0 0 0 / 0.82);
+  --bar: var(--rim-in) 0, var(--mid-in) calc(var(--g-band) * 0.5), #000 var(--g-band), #000 calc(100% - var(--g-band)), var(--mid-in) calc(100% - var(--g-band) * 0.5), var(--rim-in) 100%;
+  --turn: #000 calc(var(--g-radius) - var(--g-band)), var(--mid-in) calc(var(--g-radius) - var(--g-band) * 0.5), var(--rim-in) var(--g-radius);
+  --mask:
+    linear-gradient(90deg, var(--bar)) 0 50% / 100% calc(100% - 2 * var(--g-radius)) no-repeat,
+    linear-gradient(180deg, var(--bar)) 50% 0 / calc(100% - 2 * var(--g-radius)) 100% no-repeat,
+    radial-gradient(circle at 100% 100%, var(--turn)) 0 0 / var(--g-radius) var(--g-radius) no-repeat,
+    radial-gradient(circle at 0 100%, var(--turn)) 100% 0 / var(--g-radius) var(--g-radius) no-repeat,
+    radial-gradient(circle at 100% 0, var(--turn)) 0 100% / var(--g-radius) var(--g-radius) no-repeat,
+    radial-gradient(circle at 0 0, var(--turn)) 100% 100% / var(--g-radius) var(--g-radius) no-repeat;
+  box-shadow: none;
+  -webkit-mask: var(--mask);
+  mask: var(--mask);
+}
+
+/* Rim: light comes from the top left. */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: var(--g-edge);
+  background: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 1) 0%,
+    rgb(255 255 255 / 0.85) 18%,
+    rgb(255 255 255 / 0.28) 46%,
+    rgb(var(--shadow-rgb) / 0.16) 72%,
+    rgb(255 255 255 / 0.55) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ---------- Light ---------- */
+
+.glass__light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  /* A breath of shade over the panel, so the light reads even where the glass is over snow */
+  background: rgb(20 48 96 / 0.07);
+  opacity: 0;
+  transition: opacity var(--d-3) var(--ease);
+}
+
+.glass__light.is-on { opacity: 1; }
+
+.glass__light::before {
+  content: "";
+  position: absolute;
+  left: -15rem;
+  top: -15rem;
+  width: 30rem;
+  height: 30rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.36) 40%, transparent);
+  transform: translate3d(var(--lx, 0px), var(--ly, 0px), 0);
+}
+
+/* The part of the rim nearest the pointer lights up. */
+.glass__light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2.5px;
+  background: radial-gradient(13rem circle at var(--lx, 0px) var(--ly, 0px), #fff, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* ---------- Phones: smaller blur radius, cheaper to paint ---------- */
+
+@media (max-width: 43.99rem) {
+  .glass { --g-blur: 48px; }
+  .glass--chrome { --g-blur: 24px; }
+  .glass--overlay { --g-blur: 32px; }
+}
+
+/* ---------- Edge cases ---------- */
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass::before { background: rgb(250 252 255 / 0.95); }
+  .glass.has-edge::before { -webkit-mask: none; mask: none; }
+  .glass__edge { display: none; }
+}
+
+@media (prefers-contrast: more) {
+  .glass { --g-body: 0.9; --g-edge: 2px; --ink-2: #111; --ink-3: #111; }
+  .glass::after { background: #1d1d1f; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #f7f9fc;
+  }
+  .glass.has-edge::before { -webkit-mask: none; mask: none; }
+  .glass__light, .glass__edge { display: none; }
+}
+
+@media (forced-colors: active) {
+  .glass { border: 1px solid CanvasText; background: Canvas; box-shadow: none; }
+  .glass::before, .glass::after, .glass__light, .glass__edge { display: none; }
+}
+
+@media print {
+  .glass { box-shadow: none; border: 1px solid #bbb; }
+  .glass::before, .glass::after, .glass__light, .glass__edge { display: none; }
+}

@@ -1,0 +1,43 @@
+/* live.css: the news test panel on Home, and the parts of a page that live.js may update.
+   Load it after charts.css, which draws the lines. */
+
+/* Two wordings in one place: the waiting one is laid out unseen, so a swap moves nothing. */
+.live-swap { display: inline-grid; }
+.live-swap > *,
+.live-swap::after { grid-area: 1 / 1; }
+.live-swap::after { content: attr(data-enough); visibility: hidden; }
+.live-swap[data-log]::after { content: attr(data-log); }
+.live-status { margin: 0; color: var(--ink-3); font-size: var(--t-fine); }
+
+.checks { container-type: inline-size; min-width: 0; }
+.checks > * + * { margin-top: var(--s-4); }
+.checks p { margin-bottom: 0; }
+.checks__title { margin: 0; font-size: var(--t-h3); line-height: 1.25; text-wrap: balance; }
+.checks__state { color: var(--ink); font-size: var(--t-lead); font-weight: 600; }
+.checks__counts { display: flex; flex-wrap: wrap; gap: var(--s-4) clamp(1.25rem, 8cqi, 3rem); margin-bottom: 0; }
+.checks__counts > div { display: flex; flex-direction: column-reverse; }
+.checks__counts dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(2.25rem, 12cqi, 3.5rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.checks__counts dt { display: flex; align-items: center; gap: var(--s-2); color: var(--ink-2); font-weight: 400; }
+.checks__counts dt::before { content: ""; width: 1rem; border-top: 3px solid #76808f; }
+.checks__have dt::before { border-color: var(--blue); }
+
+.checks__plot { --c-1: var(--blue); --c-2: #76808f; --c-ground: #fff; max-width: 34rem; }
+.checks__plot svg { display: block; width: 100%; height: auto; }
+.checks__plot p { display: flex; justify-content: space-between; margin-top: var(--s-1); color: var(--ink-2); font-size: var(--t-fine); }
+.checks__note + .checks__note { margin-top: var(--s-2); }
+.checks__note { max-width: var(--measure); color: var(--ink-2); font-size: var(--t-small); }
+
+@media (forced-colors: active) {
+  .checks__plot { --c-1: LinkText; --c-2: GrayText; --c-ground: Canvas; }
+}
+
+/* New checks can bring a line under a label: a thin edge in the page colour keeps the number readable. */
+#chart-at-1-lead .c-n { paint-order: stroke; stroke: var(--c-ground); stroke-width: 4px; stroke-linejoin: round; }

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VEX Robotics | Kiros</title>
+<meta name="description" content="Two seasons of VEX robotics in high school: a bad start, a rebuilt robot, an Innovate Award and a tournament final.">
+<meta name="theme-color" content="#fbfbfd">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/glass.css">
+<link rel="stylesheet" href="/assets/css/components.css">
+<link rel="stylesheet" href="/assets/css/media.css">
+<style>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script type="module" src="/assets/js/site.js"></script>
+<style>
+.wrap > .onward + .onward { margin-top: 0; border-top: 0; }
+.season .award { margin-top: var(--s-5); max-width: 28em; font-size: var(--t-lead); line-height: 1.45; letter-spacing: -0.012em; font-weight: 600; }
+.season-photos { display: grid; gap: var(--s-6) var(--s-5); }
+@media (min-width: 44rem) {
+  /* Column widths follow the two picture shapes (1590 x 900 and 4 x 3), so both have the same height. */
+  .season-photos { grid-template-columns: minmax(0, 1.767fr) minmax(0, 1.333fr); }
+}
+@media (min-width: 60rem) {
+  .season > div { padding-top: 0.6rem; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <nav class="nav__bar glass glass--chrome" aria-label="Main" data-light data-lens="20">
+    <a class="nav__brand" href="/" translate="no">kirosliforlio</a>
+    <ul class="nav__list">
+      <li><a class="nav__link" href="/">Home</a></li>
+      <li class="nav__item">
+        <button class="nav__link is-current" type="button" data-menu-button aria-expanded="false" aria-controls="menu-projects">Projects
+          <svg class="nav__chevron" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 3.5 3 3 3-3"/></svg>
+        </button>
+        <div class="nav__menu glass glass--chrome" id="menu-projects">
+          <ul>
+            <li><a class="menu__link" href="/projects/trading/">Trading Research</a>
+              <ul class="menu__sub">
+                <li><a class="menu__link" href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+                <li><a class="menu__link" href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+              </ul>
+            </li>
+            <li><a class="menu__link" href="/projects/robotics/" aria-current="page">VEX Robotics</a></li>
+          </ul>
+        </div>
+      </li>
+      <li><a class="nav__link" href="#contact">Contact</a></li>
+    </ul>
+    <button class="nav__toggle" type="button" data-sheet-button aria-expanded="false" aria-controls="sheet">Menu</button>
+  </nav>
+  <div class="sheet glass glass--overlay" id="sheet">
+    <ul class="sheet__inner">
+      <li><a class="menu__link" href="/">Home</a></li>
+      <li><a class="menu__link" href="/projects/trading/">Trading Research</a>
+        <ul class="menu__sub">
+          <li><a class="menu__link" href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+          <li><a class="menu__link" href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+        </ul>
+      </li>
+      <li><a class="menu__link" href="/projects/robotics/" aria-current="page">VEX Robotics</a></li>
+      <li><a class="menu__link" href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <section class="opening">
+    <div class="wrap">
+      <div class="split season">
+        <h1>VEX Robotics</h1>
+        <div>
+          <div class="prose">
+            <p>VEX robotics is a thing I did in high school, for two seasons. In High Stakes (2024–&#8288;2025) I was on Team 98549N. In Push Back (2025–&#8288;2026) I was on Team 98549V.</p>
+            <p>Our first Push Back tournament went badly: we won one match and lost five. We scrapped the robot and had a new one in under a month. I did mostly building and the engineering journal, and I wrote part of the code.</p>
+            <p>I was in charge of the aligner, the part that steers the robot into place at a goal, and it kept getting bigger until it broke at a scrimmage in January. One bent axle replaced it.</p>
+          </div>
+          <p class="award">On 7&nbsp;February 2026 we won the Innovate Award and were Tournament Finalists.</p>
+        </div>
+      </div>
+      <div class="season-photos">
+        <figure class="picture">
+          <picture>
+            <source type="image/avif" srcset="/assets/img/robotics-team-640.avif 640w, /assets/img/robotics-team-1280.avif 1280w, /assets/img/robotics-team-1590.avif 1590w" sizes="(min-width: 80rem) 41rem, (min-width: 44rem) 53vw, 92vw">
+            <img class="vt-robotics" src="/assets/img/robotics-team-1280.webp" srcset="/assets/img/robotics-team-640.webp 640w, /assets/img/robotics-team-1280.webp 1280w, /assets/img/robotics-team-1590.webp 1590w" sizes="(min-width: 80rem) 41rem, (min-width: 44rem) 53vw, 92vw" width="1590" height="900" fetchpriority="high" alt="Five team members stand arm in arm in a gym, February 2026. The one in the middle holds a VEX trophy, and a second trophy stands on the table behind them.">
+          </picture>
+          <figcaption>Our team with the trophies, February 2026.</figcaption>
+        </figure>
+        <figure class="picture">
+          <picture>
+            <source type="image/avif" srcset="/assets/img/robotics-robot-640.avif 640w, /assets/img/robotics-robot-1280.avif 1280w, /assets/img/robotics-robot-2000.avif 2000w" sizes="(min-width: 80rem) 31rem, (min-width: 44rem) 40vw, 92vw">
+            <img src="/assets/img/robotics-robot-1280.webp" srcset="/assets/img/robotics-robot-640.webp 640w, /assets/img/robotics-robot-1280.webp 1280w, /assets/img/robotics-robot-2000.webp 2000w" sizes="(min-width: 80rem) 31rem, (min-width: 44rem) 40vw, 92vw" width="2000" height="1500" alt="The whole robot on a practice field: a metal frame on wheels, a white mesh hood over the top, grey flex wheels at the front, a white plastic plate on two arms, and a blue plate with the number 98549V.">
+          </picture>
+          <figcaption>The rebuilt robot, December 2025.</figcaption>
+        </figure>
+      </div>
+      <p class="onward"><a class="vt-robot" href="/projects/robotics/robot/">See the robot come together</a>, part by part.</p>
+      <p class="onward"><a href="/assets/files/team-98549v-notebook.pdf">Read our engineering notebook</a>, with names removed (PDF, 83 pages, 7.2&nbsp;MB).</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <div class="photo">
+      <picture>
+        <source type="image/avif" sizes="100vw" srcset="/assets/img/background-contact-640.avif 640w, /assets/img/background-contact-1280.avif 1280w, /assets/img/background-contact-2400.avif 2400w">
+        <img src="/assets/img/background-contact-1280.webp" srcset="/assets/img/background-contact-640.webp 640w, /assets/img/background-contact-1280.webp 1280w, /assets/img/background-contact-2400.webp 2400w" sizes="100vw" width="2400" height="1800" alt="" loading="lazy" style="--focus: 50% 60%">
+      </picture>
+    </div>
+    <div class="wrap">
+      <div class="contact__panel glass glass--surface" data-light data-lens="26">
+        <h2 id="contact-title">Contact</h2>
+        <dl class="contact__list">
+          <div><dt>Email</dt><dd><a href="mailto:kiros1134@gmail.com">kiros1134@gmail.com</a></dd></div>
+          <div><dt>GitHub</dt><dd><a href="https://github.com/kirosli00tuff">github.com/kirosli00tuff</a></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <nav class="sitelinks wrap" aria-label="Site">
+    <ul role="list">
+      <li><a href="/">Home</a></li>
+      <li><a href="/projects/trading/">Trading Research</a></li>
+      <li><a href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+      <li><a href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+      <li><a href="/projects/robotics/">VEX Robotics</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li>© 2026 <span translate="no">kirosliforlio</span></li>
+    </ul>
+  </nav>
+</footer>
+</body>
+</html>

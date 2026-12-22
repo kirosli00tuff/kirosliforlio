@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kiros | Trading research</title>
+<meta name="description" content="Trading research by Kiros: a news test with its rules written down first, and a strategy search that counts every trial. Also two seasons of VEX robotics.">
+<meta name="theme-color" content="#fbfbfd">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/glass.css">
+<link rel="stylesheet" href="/assets/css/components.css">
+<link rel="stylesheet" href="/assets/css/media.css">
+<link rel="stylesheet" href="/assets/css/charts.css">
+<link rel="stylesheet" href="/assets/css/live.css">
+<style>
+/* Home only. One glass panel: who I am, then the test that is waiting for data. */
+.intro { max-width: 40.5rem; padding: clamp(1.375rem, 1rem + 1.2vw, 2.25rem); }
+.intro > h1 { margin-top: 0; }
+.intro h1 { font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem); line-height: 1.1; }
+.hero__panel > .checks { margin-top: var(--s-5); padding-top: var(--s-5); border-top: 1px solid var(--line); }
+.intro .checks__counts { gap: var(--s-2) var(--s-5); }
+.intro .checks__more a { display: inline-block; padding-block: 0.625rem; margin-block: -0.625rem; }
+@media (max-width: 43.99rem) {
+  .hero.hero--home { padding-top: max(7rem, 27svh); }
+  .intro .lead { font-size: var(--t-body); }
+  .hero__panel > .checks { margin-top: var(--s-4); padding-top: var(--s-4); }
+  .intro .checks > * + * { margin-top: var(--s-3); }
+}
+@media (min-width: 60rem) {
+  .intro .checks { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--s-6); }
+  .intro .checks > * { grid-column: 1 / -1; }
+  .intro .checks > .checks__state { grid-column: 1; }
+  .intro .checks__counts { grid-column: 1; flex-direction: column; }
+  .intro .checks__counts dd { font-size: 2.75rem; }
+  .intro .checks__plot { grid-area: 2 / 2 / span 2; align-self: end; }
+  .project--feature { align-items: stretch; }
+}
+/* The two projects fill the column beside the chart */
+.parts { margin: 0; }
+.parts > div { padding-top: var(--s-4); border-top: 1px solid var(--line); }
+.parts > div + div { margin-top: var(--s-4); }
+.parts dt { font-weight: 600; }
+.parts dt a { position: relative; z-index: 1; display: inline-block; padding-block: 0.625rem; margin-block: -0.375rem; scroll-margin-bottom: var(--s-9); }
+.parts dd { margin-top: 0.125rem; color: var(--ink-2); font-size: var(--t-small); line-height: 1.55; }
+.project--feature .project__body > .parts { margin-top: var(--s-5); }
+/* Robotics: a small row */
+.aside { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--s-5); align-items: center; }
+.aside .project__body { padding-top: 0; }
+@media (min-width: 44rem) { .aside { grid-template-columns: 13rem minmax(0, 1fr); gap: var(--s-6); } }
+</style>
+<style>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/live.js"></script>
+<script type="module" src="/assets/js/hero.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <nav class="nav__bar glass glass--chrome" aria-label="Main" data-light data-lens="20">
+    <a class="nav__brand" href="/" translate="no">kirosliforlio</a>
+    <ul class="nav__list">
+      <li><a class="nav__link is-current" href="/" aria-current="page">Home</a></li>
+      <li class="nav__item">
+        <button class="nav__link" type="button" data-menu-button aria-expanded="false" aria-controls="menu-projects">Projects
+          <svg class="nav__chevron" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 3.5 3 3 3-3"/></svg>
+        </button>
+        <div class="nav__menu glass glass--chrome" id="menu-projects">
+          <ul>
+            <li><a class="menu__link" href="/projects/trading/">Trading Research</a>
+              <ul class="menu__sub">
+                <li><a class="menu__link" href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+                <li><a class="menu__link" href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+              </ul>
+            </li>
+            <li><a class="menu__link" href="/projects/robotics/">VEX Robotics</a></li>
+          </ul>
+        </div>
+      </li>
+      <li><a class="nav__link" href="#contact">Contact</a></li>
+    </ul>
+    <button class="nav__toggle" type="button" data-sheet-button aria-expanded="false" aria-controls="sheet">Menu</button>
+  </nav>
+  <div class="sheet glass glass--overlay" id="sheet">
+    <ul class="sheet__inner">
+      <li><a class="menu__link" href="/" aria-current="page">Home</a></li>
+      <li><a class="menu__link" href="/projects/trading/">Trading Research</a>
+        <ul class="menu__sub">
+          <li><a class="menu__link" href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+          <li><a class="menu__link" href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+        </ul>
+      </li>
+      <li><a class="menu__link" href="/projects/robotics/">VEX Robotics</a></li>
+      <li><a class="menu__link" href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<section class="hero hero--home hero--film">
+  <div class="photo">
+    <picture>
+      <source media="(max-width: 43.99rem)" srcset="/assets/img/hero-sunrise-phone-1080.webp" width="1080" height="1620">
+      <source media="(min-height: 30rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled)" srcset="/assets/img/hero-first-1920.webp" width="1920" height="1080">
+      <img src="/assets/img/hero-sunrise-1920.webp" srcset="/assets/img/hero-sunrise-1920.webp 1920w, /assets/img/hero-sunrise-2880.webp 2880w" sizes="(min-aspect-ratio: 16/9) 100vw, 178vh" width="1920" height="1080" alt="" fetchpriority="high">
+    </picture>
+    <script>if (navigator.connection?.saveData) document.querySelector('.hero--film source[media*=scripting]').remove()</script>
+  </div>
+  <div class="wrap">
+    <div class="hero__panel intro glass glass--surface" data-light>
+      <h1>I’m Kiros. I test trading ideas and publish what fails.</h1>
+      <p class="lead">I now write down the rules of each test before I see the data.</p>
+<!-- AiTrader panel, written by tools/live/live_fill.py from saved.json. Paste unchanged. Needs live.css and live.js. -->
+<section class="checks" aria-labelledby="checks-title">
+  <h2 class="checks__title" id="checks-title">Can an AI model’s reading of a headline predict a stock’s next move?</h2>
+  <p class="checks__state"><span class="live-swap" data-enough="Enough headlines now"><span>No result yet</span></span></p>
+  <dl class="checks__counts">
+    <div class="checks__have"><dt>usable headlines</dt><dd data-live="usable">10,309</dd></div>
+    <div class="checks__need"><dt>required</dt><dd data-live="required">16,592</dd></div>
+  </dl>
+  <div class="checks__plot" aria-hidden="true">
+    <svg viewBox="0 0 320 96" width="320" height="96" focusable="false" data-checks-small><path class="c-axis" d="M6 88L314 88"/><path class="c-gap" d="M6 30.01L62.57 18.13L125.43 8L182 11.63L251.14 10.7L314 15.85L314 43.17L251.14 46.48L182 49.73L125.43 52.98L62.57 59.07L6 64.68Z"/><path class="c-line2" d="M6 30.01L62.57 18.13L125.43 8L182 11.63L251.14 10.7L314 15.85"/><path class="c-line1" d="M6 64.68L62.57 59.07L125.43 52.98L182 49.73L251.14 46.48L314 43.17"/><circle class="c-pt2" cx="314" cy="15.85" r="4.5"/><circle class="c-pt1" cx="314" cy="43.17" r="5"/></svg>
+    <p><span>28 Oct</span><time data-live="day" datetime="2026-12-16">16 Dec</time></p>
+  </div>
+  <p class="checks__note">Last check: <time data-live="date" datetime="2026-12-16">16 December 2026</time>. A headline is usable if the model called it positive or negative and the stock’s later move is on record.</p>
+  <p class="checks__note"><span class="live-swap" data-enough="There are now enough headlines. No result is published on this page yet."><span>The required number is recalculated at every check and can go up or down.</span></span></p>
+  <p class="checks__more"><a href="/projects/trading/aitrader/">Read about the <span translate="no">AiTrader</span> news test</a></p>
+  <p class="live-status"><span class="live-swap" data-log="Numbers read from the public log on GitHub"><span>Saved copy, 21 December 2026</span></span></p>
+<script type="application/json" data-saved-checks>[["2026-10-28",5363,13336,65,false],["2026-11-06",6653,16068,72,false],["2026-11-16",8054,18398,79,false],["2026-11-25",8802,17564,85,false],["2026-12-06",9548,17776,92,false],["2026-12-16",10309,16592,99,false]]</script>
+</section>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap stack stack--lg">
+    <article class="project project--feature">
+      <div class="project__body">
+        <h2 class="project__title"><a class="vt-trading" href="/projects/trading/">Trading Research</a></h2>
+        <p>I count every strategy I try, because a long search is likely to turn up something that looks good by luck. None has passed so far.</p>
+        <dl class="parts">
+          <div><dt><a href="/projects/trading/aitrader/" translate="no">AiTrader</a></dt><dd>A paper-trading system that sends every order through a fixed risk check. The news test above is part of it.</dd></div>
+          <div><dt><a href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></dt><dd>A search for a strategy that could pass a prop firm’s evaluation, with its own backtester.</dd></div>
+        </dl>
+      </div>
+      <div class="project__chart">
+<!--CHART:PE-1-MINI h3-->
+<figure class="figure" id="chart-pe-1-mini" aria-labelledby="chart-pe-1-mini-title">
+<h3 class="figure__title" id="chart-pe-1-mini-title">Three stages make up most of the 1,076 trials</h3>
+<div class="figure__plot"><div class="chart">
+<svg class="chart__svg chart__svg--m" viewBox="0 0 680 322" width="680" height="322" font-size="15" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><path class="c-axis" d="M56 288L672 288"/><text class="c-m c-num" x="46" y="293" text-anchor="end">0</text><path class="c-grid" d="M56 166.25L672 166.25"/><text class="c-m c-num" x="46" y="171.25" text-anchor="end">500</text><path class="c-grid" d="M56 44.51L672 44.51"/><text class="c-m c-num" x="46" y="49.51" text-anchor="end">1,000</text><path class="c-line1" d="M56 288H56V288H67.2V288H78.4V282.4H89.6V282.4H100.8V282.16H112V282.16H123.2V280.45H134.4V280.45H145.6V273.88H156.8V273.88H168V273.88H179.2V273.88H190.4V273.88H201.6V263.16H212.8V260.24H224V258.05H235.2V251.48H246.4V251.48H257.6V250.01H268.8V247.34H280V240.76H291.2V239.79H302.4V239.79H313.6V239.79H324.8V173.31H336V173.31H347.2V173.31H358.4V173.31H369.6V173.31H380.8V171.61H392V171.12H403.2V171.12H414.4V159.43H425.6V158.46H436.8V158.22H448V157H459.2V157H470.4V157H481.6V157H492.8V157H504V157H515.2V157H526.4V157H537.6V83.95H548.8V83.95H560V83.95H571.2V83.95H582.4V35.25H593.6V35.25H604.8V35.01H616V32.57H627.2V27.46H638.4V27.22H649.6V26.24H660.8V26H672"/><circle class="c-pt1" cx="672" cy="26" r="5"/><text x="527.6" y="125.48" text-anchor="end"><tspan class="c-b c-num">300</tspan> Soybean meal search</text><text x="314.8" y="211.55" text-anchor="end"><tspan class="c-b c-num">273</tspan> Machine-learning check</text><text x="572.4" y="64.6" text-anchor="end"><tspan class="c-b c-num">200</tspan> Soybean oil search</text><text class="c-b c-num" x="676" y="15" text-anchor="end">1,076</text><text class="c-m" x="56" y="312">First stage</text><text class="c-m" x="672" y="312" text-anchor="end">19 December 2026</text></svg>
+<svg class="chart__svg chart__svg--s" viewBox="0 0 300 234" width="300" height="234" font-size="13.5" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><path class="c-axis" d="M50 200L292 200"/><text class="c-m c-num" x="40" y="205" text-anchor="end">0</text><path class="c-grid" d="M50 119.14L292 119.14"/><text class="c-m c-num" x="40" y="124.14" text-anchor="end">500</text><path class="c-grid" d="M50 38.29L292 38.29"/><text class="c-m c-num" x="40" y="43.29" text-anchor="end">1,000</text><path class="c-line1" d="M50 200H50V200H54.4V200H58.8V196.28H63.2V196.28H67.6V196.12H72V196.12H76.4V194.99H80.8V194.99H85.2V190.62H89.6V190.62H94V190.62H98.4V190.62H102.8V190.62H107.2V183.51H111.6V181.57H116V180.11H120.4V175.74H124.8V175.74H129.2V174.77H133.6V172.99H138V168.63H142.4V167.98H146.8V167.98H151.2V167.98H155.6V123.83H160V123.83H164.4V123.83H168.8V123.83H173.2V123.83H177.6V122.7H182V122.38H186.4V122.38H190.8V114.62H195.2V113.97H199.6V113.81H204V113H208.4V113H212.8V113H217.2V113H221.6V113H226V113H230.4V113H234.8V113H239.2V64.49H243.6V64.49H248V64.49H252.4V64.49H256.8V32.14H261.2V32.14H265.6V31.98H270V30.37H274.4V26.97H278.8V26.81H283.2V26.16H287.6V26H292"/><circle class="c-pt1" cx="292" cy="26" r="5"/><text x="229.2" y="93.74" text-anchor="end"><tspan class="c-b c-num">300</tspan> Soybean meal search</text><text x="163.6" y="145.83"><tspan class="c-b c-num">273</tspan></text><text x="163.6" y="162.83">Machine-learning</text><text x="163.6" y="179.83">check</text><text x="246.8" y="53.32" text-anchor="end"><tspan class="c-b c-num">200</tspan> Soybean oil search</text><text class="c-b c-num" x="296" y="15" text-anchor="end">1,076</text><text class="c-m" x="50" y="224">First stage</text><text class="c-m" x="292" y="224" text-anchor="end">19 December 2026</text></svg>
+</div><p class="vh">The running total of counted trials, after each stage of the project and then by date, up to 19 December 2026. Three stages account for 773 of them: a machine-learning check (273), the soybean meal search (300) and the soybean oil search (200).</p></div>
+</figure>
+<!--/CHART:PE-1-MINI-->
+      </div>
+    </article>
+
+    <article class="project aside">
+      <div class="project__media vt-robotics">
+        <picture>
+          <source type="image/avif" srcset="/assets/img/robotics-robot-640.avif">
+          <img src="/assets/img/robotics-robot-640.webp" width="640" height="480" alt="The whole robot on a practice field: a metal frame on wheels with a white mesh hood and a blue plate with the number 98549V." loading="lazy">
+        </picture>
+      </div>
+      <div class="project__body">
+        <h2 class="project__title h3"><a href="/projects/robotics/">VEX Robotics</a></h2>
+        <p>I did this in high school for two seasons, and in the second we rebuilt our robot after a bad first tournament and won an Innovate Award.</p>
+      </div>
+    </article>
+  </div>
+</section>
+</main>
+<footer>
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <div class="photo">
+      <picture>
+        <source type="image/avif" sizes="100vw" srcset="/assets/img/background-contact-640.avif 640w, /assets/img/background-contact-1280.avif 1280w, /assets/img/background-contact-2400.avif 2400w">
+        <img src="/assets/img/background-contact-1280.webp" srcset="/assets/img/background-contact-640.webp 640w, /assets/img/background-contact-1280.webp 1280w, /assets/img/background-contact-2400.webp 2400w" sizes="100vw" width="2400" height="1800" alt="" loading="lazy" style="--focus: 50% 60%">
+      </picture>
+    </div>
+    <div class="wrap">
+      <div class="contact__panel glass glass--surface" data-light data-lens="26">
+        <h2 id="contact-title">Contact</h2>
+        <dl class="contact__list">
+          <div><dt>Email</dt><dd><a href="mailto:kiros1134@gmail.com">kiros1134@gmail.com</a></dd></div>
+          <div><dt>GitHub</dt><dd><a href="https://github.com/kirosli00tuff">github.com/kirosli00tuff</a></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <nav class="sitelinks wrap" aria-label="Site">
+    <ul role="list">
+      <li><a href="/">Home</a></li>
+      <li><a href="/projects/trading/">Trading Research</a></li>
+      <li><a href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+      <li><a href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+      <li><a href="/projects/robotics/">VEX Robotics</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li>© 2026 <span translate="no">kirosliforlio</span></li>
+    </ul>
+  </nav>
+</footer>
+</body>
+</html>

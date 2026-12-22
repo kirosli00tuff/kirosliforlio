@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trading Research: two public projects | Kiros</title>
+<meta name="description" content="Two trading research projects with rules written before the data: a news test, and a strategy search with its own backtester. No strategy has passed so far.">
+<meta name="theme-color" content="#fbfbfd">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/glass.css">
+<link rel="stylesheet" href="/assets/css/components.css">
+<link rel="stylesheet" href="/assets/css/media.css">
+<link rel="stylesheet" href="/assets/css/live.css">
+<style>
+/* Trading overview only: each project is one row on the same columns as .split below it */
+.hero__panel h1 { margin-top: 0; font-size: clamp(2rem, 1.6rem + 1.6vw, 3rem); }
+.rows .project { border-top: 1px solid var(--line); }
+.rows .project:last-child { border-bottom: 1px solid var(--line); }
+.rows .project__body, .row__text { display: grid; gap: var(--s-4); }
+.rows .project__body { padding-block: var(--s-6); }
+.rows .project__body > * + * { margin-top: 0; }
+.rows .project__title { font-size: 1.5rem; line-height: 1.2; }
+.rows .project__title a { color: var(--blue); text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent); }
+.rows .question { margin-bottom: var(--s-2); color: var(--ink); font-weight: 600; text-wrap: balance; }
+.rows .status p:not(.live-status) { color: var(--ink); }
+.rows .status p + p, .rows .try { margin-top: var(--s-2); }
+.rows .try a { position: relative; z-index: 1; scroll-margin-block: var(--s-8); }
+@media (min-width: 60rem) {
+  .rows .project__body { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--s-8); padding-block: var(--s-7); }
+  .row__text { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); column-gap: var(--s-7); }
+}
+.after { margin-top: var(--s-7); }
+.links { border-bottom: 0; }
+</style>
+<style>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/live.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <nav class="nav__bar glass glass--chrome" aria-label="Main" data-light data-lens="20">
+    <a class="nav__brand" href="/" translate="no">kirosliforlio</a>
+    <ul class="nav__list">
+      <li><a class="nav__link" href="/">Home</a></li>
+      <li class="nav__item">
+        <button class="nav__link is-current" type="button" data-menu-button aria-expanded="false" aria-controls="menu-projects">Projects
+          <svg class="nav__chevron" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 3.5 3 3 3-3"/></svg>
+        </button>
+        <div class="nav__menu glass glass--chrome" id="menu-projects">
+          <ul>
+            <li><a class="menu__link" href="/projects/trading/" aria-current="page">Trading Research</a>
+              <ul class="menu__sub">
+                <li><a class="menu__link" href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+                <li><a class="menu__link" href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+              </ul>
+            </li>
+            <li><a class="menu__link" href="/projects/robotics/">VEX Robotics</a></li>
+          </ul>
+        </div>
+      </li>
+      <li><a class="nav__link" href="#contact">Contact</a></li>
+    </ul>
+    <button class="nav__toggle" type="button" data-sheet-button aria-expanded="false" aria-controls="sheet">Menu</button>
+  </nav>
+  <div class="sheet glass glass--overlay" id="sheet">
+    <ul class="sheet__inner">
+      <li><a class="menu__link" href="/">Home</a></li>
+      <li><a class="menu__link" href="/projects/trading/" aria-current="page">Trading Research</a>
+        <ul class="menu__sub">
+          <li><a class="menu__link" href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+          <li><a class="menu__link" href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+        </ul>
+      </li>
+      <li><a class="menu__link" href="/projects/robotics/">VEX Robotics</a></li>
+      <li><a class="menu__link" href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<section class="hero">
+  <div class="photo">
+    <picture>
+      <source type="image/avif" sizes="100vw" srcset="/assets/img/background-trading-640.avif 640w, /assets/img/background-trading-1280.avif 1280w, /assets/img/background-trading-2400.avif 2400w">
+      <img src="/assets/img/background-trading-1280.webp" srcset="/assets/img/background-trading-640.webp 640w, /assets/img/background-trading-1280.webp 1280w, /assets/img/background-trading-2400.webp 2400w" sizes="100vw" width="2400" height="1800" alt="" fetchpriority="high" style="--focus: 50% 45%">
+    </picture>
+  </div>
+  <div class="wrap">
+    <div class="hero__panel glass glass--surface" data-light data-lens="28">
+      <h1 class="vt-trading">Trading Research</h1>
+      <p class="lead">I build software that tests trading ideas, and I now write down the rules of each test before I look at the data. So far no strategy has passed, and my main news test has no result yet.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap rows">
+    <article class="project">
+      <div class="project__body">
+        <h2 class="project__title"><a class="vt-aitrader" href="/projects/trading/aitrader/" translate="no">AiTrader</a></h2>
+        <div class="row__text">
+          <div><p class="question">Can an AI model’s reading of a headline predict a stock’s next move?</p><p><bdi translate="no">AiTrader</bdi> is a paper-trading system, which means its orders are simulated. I also use it to run a news test in which a model reads one headline at a time and answers positive, negative or neutral. The rules were fixed before any data was collected.</p></div>
+          <div class="status"><p><span class="live-swap" data-enough="Enough headlines now."><span>No result yet.</span></span></p><p>At the last check, on <time data-live="date" datetime="2026-12-16">16 December 2026</time>, there were <span class="nums" data-live="usable">10,309</span> usable headlines and <span class="nums" data-live="required">16,592</span> were required.</p>
+    <p class="live-status"><span class="live-swap" data-log="Numbers read from the public log on GitHub"><span>Saved copy, 21 December 2026</span></span></p>
+<script type="application/json" data-saved-checks>[["2026-10-28",5363,13336,65,false],["2026-11-06",6653,16068,72,false],["2026-11-16",8054,18398,79,false],["2026-11-25",8802,17564,85,false],["2026-12-06",9548,17776,92,false],["2026-12-16",10309,16592,99,false]]</script></div>
+        </div>
+      </div>
+    </article>
+    <article class="project">
+      <div class="project__body">
+        <h2 class="project__title"><a class="vt-propexperiment" href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></h2>
+        <div class="row__text">
+          <div><p class="question">Can a program pass a trading firm’s evaluation and keep the account?</p><p><bdi translate="no">PropExperiment</bdi> searches for an automated futures strategy that could pass a paid evaluation. Futures are contracts to buy or sell something at a later date. Every variant I test adds to one permanent count, and the bar gets stricter as the count grows. Its backtester replays a strategy on past prices and estimates the odds and cost of passing, for 13&nbsp;plans from five firms.</p><p class="try"><a href="/projects/trading/propexperiment/simulator/">Try a small random simulation of an evaluation</a>, which illustrates the rules and is not a result.</p></div>
+          <div class="status"><p>No strategy has passed after 1,076 counted trials, as of 19&nbsp;December 2026.</p></div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split">
+    <h2>How they fit together</h2>
+    <div class="prose">
+      <p><bdi translate="no">AiTrader</bdi> is a full paper-trading system, and it holds the news test. <bdi translate="no">PropExperiment</bdi> looks for a strategy that could pass an evaluation, and its backtester estimates the chance of passing, the time that takes and the cost.</p>
+      <p>In both, the rules of a test are written down before it runs. <bdi translate="no">PropExperiment</bdi> also counts every trial, because a long search is likely to turn up something that looks good by luck.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split">
+    <h2>How I use AI</h2>
+    <div>
+      <div class="prose">
+        <p>I build with <bdi translate="no">Claude Code</bdi>, a coding agent from Anthropic, and it writes most of the code. I set the direction, make the decisions and review the results. I plan the work in stages, in a chat with <bdi translate="no">Claude</bdi>, and I write or approve each stage’s instructions before it starts. My current rule is to review every code change before it is committed.</p>
+      </div>
+      <div class="after">
+        <details class="more" id="ai-sessions">
+          <summary><h3>How the AI sessions are organized</h3></summary>
+          <div class="more__body prose">
+            <p>The public notes for <bdi translate="no">PropExperiment</bdi> and the news test describe the process. Each stage runs as one lead session. The lead splits the work into tasks and gives them to workers, which are separate AI sessions. It keeps the choices that need judgment, such as what the rules of a test say.</p>
+            <p>Reviews use a different AI model from the one that did the work, because two models are less likely to share a mistake. If the second model is not available, a fresh session of the same model does the review and the report says so. One review of the news test’s code found three serious problems, and all three were fixed before the code was frozen.</p>
+            <p>AI is also the subject of the news test. <bdi translate="no">Claude Haiku 4.5</bdi> is the model being tested there, and it writes no code.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split">
+    <h2>Links</h2>
+    <div>
+      <ul class="sources links">
+        <li><a href="https://github.com/kirosli00tuff">GitHub profile</a></li>
+        <li><a href="https://github.com/kirosli00tuff/research-archive">Smaller experiments, July to September 2026</a></li>
+      </ul>
+      <details class="more" id="sources">
+        <summary><h3>Sources</h3></summary>
+        <div class="more__body">
+          <ol class="sources">
+              <li><a href="https://github.com/kirosli00tuff/llm-news-drift/blob/55697792bf5a1be8e68ad748dbf893c2188a4b48/README.md#L5-L36"><bdi translate="no">llm-news-drift</bdi>, <bdi translate="no">README.md</bdi>, lines 5 to 36</a><span>The news test: rules first, question and method. Commit <bdi translate="no">5569779</bdi>.</span></li>
+              <li><a href="https://github.com/kirosli00tuff/AiTrader/blob/e95b1cf183ed3e71ea339db0299bce51112392ea/reports/C.2b_RETURN_20261216.md#L9-L17"><bdi translate="no">AiTrader</bdi>, <bdi translate="no">reports/C.2b_RETURN_20261216.md</bdi>, lines 9 to 17</a><span>The latest gate check. Commit <bdi translate="no">e95b1cf</bdi>.</span></li>
+              <li><a href="https://github.com/kirosli00tuff/PropExperiment/blob/4b173d823fdb8f3be47d11ba36ff6b32505cdd45/README.md#L130-L145"><bdi translate="no">PropExperiment</bdi>, <bdi translate="no">README.md</bdi>, lines 130 to 145</a><span><bdi translate="no">PropExperiment</bdi>’s status in the public copy of 10&nbsp;November 2026. The newer trial count comes from the project registry, 19&nbsp;December 2026. Commit <bdi translate="no">4b173d8</bdi>.</span></li>
+              <li><a href="https://github.com/kirosli00tuff/prop-firm-backtester/blob/2ebcbe7af01827376dff006ea6bd02c2aa195214/README.md#L1-L33"><bdi translate="no">prop-firm-backtester</bdi>, <bdi translate="no">README.md</bdi>, lines 1 to 33</a><span>What the backtester does. Commit <bdi translate="no">2ebcbe7</bdi>.</span></li>
+              <li><a href="https://github.com/kirosli00tuff/PropExperiment/blob/4b173d823fdb8f3be47d11ba36ff6b32505cdd45/AI_USE.md#L3-L41"><bdi translate="no">PropExperiment</bdi>, <bdi translate="no">AI_USE.md</bdi>, lines 3 to 41</a><span>How AI is used: lead, workers and second-model review. Commit <bdi translate="no">4b173d8</bdi>.</span></li>
+              <li><a href="https://github.com/kirosli00tuff/llm-news-drift/blob/55697792bf5a1be8e68ad748dbf893c2188a4b48/docs/AI_USE.md#L204-L223"><bdi translate="no">llm-news-drift</bdi>, <bdi translate="no">docs/AI_USE.md</bdi>, lines 204 to 223</a><span>What the AI got wrong and how it was caught. Commit <bdi translate="no">5569779</bdi>.</span></li>
+          </ol>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <div class="photo">
+      <picture>
+        <source type="image/avif" sizes="100vw" srcset="/assets/img/background-contact-640.avif 640w, /assets/img/background-contact-1280.avif 1280w, /assets/img/background-contact-2400.avif 2400w">
+        <img src="/assets/img/background-contact-1280.webp" srcset="/assets/img/background-contact-640.webp 640w, /assets/img/background-contact-1280.webp 1280w, /assets/img/background-contact-2400.webp 2400w" sizes="100vw" width="2400" height="1800" alt="" loading="lazy" style="--focus: 50% 60%">
+      </picture>
+    </div>
+    <div class="wrap">
+      <div class="contact__panel glass glass--surface" data-light data-lens="26">
+        <h2 id="contact-title">Contact</h2>
+        <dl class="contact__list">
+          <div><dt>Email</dt><dd><a href="mailto:kiros1134@gmail.com">kiros1134@gmail.com</a></dd></div>
+          <div><dt>GitHub</dt><dd><a href="https://github.com/kirosli00tuff">github.com/kirosli00tuff</a></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <nav class="sitelinks wrap" aria-label="Site">
+    <ul role="list">
+      <li><a href="/">Home</a></li>
+      <li><a href="/projects/trading/">Trading Research</a></li>
+      <li><a href="/projects/trading/aitrader/" translate="no">AiTrader</a></li>
+      <li><a href="/projects/trading/propexperiment/" translate="no">PropExperiment</a></li>
+      <li><a href="/projects/robotics/">VEX Robotics</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li>© 2026 <span translate="no">kirosliforlio</span></li>
+    </ul>
+  </nav>
+</footer>
+</body>
+</html>

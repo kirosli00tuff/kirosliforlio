@@ -1,0 +1,114 @@
+/* assembly.css: the robot page. The still version is the default: the finished robot, then the steps as a list.
+   html.assembly-live turns on the pinned stage; the page sets it in the head, assembly.js removes it on failure. */
+
+/* --field as the frames show it after compression, so the edge of the picture cannot be seen */
+.assembly { position: relative; background: #eff4f8; }
+.assembly__intro { padding-top: calc(var(--nav-h) + var(--nav-top) + clamp(1.5rem, 3vw, 3.5rem)); }
+.assembly__head > .lead { margin-top: 1rem; max-width: 27em; color: var(--ink-2); }
+.assembly__layout { display: grid; gap: var(--s-6); padding-block: var(--s-7); }
+.assembly__stage { position: relative; width: 100%; max-width: 48rem; aspect-ratio: 1; }
+.assembly__stage img, .assembly__canvas { display: block; width: 100%; height: 100%; }
+.assembly__first, .assembly__canvas, .assembly-hint { display: none; }
+
+.assembly__steps { display: grid; gap: var(--s-5); }
+.assembly__step h2 { font-size: var(--t-h3); line-height: 1.25; letter-spacing: -0.017em; }
+.assembly__step p { margin-top: 0.375rem; max-width: 26rem; color: var(--ink-2); }
+
+@media (min-width: 60rem) {
+  .assembly__layout { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--s-7); }
+  .assembly__steps { order: -1; align-content: center; }
+  .assembly__stage { justify-self: end; }
+}
+
+/* ---------- Pinned stage ---------- */
+
+@media screen {
+  /* 270svh of travel while the stage is pinned */
+  .assembly-live .assembly__track { height: 370svh; }
+
+  /* The title lies on the first screen, above the empty half of the picture, and scrolls away as the robot grows */
+  .assembly-live .assembly__intro { position: absolute; inset: 0 0 auto; z-index: 1; pointer-events: none; }
+  .assembly-live .assembly__head > * { pointer-events: auto; }
+
+  .assembly-live .assembly__pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+    display: grid;
+  }
+
+  .assembly-live .assembly-hint { display: inline; }
+  .assembly-live .assembly__final { display: none; }
+  .assembly-live .assembly__first { display: block; }
+
+  .assembly-live .assembly__canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+  }
+
+  .assembly-live .assembly__canvas.is-drawn { visibility: visible; }
+
+  /* Phone: the picture, and under it the one step that is going on */
+  .assembly-live .assembly__layout {
+    align-content: center;
+    justify-items: center;
+    gap: var(--s-4);
+    padding-block: calc(var(--nav-h) + var(--nav-top) + 0.5rem) max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .assembly-live .assembly__stage { max-width: min(100%, 100svh - var(--nav-h) - 13rem); }
+  .assembly-live .assembly__steps { width: 100%; gap: 0; }
+
+  .assembly-live .assembly__step {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity var(--d-1) linear;
+  }
+
+  .assembly-live .assembly__step.is-current { opacity: 1; }
+}
+
+/* Short phones: keep the picture low, and below 38rem put the title before the stage instead of on it */
+@media screen and (max-width: 59.99rem) and (max-height: 46rem) {
+  .assembly-live .assembly__layout { align-content: end; }
+}
+
+@media screen and (max-height: 37.99rem) and (max-width: 59.99rem), screen and (max-height: 33.99rem) {
+  .assembly-live .assembly__intro { position: static; padding-bottom: 1rem; }
+}
+
+/* Wide: the whole list stays, and the current step opens */
+@media screen and (min-width: 60rem) and (min-height: 34rem) {
+  .assembly-live .assembly__layout { justify-items: stretch; gap: 0 var(--s-7); }
+  .assembly-live .assembly__stage { justify-self: end; max-width: min(100%, 100svh - var(--nav-h) - 3rem); }
+  .assembly-live .assembly__head { max-width: 25rem; }
+
+  /* The list takes the place of the title once that has scrolled past */
+  .assembly-live .assembly__steps { align-content: center; min-height: 27rem; opacity: 0; transition: opacity var(--d-2) linear; }
+  .assembly-live .is-under-way .assembly__steps { opacity: 1; }
+
+  .assembly-live .assembly__step {
+    grid-area: auto;
+    display: grid;
+    grid-template-rows: auto 0fr;
+    row-gap: 0.125rem;
+    padding-block: 0.4375rem;
+    opacity: 1;
+    transition: grid-template-rows var(--d-2) var(--ease);
+  }
+
+  .assembly-live .assembly__step h2 { color: var(--ink-3); font-weight: 500; transition: color var(--d-1) linear; }
+  .assembly-live .assembly__step p { min-height: 0; margin: 0; overflow: hidden; opacity: 0; transition: opacity var(--d-1) linear; }
+  .assembly-live .assembly__step.is-built h2 { color: var(--ink); }
+  .assembly-live .assembly__step.is-current { grid-template-rows: auto 1fr; }
+  .assembly-live .assembly__step.is-current h2 { color: var(--blue); font-weight: 600; }
+  .assembly-live .assembly__step.is-current p { opacity: 1; }
+}
+
+@media print {
+  .assembly__stage { max-width: 4.5in; }
+  .assembly__step { break-inside: avoid; }
+}

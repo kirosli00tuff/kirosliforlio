@@ -1,0 +1,229 @@
+// assembly.js: the robot goes together as the page scrolls. Draws a pre-rendered frame sequence on a canvas.
+import { animate, createEased } from './frame.js';
+
+const LIVE = 'assembly-live';
+const SMALL = '(max-width: 43.99rem)';
+const MAX_DPR = 2;
+const WINDOW = 5;       // decoded frames kept on each side of the current one
+const KEEP_EVERY = 10;  // frames that stay decoded, so a fast jump always has something close
+const PARALLEL = 4;     // downloads at a time
+const HOLD = 0.1;       // share of a screen to scroll before the build starts
+// Where each step starts, as a share of the sequence. Set by the render.
+const STARTS = [0, 0.127, 0.28, 0.415, 0.568, 0.712, 0.822];
+
+const root = document.documentElement;
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+
+/** First, last, every fourth, then the rest. */
+export function loadOrder(count) {
+  const all = Array.from({ length: count }, (_, index) => index);
+  return [...new Set([0, count - 1, ...all.filter((index) => index % 4 === 0), ...all])];
+}
+
+/** The step that is going on at a point of the sequence, 0 to 1. */
+export function stepAt(progress, starts = STARTS) {
+  return starts.reduce((current, start, index) => (progress >= start ? index : current), 0);
+}
+
+/** Downloads every frame once and keeps only the ones near the current frame decoded. */
+function createFrames(count, urlOf, onReady) {
+  const blobs = new Array(count).fill(null);
+  const bitmaps = new Map();
+  const decoding = new Set();
+  let current = 0;
+  let isStopped = false;
+
+  const isWanted = (index) =>
+    index % KEEP_EVERY === 0 || index === count - 1 || Math.abs(index - current) <= WINDOW;
+
+  const decode = async (index) => {
+    if (isStopped || !blobs[index] || bitmaps.has(index) || decoding.has(index) || !isWanted(index)) return;
+    decoding.add(index);
+    try {
+      const bitmap = await createImageBitmap(blobs[index]);
+      if (isStopped || !isWanted(index)) {
+        bitmap.close();
+        return;
+      }
+      bitmaps.set(index, bitmap);
+      onReady(index);
+    } finally {
+      decoding.delete(index);
+    }
+  };
+
+  const fetchOne = async (index) => {
+    const response = await fetch(urlOf(index));
+    if (!response.ok) throw new Error(`frame ${index}: HTTP ${response.status}`);
+    blobs[index] = await response.blob();
+    await decode(index);
+  };
+
+  return {
+    async load() {
+      const queue = loadOrder(count);
+      await fetchOne(queue.shift()); // fails here when the browser cannot decode the format
+      const worker = async () => {
+        while (queue.length > 0 && !isStopped) {
+          await fetchOne(queue.shift()).catch((error) => console.warn('assembly.js:', error));
+        }
+      };
+      await Promise.all(Array.from({ length: PARALLEL }, worker));
+    },
+    moveTo(index) {
+      current = index;
+      for (const [key, bitmap] of bitmaps) {
+        if (isWanted(key)) continue;
+        bitmap.close();
+        bitmaps.delete(key);
+      }
+      for (let step = 0; step <= WINDOW; step += 1) {
+        [index + step, index - step].forEach((near) => {
+          if (near >= 0 && near < count) decode(near).catch((error) => console.warn('assembly.js:', error));
+        });
+      }
+    },
+    /** The decoded frame closest to `index`, or null before the first one. */
+    nearest(index) {
+      let best = null;
+      for (const key of bitmaps.keys()) {
+        if (best === null || Math.abs(key - index) < Math.abs(best - index)) best = key;
+      }
+      return best === null ? null : { index: best, bitmap: bitmaps.get(best) };
+    },
+    stop() {
+      isStopped = true;
+      bitmaps.forEach((bitmap) => bitmap.close());
+      bitmaps.clear();
+    },
+  };
+}
+
+function initAssembly(section) {
+  const canvas = section.querySelector('canvas');
+  const track = section.querySelector('.assembly__track');
+  const pin = section.querySelector('.assembly__pin');
+  const intro = section.querySelector('.assembly__intro');
+  const list = section.querySelector('.assembly__steps');
+  const steps = [...section.querySelectorAll('.assembly__step')];
+  const context = canvas.getContext('2d', { alpha: false });
+  const count = Number(section.dataset.frames);
+  if (!context || !count || steps.length !== STARTS.length || !('createImageBitmap' in window)) {
+    throw new Error('the stage cannot run here');
+  }
+
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  const size = window.matchMedia(SMALL).matches ? 640 : 1200;
+  const urlOf = (index) => `${section.dataset.path}${size}/${String(index).padStart(2, '0')}.avif`;
+  const position = createEased(0, 0.2);
+  let drawn = -1;
+  let shownStep = -1;
+  let wanted = -1;
+
+  const draw = (isForced = false) => {
+    const frame = frames.nearest(wanted);
+    if (!frame || (!isForced && frame.index === drawn)) return;
+    context.drawImage(frame.bitmap, 0, 0, canvas.width, canvas.height);
+    drawn = frame.index;
+    canvas.classList.add('is-drawn');
+  };
+
+  const frames = createFrames(count, urlOf, () => draw());
+
+  const showStep = (index) => {
+    if (index === shownStep) return;
+    shownStep = index;
+    steps.forEach((step, at) => {
+      step.classList.toggle('is-current', at === index);
+      step.classList.toggle('is-built', at < index);
+    });
+  };
+
+  const render = () => {
+    const index = clamp(Math.round(position.value), 0, count - 1);
+    if (index !== wanted) {
+      wanted = index;
+      frames.moveTo(index);
+    }
+    draw();
+    showStep(stepAt(position.value / (count - 1)));
+  };
+
+  const tick = () => {
+    const isMoving = !signal.aborted && position.step();
+    if (!signal.aborted) render();
+    return isMoving;
+  };
+
+  const progress = () => {
+    const { top, height } = track.getBoundingClientRect();
+    const screen = pin.offsetHeight;
+    const hold = screen * HOLD;
+    return clamp((-top - hold) / (height - screen - hold), 0, 1);
+  };
+
+  const onScroll = () => {
+    // On wide screens the list waits until the title has moved out of its way.
+    const isClear = intro.getBoundingClientRect().bottom < list.getBoundingClientRect().top;
+    section.classList.toggle('is-under-way', isClear);
+    position.to(progress() * (count - 1));
+    animate(tick);
+  };
+
+  const resize = () => {
+    const ratio = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    const side = Math.min(size, Math.round(canvas.clientWidth * ratio));
+    if (side > 0 && side !== canvas.width) {
+      canvas.width = side;
+      canvas.height = side;
+      context.imageSmoothingQuality = 'high';
+      draw(true);
+    }
+    onScroll();
+  };
+
+  const stop = () => {
+    listeners.abort();
+    near.disconnect();
+    sizes.disconnect();
+    frames.stop();
+    root.classList.remove(LIVE);
+  };
+
+  const fail = (error) => {
+    console.warn('assembly.js: showing the still picture instead', error);
+    stop();
+  };
+
+  const near = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    near.disconnect();
+    frames.load().then(() => {
+      // Already in the cache by now; loaded so that a printout has the finished robot.
+      section.querySelector('.assembly__final img').loading = 'eager';
+    }).catch(fail);
+  }, { rootMargin: '100% 0px' });
+  const sizes = new ResizeObserver(resize);
+
+  position.jump(progress() * (count - 1));
+  render();
+  resize();
+  near.observe(section);
+  sizes.observe(canvas);
+  window.addEventListener('scroll', onScroll, { passive: true, signal });
+  window.addEventListener('resize', onScroll, { passive: true, signal });
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', ({ matches }) => {
+    if (matches) stop();
+  }, { signal });
+}
+
+const section = document.querySelector('[data-assembly]');
+if (section && root.classList.contains(LIVE)) {
+  try {
+    initAssembly(section);
+  } catch (error) {
+    root.classList.remove(LIVE);
+    console.warn('assembly.js: showing the still picture instead', error);
+  }
+}

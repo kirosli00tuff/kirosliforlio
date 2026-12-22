@@ -1,0 +1,69 @@
+/* simulator.css: the evaluation simulator only. Loads after components.css. */
+
+html:not(.js) .tool { display: none; }
+.sim-nojs { margin-top: var(--s-6); }
+
+.sim-rules { color: var(--ink-2); line-height: 1.5; }
+.sim-seed {
+  width: 11rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid #8a92a0;
+  border-radius: var(--r-sm);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.sim-error { color: var(--ink); font-weight: 500; }
+.sim-error:empty { display: none; }
+.sim-run .btn { width: 100%; }
+
+/* Stage: counts (they are also the key to the chart), chart, playback buttons */
+.sim-stage { display: grid; gap: var(--s-4); scroll-margin-top: calc(var(--nav-h) + var(--nav-top) + 1rem); }
+.sim-stage__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-5); }
+.sim-counts { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); font-size: var(--t-small); }
+.sim-counts > div { display: flex; align-items: center; gap: 0.4375rem; }
+.sim-counts dt { color: var(--ink-2); }
+.sim-counts dd { min-width: 1.9em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sim-counts svg { width: 0.875rem; height: 0.875rem; flex: none; }
+.sim-counts .is-passed { color: var(--blue); }
+
+.sim-slot { display: flex; align-items: center; min-height: 2.75rem; }
+.sim-slot [hidden] { display: none; }
+.sim-playback { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+.sim-new {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid #8a92a0;
+  border-radius: var(--r-pill);
+  background: #fff;
+  font-size: var(--t-small);
+  font-weight: 600;
+  transition: border-color var(--d-1) var(--ease), color var(--d-1) var(--ease);
+}
+.sim-new:hover { border-color: var(--blue); color: var(--blue); }
+.sim-skip { min-height: 2.75rem; padding: 0.5rem 0.25rem; color: var(--blue); font-size: var(--t-small); font-weight: 600; }
+.sim-skip:hover { color: var(--blue-deep); text-decoration: underline; text-underline-offset: 0.2em; }
+
+.sim-stage > canvas { display: block; width: 100%; aspect-ratio: 4 / 5; }
+
+.sim-result { min-height: 21rem; }
+.sim-result .table { max-width: 34rem; }
+.sim-note { max-width: var(--measure); color: var(--ink-2); font-size: var(--t-small); }
+
+.sim-details { margin-top: var(--s-7); }
+
+@media (min-width: 44rem) {
+  .sim-stage > canvas { aspect-ratio: 16 / 9; }
+  .sim-result { min-height: 17rem; }
+}
+
+@media (forced-colors: active) {
+  .sim-stage > canvas { background: #fff; }
+}
+
+@media print {
+  .tool__controls, .sim-slot { display: none; }
+}

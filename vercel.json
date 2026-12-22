@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/robotics.html", "destination": "/projects/robotics/", "permanent": true },
+    { "source": "/engineering.html", "destination": "/projects/trading/", "permanent": false },
+    { "source": "/outdoors.html", "destination": "/", "permanent": false },
+    { "source": "/piano.html", "destination": "/", "permanent": false }
+  ]
+}
