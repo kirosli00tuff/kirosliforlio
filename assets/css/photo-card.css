@@ -30,11 +30,12 @@ html:has(.pcard[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .pcard__mark.is-w { padding: 0; transform: translate(-50%, -50%); color: #1a5480; font-weight: 500; font-style: italic; }
 .pcard__me { width: 1.125rem; height: 1.125rem; border: 3px solid #fff; border-radius: 50%; background: #0a6cf0; transform: translate(-50%, -50%); box-shadow: 0 1px 6px rgb(0 30 80 / 0.6); }
 .pcard__north { left: 0.75rem; top: 0.75rem; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: rgb(255 255 255 / 0.9); font-size: 0.8125rem; }
-.pcard__scale { left: 0.75rem; bottom: 0.625rem; border-bottom: 2px solid var(--ink); font-size: 0.75rem; font-weight: 600; text-align: center; text-shadow: 0 0 4px #fff, 0 0 4px #fff; }
+.pcard__scale { left: 0.75rem; bottom: 0.375rem; border-bottom: 2px solid var(--ink); border-radius: 0.375rem 0.375rem 0 0; background: rgb(255 255 255 / 0.85); font-size: 0.75rem; font-weight: 600; line-height: 1.5; text-align: center; }
 .pcard__source { position: absolute; right: 0.375rem; bottom: 0.375rem; max-width: 62%; padding: 0.125rem 0.375rem; border-radius: 0.375rem; background: rgb(255 255 255 / 0.85); font-size: 0.625rem; line-height: 1.35; text-align: right; }
 .pcard__text { display: grid; grid-template-columns: 4fr 3fr; gap: 1rem; padding: 1.125rem 0.375rem 0.25rem; font-size: var(--t-small); line-height: 1.5; }
 .pcard__text h2 { font-size: 1.625rem; }
 .pcard__text p { margin-top: 0.5rem; }
+.pcard__credit { white-space: nowrap; }
 .pcard__fact b { color: var(--blue); }
 .pcard__links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .pcard__links a { padding-block: 0.625rem; font-weight: 600; }

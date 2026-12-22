@@ -30,7 +30,7 @@ const body = (id, facts, maps) => `<div class="pcard__scroll">
   <div class="pcard__bar"><span class="pcard__label">${facts.label}</span><button class="pcard__close" type="button" aria-label="Close" autofocus><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg></button></div>
   <div class="pcard__media">${photo(facts)}${map(maps[facts.map])}</div>
   <div class="pcard__text"><div><h2 id="pcard-title">${esc(facts.title)}</h2>
-    <p>${esc(facts.line)} ${facts.credit}</p><p class="pcard__fact"><b>Fun fact</b> ${esc(facts.fact)}</p>
+    <p>${esc(facts.line)} <span class="pcard__credit">${facts.credit}</span></p><p class="pcard__fact"><b>Fun fact</b> ${esc(facts.fact)}</p>
     <p class="pcard__links">${facts.osm ? spot(facts.osm) : ''}${isAlbum ? '' : `<a href="/photos/#${id}">See all photos</a>`}</p></div>
   <dl>${facts.rows.map(([term, value]) => `<dt>${term}</dt><dd>${esc(value)}</dd>`).join('')}</dl></div></div>`;
 
