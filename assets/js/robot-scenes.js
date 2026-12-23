@@ -100,13 +100,17 @@ function upperCenter(t) {
   };
 }
 
-/** The front rollers lift and run backwards: four blocks go out over the floor into the lower goal. */
+/** Pressed down, the front wheels hold the blocks back. So the cylinders lift the floating intake a little. Both rows run backwards: the back row
+    pushes seven of the eight out over the tight bands, as many as the lower goal holds, and the front row only guides them.
+    Eight, not nine: a ninth would lie under the back row and hold the intake up already, so nobody could see the lift. */
+const PUSHED = { blocks: 8, start: 1.1, inches: 31.3 };
 function lowerCenter(t) {
   const away = approach(t, 6, 0.75, 1);
-  const inches = SPEED * ran(t, 1.05, 1.85);
+  const lifted = ease((t - 0.75) / 0.2);
+  const inches = SPEED * ran(t, PUSHED.start, PUSHED.start + PUSHED.inches / SPEED);
   return {
-    ...rollers(-inches), scraper: scraperUp(t), float: ease((t - 0.75) / 0.16), left: away.left, right: away.right,
-    balls: coloured(chain({ along: QUEUE[8] - inches, from: 'lower' }, 9, 1), [RED]),
+    ...rollers(-inches), scraper: scraperUp(t), float: lifted, left: away.left, right: away.right,
+    balls: coloured(chain({ along: QUEUE[PUSHED.blocks - 1] - inches, from: 'lower', free: lifted }, PUSHED.blocks, 1), [RED]),
     field: { name: 'lower', away: away.away },
   };
 }
@@ -174,7 +178,7 @@ export const SCENES = [
   { id: 'intake', name: 'Take in a block', length: 3.2, text: 'The front rollers pull blocks in, and the flower-shaped wheel behind them grips each one.' },
   { id: 'long', name: 'Long goal', length: 3.4, text: 'Each block pushes the hood up, and rubber bands snap it down behind the last one.' },
   { id: 'upper', name: 'Upper center goal', length: 3, text: 'Air cylinders lift the hood, and the row below it runs backwards to drop the blocks.' },
-  { id: 'lower', name: 'Lower center goal', length: 3, text: 'Two air cylinders lift the front rollers, which run backwards to push the blocks out.' },
+  { id: 'lower', name: 'Lower center goal', length: 3, text: 'Lifted a little by cylinders, the front wheels guide blocks out instead of holding them in.' },
   { id: 'loader', name: 'Empty a loader', length: 3.4, text: 'The scraper goes down, the robot pushes in, and six blocks roll down its plate.' },
   { id: 'sort', name: 'Sort by colour', length: 3, text: 'When the sensor sees the wrong colour, the top row runs backwards and drops that block.' },
 ];
@@ -183,9 +187,10 @@ export const SCENES = [
 // around the moments when a block needs room, and stays up while a stream passes.
 const FRAME = 1 / 60, SOFT = 0.17, FULL = 0.03; // seconds
 const needs = new Map();   // worked out once for each scene and moment
+const needOf = ({ balls, float = 0 }) => floatFor(balls.map((ball) => ballAt(ball).place), float);
 function needAt(id, frame) {
   const key = `${id} ${frame}`;
-  if (!needs.has(key)) needs.set(key, floatFor(PLAYS[id].at(frame * FRAME).balls.map((ball) => ballAt(ball).place)));
+  if (!needs.has(key)) needs.set(key, needOf(PLAYS[id].at(frame * FRAME)));
   return needs.get(key);
 }
 function pushAt(id, seconds) {
@@ -206,7 +211,7 @@ export const sceneView = (id) => PLAYS[id].view;
 const FIELD = {
   long: { parts: ['longSolid', 'longClear'], at: [CHANNEL, -33.032, -1.01], turn: 0 },
   upper: { parts: ['centerSolid', 'centerClear'], at: [CHANNEL, -18.081, -1.01], turn: 0 },
-  lower: { parts: ['centerSolid', 'centerClear'], at: [CHANNEL, 19.149, -1.01], turn: 90 },
+  lower: { parts: ['centerSolid', 'centerClear'], at: [CHANNEL, 19.649, -1.01], turn: 90 },
   loader: { parts: ['loaderSolid', 'loaderClear'], at: [CHANNEL, 8.805, -1.01], turn: 0 },
 };
 const SENSOR = [-7.6, -5.2, 15.1];
