@@ -134,12 +134,16 @@ function initExplore(stage) {
   let pose = null;         // where the moving parts are; null at rest
   let lastPose = null;     // the one in the picture before
   let scenes = null;       // robot-scenes.js, once a scene or a move is wanted
+  let ground = null;       // robot-field.js, once a run on the field is wanted
   let waiting = [];        // who waits for the 3D view: [resolve, reject]
   let isBehind = false;    // the picture still has to catch up with what was done while it loaded
   const quality = { far: 1, near: 1 }; // zoomed in, the robot fills the picture and takes longer to draw
   let lastTime = 0, slowness = 0, lastReady = 0, slowTimes = 0;
 
   // ---------- Loading and letting go ----------
+
+  /** The view without a hand on it. */
+  const homeNow = () => pose?.view ?? homeView(build.share);
 
   const load = () => {
     const mine = ticket;
@@ -233,7 +237,7 @@ function initExplore(stage) {
     const now = performance.now();
     const time = now - lastTime;
     lastTime = now;
-    const home = homeView(build.share);
+    const home = homeNow();
     if (!shown) stillUntil = prefersReducedMotion() ? now : now + FADE;
     const isFading = !shown || now < stillUntil;
     if (isFading) view = home; // the first picture is the frame that it covers
@@ -260,7 +264,7 @@ function initExplore(stage) {
     if ((isMoving || pose !== lastPose) && time < 200) measure(time, range);
     lastPose = pose;
     fit();
-    const isBetter = renderer.draw(view, build.share, quality[range], pose);
+    const isBetter = renderer.draw(pose?.view ? ground.fromRobot(view, pose.place) : view, build.share, quality[range], pose);
     turnCube(isFading);
     stage.classList.toggle('is-zoomed', view.zoom > ZOOMED);
     if (!shown) {
@@ -284,7 +288,7 @@ function initExplore(stage) {
 
   /** The cube answers at once, also while the model loads: it shows where the robot is going to be. */
   function turnCube(isFading) {
-    const next = swing ? swing.to ?? homeView(build.share) : goal;
+    const next = swing ? swing.to ?? homeNow() : goal;
     if (!isFading && Math.abs(next.az - view.az) + Math.abs(next.el - view.el) < 1) isBehind = false;
     cube.turnTo(isBehind ? next : view);
   }
@@ -300,10 +304,10 @@ function initExplore(stage) {
       stage.classList.toggle('is-loading', isWaiting);
       hint.classList.toggle('is-used', !isWaiting);
       if (isWaiting) hint.textContent = 'Loading 3D…';
-      goal = homeView(build.share);
+      goal = homeNow();
       load();
     }
-    if (swing) [goal, swing] = [shown ? view : swing.to ?? homeView(build.share), null];
+    if (swing) [goal, swing] = [shown ? view : swing.to ?? homeNow(), null];
     stopGlide();
     if (!isOwn) { isOwn = true; goal = shown ? view : goal; }
     pace = nextPace;
@@ -312,7 +316,7 @@ function initExplore(stage) {
   const swingTo = (to) => {
     if (!to && !isOwn) return;
     begin(PACE.step);
-    swing = { from: shown ? view : homeView(build.share), to };
+    swing = { from: shown ? view : homeNow(), to };
     run();
   };
   const zoomBy = (factor, at = [0, 0], nextPace = PACE.step) => {
@@ -322,6 +326,7 @@ function initExplore(stage) {
 
   // ---------- For work.js ----------
 
+  const isWide = window.matchMedia('(min-width: 60rem)'); // the read-out of a run lies over the picture, see auto.css
   let fielded = null;      // the second model, asked for once
   const addField = async () => {
     const mine = ticket;
@@ -330,7 +335,7 @@ function initExplore(stage) {
   };
   Object.assign(robot, {
     /** The 3D view with the finished robot. A scene also needs the goals and the loader. */
-    async start(isScene) {
+    async start(isScene) { // 'field' for a run on the whole field
       const mine = ticket;
       [scenes] = await Promise.all([import('./robot-scenes.js'), robot.isShown ? null : new Promise((resolve, reject) => {
         const wasOwn = isOwn;
@@ -344,9 +349,21 @@ function initExplore(stage) {
         throw error;
       });
       await fielded;
+      if (isScene !== 'field') return;
+      [ground] = await Promise.all([import('./robot-field.js'), renderer.openField()]);
     },
     show(state) {
-      pose = state && scenes ? scenes.poseOf(state) : null;
+      const before = pose?.view;
+      if (state?.run) pose = ground.poseOf(state, stage.clientWidth, isWide.matches);
+      else pose = state && scenes ? scenes.poseOf(state) : null;
+      if (before?.az !== pose?.view?.az) { // to the field, back, or to another run: no way leads there
+        view = homeNow();
+        [goal, swing, isOwn] = [view, null, false];
+      } else if (before && isOwn) {        // the angle is the visitor's, and the camera goes on with the robot
+        const along = (one) => ({ ...one, target: one.target.map((x, i) => x + pose.view.target[i] - before.target[i]) });
+        [view, goal] = [along(view), view === goal ? null : along(goal)];
+        goal ??= view;
+      }
       run();
     },
     aim(to) { if (isOn) swingTo(to); },
@@ -382,7 +399,7 @@ function initExplore(stage) {
 
   const startDrag = (event, kind, isCube) => {
     begin(PACE.drag);
-    if (kind === 'turn' && goal.zoom > 1.2) { // turn about what is in the middle of the picture
+    if (kind === 'turn' && goal.zoom > 1.2 && !pose?.view) { // turn about what is in the middle of the picture
       const boxes = solid.filter(({ from }) => build.share > from).flatMap(({ box }) => [...box]);
       view = pivoted(view, boxes);
       goal = pivoted(goal, boxes);

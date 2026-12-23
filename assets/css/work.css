@@ -44,6 +44,8 @@ html:not(.js) .work { display: none; }
   mask-image: linear-gradient(90deg, #000 calc(100% - 3.5rem), transparent calc(100% - 0.5rem));
 }
 .work__chips > * { flex: none; scroll-snap-align: start; }
+.work__watch { border-color: var(--blue); color: var(--blue); }
+@media (max-width: 59.99rem) { .work__watch { order: -1; } } /* in view, not at the hidden end of the row */
 
 /* Room for three lines from the start, so that nothing moves when the text changes */
 .work__line { min-height: 4.35em; color: var(--ink-2); }

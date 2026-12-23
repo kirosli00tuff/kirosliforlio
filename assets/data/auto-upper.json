@@ -1,0 +1,47 @@
+{
+  "about": "Blue side, inches from the middle of the field: x to the blue side, y up. x and y are the robot's position as in the plan in our notebook, 4 inches in front of the point between the wheels. Heading 0 looks along y, 90 along x. Red is the same, turned by half a turn. Times are seconds, read from match video.",
+  "id": "upper",
+  "ahead": 4,
+  "start": { "x": 46.9, "y": -16.3, "heading": 180 },
+  "loaded": 1,
+  "drive": [
+    { "from": 0.2, "to": 1.2, "x": 46.9, "y": -51, "heading": 180 },
+    { "from": 1.7, "to": 2.1, "heading": 90 },
+    { "from": 2.1, "to": 2.6, "x": 60.4, "y": -47, "heading": 90 },
+    { "from": 4.2, "to": 5, "x": 35.04, "y": -47, "heading": 90, "back": true },
+    { "from": 8.4, "to": 8.95, "x": 50.6, "y": -47, "heading": 90 },
+    { "from": 9.4, "to": 9.95, "heading": -45.6, "turn": "left" },
+    { "from": 10.5, "to": 11.7, "x": 13.7, "y": -13.7, "heading": -45 },
+    { "from": 12.15, "to": 12.7, "heading": 135, "turn": "right" },
+    { "from": 12.7, "to": 13.2, "x": 14.35, "y": -14.35, "heading": 135, "back": true }
+  ],
+  "rollers": [
+    { "from": 0.3, "to": 0.6, "intake": 600 },
+    { "from": 2.3, "to": 4.9, "intake": 600 },
+    { "from": 10.4, "to": 12.6, "intake": 600 }
+  ],
+  "air": [
+    { "at": 0, "scraper": true },
+    { "at": 0.15, "scraper": false },
+    { "at": 9.5, "scraper": true },
+    { "at": 12.2, "scraper": false },
+    { "at": 13.5, "hood": true }
+  ],
+  "take": [
+    { "at": 2.7, "from": "loader", "count": 3, "every": 0.5 },
+    { "at": 10.9, "from": "stack", "count": 3 }
+  ],
+  "give": [
+    { "at": 5.65, "to": "long", "count": 4, "turns": 320 },
+    { "at": 14.1, "to": "upper", "count": 3, "turns": 480 }
+  ],
+  "steps": [
+    { "at": 0, "text": "It starts at the park zone with one block inside, and the scraper goes down." },
+    { "at": 2.1, "text": "At the loader it takes three blocks." },
+    { "at": 4.2, "text": "It backs up to the long goal and sends four blocks in." },
+    { "at": 8.4, "text": "It drives away, lifts the scraper and turns to the stack of three." },
+    { "at": 10.5, "text": "It takes the three blocks while it drives." },
+    { "at": 12.2, "text": "It turns around and backs up to the upper center goal." },
+    { "at": 13.5, "text": "The hood goes up, and three blocks drop into the goal." }
+  ]
+}

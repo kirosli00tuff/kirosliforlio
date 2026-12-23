@@ -11,7 +11,7 @@ const UNIT = 0.254;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 export const ease = (t) => { const u = clamp(t, 0, 1); return u * u * (3 - 2 * u); };
 /** From one value to the next, softly: [[time, value], ...]. */
-export const curve = (keys) => (t) => {
+const curve = (keys) => (t) => {
   const next = keys.findIndex(([at]) => at > t);
   if (next === 0) return keys[0][1];
   if (next < 0) return keys[keys.length - 1][1];

@@ -1,0 +1,48 @@
+{
+  "about": "Blue side, inches from the middle of the field: x to the blue side, y up. x and y are the robot's position as in the plan in our notebook, 4 inches in front of the point between the wheels. Heading 0 looks along y, 90 along x. Red is the same, turned by half a turn. Times are seconds, read from match video.",
+  "id": "lower",
+  "ahead": 4,
+  "start": { "x": 47.2, "y": 15.75, "heading": -90 },
+  "loaded": 1,
+  "drive": [
+    { "from": 0.2, "to": 1.15, "x": 25.2, "y": 21.8 },
+    { "from": 1.6, "to": 1.95, "heading": 36, "turn": "right" },
+    { "from": 2.6, "to": 3.5, "x": 49.2, "y": 50.24, "heading": 36 },
+    { "from": 3.9, "to": 4.2, "heading": 90, "turn": "right" },
+    { "from": 4.7, "to": 5.2, "x": 60.4, "y": 47, "heading": 90 },
+    { "from": 6.35, "to": 7.15, "x": 35.04, "y": 47, "heading": 90, "back": true },
+    { "from": 9.5, "to": 10.15, "x": 50.6, "y": 47, "heading": 90 },
+    { "from": 10.35, "to": 10.75, "heading": 132, "turn": "right" },
+    { "from": 10.9, "to": 12.1, "x": 29.5, "y": 57.4, "heading": 90, "back": true },
+    { "from": 12.7, "to": 13.7, "x": 15.3, "y": 57.4, "heading": 90, "back": true }
+  ],
+  "rollers": [
+    { "from": 0.3, "to": 2.4, "intake": 600 },
+    { "from": 4.8, "to": 7, "intake": 600 }
+  ],
+  "air": [
+    { "at": 0, "scraper": true },
+    { "at": 1.15, "scraper": false },
+    { "at": 1.55, "scraper": true },
+    { "at": 3.55, "scraper": false },
+    { "at": 9.7, "arm": true },
+    { "at": 12.15, "arm": false }
+  ],
+  "take": [
+    { "at": 0.7, "from": "stack", "count": 3 },
+    { "at": 5.3, "from": "loader", "count": 3, "every": 0.4 }
+  ],
+  "give": [
+    { "at": 7.3, "to": "long", "count": 7, "turns": 260 }
+  ],
+  "push": { "from": 12.5 },
+  "steps": [
+    { "at": 0, "text": "It starts at the park zone with one block inside." },
+    { "at": 0.7, "text": "It takes the stack of three first." },
+    { "at": 1.6, "text": "It turns away and drives to the loader." },
+    { "at": 5.2, "text": "At the loader it takes three more blocks." },
+    { "at": 6.35, "text": "It backs up to the long goal and sends seven blocks in." },
+    { "at": 9.5, "text": "It drives out and backs up beside the goal, with the arm lifted." },
+    { "at": 12.1, "text": "The arm goes down into the goal and pushes the blocks in past the first mark." }
+  ]
+}
