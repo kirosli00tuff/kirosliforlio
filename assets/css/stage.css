@@ -1,0 +1,119 @@
+/* stage.css: the two pinned pictures, "luck" on PropExperiment and "rain" on AiTrader.
+   The plain version is the default: the finished picture with its controls, no pinning.
+   html.stage-live pins it. The page sets that class in the head; stage.js removes it if a picture cannot start. */
+
+.stage-section { --track: 330svh; --rows: minmax(0, 1fr); position: relative; background: var(--field); }
+.stage__intro { padding-top: var(--section); }
+.stage__intro .prose { margin-top: var(--s-4); }
+.stage-hint { display: none; margin-top: var(--s-4); }
+.stage__after { padding-block: var(--s-5) var(--section); }
+.stage__pin { padding-block: var(--s-6) var(--s-5); }
+
+.stage { --stage-h: clamp(15rem, 46vw, 27rem); display: grid; gap: var(--s-4); margin: 0; font-variant-numeric: tabular-nums; }
+.stage > * { min-width: 0; }
+.stage__say { min-height: 3em; margin-top: 0.375rem; max-width: 44rem; color: var(--ink-2); line-height: 1.5; text-wrap: balance; }
+.stage__body { display: grid; gap: var(--s-4) var(--s-7); min-height: 0; }
+.stage__view { position: relative; min-width: 0; min-height: 0; height: var(--stage-h); }
+.stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.stage__note { position: absolute; left: 0; top: 0; padding: 0.25rem 0.75rem; border-radius: var(--r-pill); background: rgb(255 255 255 / 0.88); color: var(--ink-2); font-size: 0.8125rem; font-weight: 500; line-height: 1.4; }
+.stage__side { display: grid; gap: var(--s-4); align-content: start; min-height: 0; }
+.stage__small { position: relative; height: 11rem; }
+
+.stage__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 1rem; }
+.stage__facts dt { color: var(--ink-2); font-size: 0.8125rem; line-height: 1.35; }
+.stage__facts dd { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; }
+.stage__facts > .is-blue dd { color: var(--blue); }
+.stage__facts > :is(.is-blue, .is-dotted) dt::before { content: ""; display: inline-block; width: 1rem; margin-right: 0.375rem; border-top: 3px solid var(--blue); vertical-align: 0.25em; }
+.stage__facts > .is-dotted dt::before { border-top: 3px dotted var(--ink-3); }
+.stage__short { display: none; }
+
+.stage__bar { --g-radius: 1.75rem; --g-body: 0.8; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; padding: 0.375rem 0.5rem 0.375rem 1.25rem; font-size: var(--t-small); }
+.stage__slide { display: flex; flex: 1 1 16rem; align-items: center; gap: 0.875rem; min-width: 0; }
+.stage__slide label { flex: none; font-weight: 500; }
+.stage__slide input { flex: 1; min-width: 0; height: 2.75rem; margin: 0; accent-color: var(--blue); touch-action: pan-y; }
+.stage__button { min-height: 2.75rem; padding: 0.375rem 1.125rem; border-radius: var(--r-pill); background: rgb(255 255 255 / 0.75); box-shadow: inset 0 0 0 1px rgb(var(--shadow-rgb) / 0.2); color: var(--ink); font-weight: 600; }
+.stage__button:hover { background: #fff; color: var(--blue); }
+.stage__switch { display: inline-flex; align-items: center; gap: 0.625rem; }
+.stage__switch::before { content: ""; width: 2.25rem; height: 1.375rem; border-radius: 99px; background: radial-gradient(circle at 0.6875rem 50%, #fff 0.5rem, transparent 0.5625rem) #6b7280; transition: background-position var(--d-1) var(--ease); }
+.stage__switch[aria-checked="true"]::before { background: radial-gradient(circle at 1.5625rem 50%, #fff 0.5rem, transparent 0.5625rem) var(--blue); }
+
+html:not(.js) :is(.stage__bar, .stage__facts, .stage__say, .stage__side), .is-still :is(.stage__bar, .stage__facts, .stage__say, .stage__side) { display: none; }
+html:not(.js) .stage canvas, .is-still canvas { display: none; }
+html:not(.js) .stage__view, .is-still .stage__view { height: auto; }
+.stage__view > img { width: 100%; height: auto; }
+.stage__view:has(> img) > .stage__note, html:not(.js) .stage__note { display: none; } /* the still has the label in it */
+
+@media (min-width: 60rem) {
+  .stage__body { grid-template-columns: minmax(0, 1fr) 19rem; }
+  .stage__side { grid-template-rows: auto minmax(0, 1fr); }
+  .stage__small { height: auto; min-height: 9rem; }
+  .stage__facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .stage__facts > :first-child { grid-column: 1 / -1; }
+  .stage__facts > :first-child dd { font-size: 2.5rem; line-height: 1.1; }
+  html:not(.js) .stage__body, .is-still .stage__body { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 59.99rem) {
+  .stage-section { --track: 290svh; --rows: auto minmax(0, 1fr); }
+  .stage__side { order: -1; }
+  .stage__small { height: 6.5rem; }
+}
+
+/* A low phone screen: the numbers say what the small chart shows, so the large one gets its room */
+@media (max-width: 43.99rem) and (max-height: 46rem) {
+  .stage-live .stage__small { display: none; }
+}
+
+@media (max-width: 43.99rem) {
+  .stage { gap: 0.625rem; }
+  .stage__body { gap: 0.625rem; }
+  .stage__side { gap: 0.5rem; }
+  .stage__long { display: none; }
+  .stage__short { display: inline; }
+  .stage__facts > div { display: grid; align-content: space-between; }
+  .stage__say { min-height: 3em; margin-top: 0.25rem; font-size: var(--t-small); }
+  .stage__facts { grid-template-columns: repeat(3, auto); justify-content: space-between; }
+  .stage__facts dd { font-size: 1.125rem; white-space: nowrap; }
+  .stage__bar { gap: 0.25rem 0.5rem; padding: 0.375rem 0.75rem 0.5rem; }
+  .stage__slide { flex-basis: 100%; }
+  .stage__button { flex: 1 1 auto; padding-inline: 0.875rem; }
+}
+
+/* ---------- Pinned ---------- */
+
+@media screen and (min-height: 38rem) and (prefers-reduced-motion: no-preference), screen and (min-width: 60rem) and (min-height: 33rem) and (prefers-reduced-motion: no-preference) {
+  .stage-live .stage-hint { display: block; }
+  .stage-live .stage__track { height: var(--track); }
+  .stage-live .stage__pin { position: sticky; top: 0; display: grid; height: 100svh; padding-block: calc(var(--nav-h) + var(--nav-top) + clamp(0.5rem, 2.4svh, 1.75rem)) clamp(0.75rem, 3svh, 2rem); overflow: clip; }
+  .stage-live .stage__pin > .wrap { display: grid; min-height: 0; }
+  .stage-live .stage { grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; }
+  .stage-live .stage__view { height: auto; }
+  .stage-live .stage__body { grid-template-rows: var(--rows); }
+}
+
+@media print { .stage__bar, .stage-hint { display: none; } .stage__view { height: 20rem; } }
+@media (forced-colors: active) { .stage__button { border: 1px solid ButtonText; } }
+
+/* ---------- "rain" only: the size of the effect as a row of choices ---------- */
+
+.stage__sizes { min-width: 0; margin: 0; padding: 0; border: 0; }
+.stage__sizes legend { float: left; margin-right: 0.875rem; padding: 0; font-weight: 500; line-height: 2.75rem; }
+.stage__sizes > div { display: flex; }
+.stage__sizes label { position: relative; display: grid; flex: 1 1 auto; place-items: center; min-width: 2.75rem; min-height: 2.75rem; padding-inline: 0.625rem; border-radius: var(--r-pill); cursor: pointer; }
+.stage__sizes label:hover { color: var(--blue); }
+.stage__sizes input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.stage__sizes label:has(:checked) { background: #fff; box-shadow: inset 0 0 0 1px rgb(var(--shadow-rgb) / 0.2), 0 1px 4px rgb(var(--shadow-rgb) / 0.16); color: var(--blue); font-weight: 600; }
+.stage__sizes label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 1px; }
+.stage__needs { color: var(--ink-2); font-size: 0.8125rem; line-height: 1.45; }
+
+@media (min-width: 60rem) { .stage--rain .stage__side { grid-template-rows: auto minmax(0, 10rem) auto; } }
+@media (max-width: 43.99rem) { .stage--rain .stage__say { min-height: 4.5em; } }
+@media (max-width: 23.99rem) { .stage__say { min-height: 4.5em; } }
+@media (max-width: 43.99rem) {
+  .stage--rain .stage__small { height: 2.75rem; }
+  .stage--rain .stage__needs { display: none; }
+  .stage__sizes { flex-basis: 100%; }
+  .stage__sizes legend { float: none; line-height: 1.5; }
+  .stage--rain .stage__note { max-width: 15rem; border-radius: 1rem; }
+  .stage__sizes label { padding-inline: 0.25rem; }
+}

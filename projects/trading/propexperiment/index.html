@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Trading Research by Kiros Li, over a mountain.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fbfbfd">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js', 'stage-live')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap" media="print" onload="this.media='all'">
@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="/assets/css/components.css">
 <link rel="stylesheet" href="/assets/css/media.css">
 <link rel="stylesheet" href="/assets/css/charts.css">
+<link rel="stylesheet" href="/assets/css/stage.css">
 <style>
 .beside { display: grid; gap: var(--s-7) 3.5rem; }
 .beside > * { min-width: 0; }
@@ -44,6 +45,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <script type="module" src="/assets/js/site.js"></script>
 <script type="module" src="/assets/js/charts.js"></script>
+<script type="module" src="/assets/js/stage.js" onerror="document.documentElement.classList.remove('stage-live')"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -120,22 +122,42 @@
 </div>
 </section>
 
-<section class="result">
-<div class="wrap beside">
-<div>
-<h2>Why I count every try</h2>
+<section class="stage-section" aria-labelledby="why-count">
+<div class="wrap stage__intro">
+<h2 id="why-count">Why I count every try</h2>
 <div class="prose">
 <p>A prop firm (proprietary trading firm) sells an evaluation. A trader who passes gets a funded account and can ask for payouts from its profits. I want to know whether a program that trades futures (contracts to buy or sell something later) can do that more often than chance allows.</p>
 <p>Chance is the difficulty. A backtest replays a strategy on past prices, and if I run enough, one will look good by luck. So every variant adds to a total that never resets, and the bar gets stricter as it grows.</p>
+<p>The picture below shows how strong luck gets. It uses the yearly Sharpe ratio, which is the average return divided by how much returns swing.</p>
 </div>
-<!--DRAW:LUCK-->
-<figure class="figure" id="chart-luck" aria-labelledby="chart-luck-title">
-<h3 class="figure__title" id="chart-luck-title">The more I try, the better luck looks</h3>
-<div class="figure__plot"><div class="chart">
-<svg class="chart__svg chart__svg--m" viewBox="0 0 680 376" width="680" height="376" font-size="15" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><text class="c-m" x="0" y="16">Best yearly Sharpe ratio from luck</text><path class="c-axis" d="M52 320L664 320"/><text class="c-m c-num" x="42" y="325" text-anchor="end">0</text><path class="c-grid" d="M52 228L664 228"/><text class="c-m c-num" x="42" y="233" text-anchor="end">0.4</text><path class="c-grid" d="M52 136L664 136"/><text class="c-m c-num" x="42" y="141" text-anchor="end">0.8</text><path class="c-grid" d="M52 44L664 44"/><text class="c-m c-num" x="42" y="49" text-anchor="end">1.2</text><text class="c-m c-num" x="52" y="344" text-anchor="start">1</text><text class="c-m c-num" x="205" y="344" text-anchor="middle">10</text><text class="c-m c-num" x="358" y="344" text-anchor="middle">100</text><text class="c-m c-num" x="511" y="344" text-anchor="middle">1,000</text><text class="c-m c-num" x="664" y="344" text-anchor="end">10,000</text><text class="c-m" x="664" y="372" text-anchor="end">Number of tries</text><path class="c-line1" d="M52 320L64.75 309.67L77.5 299.93L90.25 290.72L103 282.01L115.75 273.74L128.5 265.88L141.25 258.39L154 251.23L166.75 244.39L179.5 237.82L192.25 231.52L205 225.45L217.75 219.61L230.5 213.96L243.25 208.51L256 203.23L268.75 198.11L281.5 193.13L294.25 188.3L307 183.6L319.75 179.02L332.5 174.55L345.25 170.19L358 165.92L370.75 161.76L383.5 157.68L396.25 153.68L409 149.76L421.75 145.92L434.5 142.15L447.25 138.45L460 134.81L472.75 131.23L485.5 127.71L498.25 124.24L511 120.83L523.75 117.47L536.5 114.16L549.25 110.9L562 107.68L574.75 104.5L587.5 101.36L600.25 98.27L613 95.21L625.75 92.19L638.5 89.21L651.25 86.26L664 83.34"/><path class="c-axis" d="M515.87 320L515.87 119.54"/><circle class="c-pt1" cx="515.87" cy="119.54" r="6"/><text class="c-big c-num" x="527.87" y="153.54">0.87</text><text x="527.87" y="173.54">at 1,076</text></svg>
-<svg class="chart__svg chart__svg--s" viewBox="0 0 350 302" width="350" height="302" font-size="13.5" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><text class="c-m" x="0" y="16">Best yearly Sharpe ratio from luck</text><path class="c-axis" d="M40 250L338 250"/><text class="c-m c-num" x="30" y="255" text-anchor="end">0</text><path class="c-grid" d="M40 180L338 180"/><text class="c-m c-num" x="30" y="185" text-anchor="end">0.4</text><path class="c-grid" d="M40 110L338 110"/><text class="c-m c-num" x="30" y="115" text-anchor="end">0.8</text><path class="c-grid" d="M40 40L338 40"/><text class="c-m c-num" x="30" y="45" text-anchor="end">1.2</text><text class="c-m c-num" x="40" y="274" text-anchor="start">1</text><text class="c-m c-num" x="114.5" y="274" text-anchor="middle">10</text><text class="c-m c-num" x="189" y="274" text-anchor="middle">100</text><text class="c-m c-num" x="338" y="274" text-anchor="end">10,000</text><text class="c-m" x="338" y="298" text-anchor="end">Number of tries</text><path class="c-line1" d="M40 250L46.21 242.14L52.42 234.73L58.62 227.73L64.83 221.1L71.04 214.8L77.25 208.82L83.46 203.12L89.67 197.68L95.88 192.47L102.08 187.47L108.29 182.68L114.5 178.06L120.71 173.61L126.92 169.32L133.12 165.17L139.33 161.15L145.54 157.25L151.75 153.47L157.96 149.79L164.17 146.22L170.38 142.73L176.58 139.33L182.79 136.01L189 132.77L195.21 129.6L201.42 126.49L207.62 123.45L213.83 120.47L220.04 117.55L226.25 114.68L232.46 111.86L238.67 109.09L244.88 106.37L251.08 103.69L257.29 101.06L263.5 98.46L269.71 95.9L275.92 93.38L282.12 90.9L288.33 88.45L294.54 86.03L300.75 83.65L306.96 81.29L313.17 78.97L319.38 76.67L325.58 74.4L331.79 72.15L338 69.93"/><path class="c-axis" d="M265.87 250L265.87 97.48"/><circle class="c-pt1" cx="265.87" cy="97.48" r="6"/><text class="c-big c-num" x="277.87" y="131.48">0.87</text><text x="277.87" y="151.48">at 1,076</text></svg>
-</div><p class="vh">A rising curve that flattens. One try with no edge has an expected Sharpe ratio of 0. The best of 10 has 0.41, the best of 100 0.67 and the best of 1,076 0.87.</p></div>
-<p class="figure__caption">I computed this curve. The Sharpe ratio is the average return divided by how much returns swing. The curve assumes tries that have no edge, do not depend on each other and all cover 14&nbsp;years. My trials are not that even, so this is a guide and not the exact bar I use.</p>
+<p class="small muted stage-hint">Scroll to run it, or <a href="#result">skip to the result</a>.</p>
+</div>
+<div class="stage__track" data-stage="luck">
+<div class="stage__pin">
+<div class="wrap">
+<figure class="stage" id="chart-luck" aria-labelledby="chart-luck-title">
+<div><h3 class="figure__title" id="chart-luck-title">The more I try, the better luck looks</h3>
+<p class="stage__say" data-say>One try with no edge. Where it ends is luck.</p></div>
+<div class="stage__body">
+<div class="stage__view"><canvas data-main aria-hidden="true"></canvas><p class="stage__note">Made-up random curves, not my trades</p><noscript><img src="/assets/img/stage/luck.webp" width="1360" height="765" loading="lazy" alt="1,076 made-up account curves with no edge, over 14 years. The best one is blue."></noscript></div>
+<div class="stage__side">
+<dl class="stage__facts"><div><dt>Tries</dt><dd data-tries>1</dd></div><div class="is-blue"><dt>Best Sharpe ratio</dt><dd data-best>0.00</dd></div><div class="is-dotted"><dt>Luck, computed</dt><dd data-computed>0.00</dd></div></dl>
+<div class="stage__small"><canvas data-side aria-hidden="true"></canvas></div>
+</div>
+</div>
+<div class="stage__bar glass glass--chrome">
+<div class="stage__slide"><label for="luck-tries">Tries</label><input id="luck-tries" type="range" min="0" max="1000" value="0" data-slider aria-valuetext="1 try"></div>
+<button class="stage__button" type="button" data-again>Run again</button>
+<button class="stage__button stage__switch" type="button" role="switch" aria-checked="false" data-fresh><span class="stage__long">Best curve on new data</span><span class="stage__short">New data</span></button>
+</div>
+<p class="vh" data-summary>Many made-up accounts with no edge. The best Sharpe ratio rises with the number of tries: 0.41 is expected after 10, 0.67 after 100 and 0.87 after 1,076.</p>
+<p class="vh" role="status" data-status></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="wrap stage__after">
+<p class="figure__caption">Every curve is random, has no edge and covers 14&nbsp;years. The dotted line in the small chart is the best Sharpe ratio I computed for luck alone. The tries do not depend on each other. My real trials are not that even, so this is a guide and not the exact bar I use.</p>
 <details class="figure__data"><summary>Show data<span class="vh"> for “The more I try, the better luck looks”</span></summary>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Data for “The more I try, the better luck looks”"><table class="table"><thead><tr><th scope="col">Number of tries</th><th scope="col" class="num">Best from luck (computed)</th></tr></thead>
 <tbody><tr><th scope="row">1</th><td class="num">0.00</td></tr>
@@ -144,15 +166,19 @@
 <tr><th scope="row">1,000</th><td class="num">0.87</td></tr>
 <tr><th scope="row">1,076</th><td class="num">0.87</td></tr>
 <tr><th scope="row">10,000</th><td class="num">1.03</td></tr></tbody></table></div></details>
-</figure>
-<!--/DRAW:LUCK-->
 </div>
+</section>
+
+<section class="result" id="result">
+<div class="wrap beside">
 <div>
 <h2>Result</h2>
 <p class="result__claim">No strategy has passed.</p>
 <div class="prose">
 <p>I screened eight groups of markets, from interest rates to livestock. Six trials passed that first screen, and none of them showed an edge, meaning a real and repeatable advantage. Two later searches tried 500 variants on soybean meal and soybean oil, and nothing passed there either. This does not prove that no edge exists.</p>
 </div>
+</div>
+<div>
 <!--DRAW:GATES-->
 <figure class="figure" id="chart-gates" aria-labelledby="chart-gates-title">
 <h3 class="figure__title" id="chart-gates-title">Of 140 screened trials, none showed an edge</h3>
