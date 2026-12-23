@@ -17,7 +17,15 @@
 <meta property="og:image:alt" content="Trading Research by Kiros Li, over a mountain.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fbfbfd">
-<script>document.documentElement.classList.add('js', 'stage-live')</script>
+<script>
+  {
+    // Pinned or not is decided here, before the first paint. stage.js decides again when the screen turns.
+    const root = document.documentElement;
+    root.dataset.stagePin = 'screen and (prefers-reduced-motion: no-preference) and (min-height: 38rem), screen and (prefers-reduced-motion: no-preference) and (min-width: 60rem) and (min-height: 33rem)';
+    root.classList.add('js');
+    root.classList.toggle('stage-live', matchMedia(root.dataset.stagePin).matches);
+  }
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap" media="print" onload="this.media='all'">
@@ -179,9 +187,9 @@
 <div><h3 class="figure__title" id="chart-effect-title">One headline tells you nothing</h3>
 <p class="stage__say" data-say>One made-up headline. Nearly all of the move is noise.</p></div>
 <div class="stage__body">
-<div class="stage__view"><canvas data-main aria-hidden="true"></canvas><p class="stage__note">Made-up outcomes. The real ones are not computed yet.</p><noscript><img src="/assets/img/stage/rain.webp" width="1360" height="765" loading="lazy" alt="Made-up outcomes of 16,592 headlines, piled up as dots between −16% and +16%. Below, magnified, their average with its band just above zero."></noscript></div>
+<div class="stage__view"><canvas data-main aria-hidden="true"></canvas><p class="stage__note">Made-up outcomes. The real ones are not computed yet.</p><img class="stage__still" src="/assets/img/stage/rain.webp" width="1360" height="765" loading="lazy" alt="Made-up outcomes of 16,592 headlines, piled up as dots between −16% and +16%. Below, magnified, their average with its band just above zero."></div>
 <div class="stage__side">
-<dl class="stage__facts"><div><dt>Headlines</dt><dd data-headlines>1</dd></div><div class="is-blue"><dt>Average</dt><dd data-average>0.00%</dd></div><div><dt data-seen-label>Repeats seeing it</dt><dd data-seen>0 of 200</dd></div></dl>
+<dl class="stage__facts"><div><dt>Headlines</dt><dd data-headlines>1</dd></div><div class="is-blue"><dt>Average</dt><dd data-average>–</dd></div><div><dt data-seen-label>Tests that see it</dt><dd data-seen>–</dd></div></dl>
 <div class="stage__small"><canvas data-side aria-hidden="true"></canvas></div>
 <p class="stage__needs" data-needs>An effect of 0.30% needs 16,592 headlines.</p>
 </div>
@@ -189,6 +197,7 @@
 <div class="stage__bar glass glass--chrome">
 <fieldset class="stage__sizes"><legend>True effect</legend><div><label><input type="radio" name="effect" value="0"><span>None</span></label><label><input type="radio" name="effect" value="0.15"><span>0.15%</span></label><label><input type="radio" name="effect" value="0.3" checked><span>0.30%</span></label><label><input type="radio" name="effect" value="0.45"><span>0.45%</span></label><label><input type="radio" name="effect" value="0.6"><span>0.60%</span></label></div></fieldset>
 <div class="stage__slide"><label for="rain-count">Headlines</label><input id="rain-count" type="range" min="1" max="1000" value="1" data-slider aria-valuetext="1 headline"></div>
+<button class="stage__button" type="button" data-again>Run again</button>
 </div>
 <p class="vh" data-summary>Made-up outcomes pile up around a small true effect of 0.30%. With 5,363 headlines the average is still uncertain. With 16,592 a test like mine sees the effect in 8 of 10 repeats.</p>
 <p class="vh" role="status" data-status></p>
@@ -197,9 +206,9 @@
 </div>
 </div>
 <div class="wrap stage__after" id="after-rain">
-<p class="figure__caption">Every outcome here is made up. They use the spread and the crowding that my check measured on 16&nbsp;December 2026. The band is 2.5 times the uncertainty, which is the bar of the test. Each small circle is one more made-up test. The test itself uses 0.30% and nothing else.</p>
-<details class="figure__data"><summary>Show data<span class="vh"> for “Half the effect takes four times the headlines”</span></summary>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Data for “Half the effect takes four times the headlines”"><table class="table"><thead><tr><th scope="col">Size of the effect</th><th scope="col" class="num">Required (computed)</th></tr></thead>
+<p class="figure__caption">Every outcome here is made up. They follow a bell curve with the spread and the crowding that my check measured on 16&nbsp;December 2026. The band is 2.5 times the uncertainty, which is one of the bars of the test. I repeat the made-up test 200 times and count how often the band is clear of zero. The check for enough data uses 0.30% and nothing else.</p>
+<details class="figure__data"><summary>Show data<span class="vh"> on how many headlines each size of effect needs</span></summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Headlines needed for each size of effect"><table class="table"><thead><tr><th scope="col">Size of the effect</th><th scope="col" class="num">Required (computed)</th></tr></thead>
 <tbody><tr><th scope="row">0.15%</th><td class="num">66,368</td></tr>
 <tr><th scope="row">0.20%</th><td class="num">37,332</td></tr>
 <tr><th scope="row">0.25%</th><td class="num">23,893</td></tr>

@@ -20,6 +20,7 @@ const MAX_DROPS = 160;
 const FINE = 1000;
 const SCROLLED_ON = 0.02;
 const PEAK_SHARE = 0.0405;    // share of all outcomes in the fullest column
+const TEXT_WIDTH = 104;       // px, "true effect 0.30%"
 const STEADY = 1000;          // headlines: from here on the band is the story
 
 function countAt(share) {
@@ -35,14 +36,14 @@ const sliderAt = (count) => Math.round(Math.sqrt(count / MAX_HEADLINES) * FINE);
 
 export function start(track) {
   const find = (name) => track.querySelector(`[data-${name}]`);
-  const [main, side, slider, say, headlines, average, seen, seenLabel, needs, summary] =
-    ['main', 'side', 'slider', 'say', 'headlines', 'average', 'seen', 'seen-label', 'needs', 'summary'].map(find);
+  const [main, side, slider, again, say, headlines, average, seen, seenLabel, needs, summary] =
+    ['main', 'side', 'slider', 'again', 'say', 'headlines', 'average', 'seen', 'seen-label', 'needs', 'summary'].map(find);
   const sizes = [...track.querySelectorAll('[name="effect"]')];
   const speak = createSpeaker(find('status'));
-  const colors = { blue: token('--blue'), ink: token('--ink'), soft: token('--ink-3'), dot: '#8b95a5', line: '#c3ccd8', ground: '#f0f4f9' };
+  const colors = { blue: token('--blue'), ink: token('--ink'), soft: token('--ink-3'), dot: '#8b95a5', ground: '#f0f4f9' };
 
-  const outcomes = createOutcomes(FIRST_SEED);
-  const repeat = createRepeats(FIRST_SEED);
+  let outcomes = createOutcomes(FIRST_SEED);
+  let repeat = createRepeats(FIRST_SEED);
   const bins = new Int32Array(BINS);
   let effect = EFFECT;
   let count = 0;
@@ -102,7 +103,7 @@ export function start(track) {
       put(bin, -radius + (land + radius) * fall);
     }
     context.fill();
-    return Math.max(1, Math.round(1 / scale));
+    return 1 / scale;
   }
 
   function drawLens(x, floor, top, bottom, width) {
@@ -151,7 +152,13 @@ export function start(track) {
     const isNear = effect > 0 && zoom(effect) - zoom(0) < 70;
     if (right - zoom(effect) > (isNear ? 130 : 90)) penBig(signed(LENS, 0), right, label, { size: 12, color: colors.soft, align: 'right' });
     penBig('0', zoom(0) - (isNear ? 6 : 0), label, { size: 12, color: colors.ink, weight: 600, align: isNear ? 'right' : 'center' });
-    if (effect) penBig(`true effect ${effect.toFixed(2)}%`, zoom(effect) - (isNear ? 8 : 0), label, { size: 12, weight: 600, color: colors.blue, align: isNear ? 'left' : 'center' });
+    if (effect) {
+      const words = `true effect ${effect.toFixed(2)}%`;
+      const room = TEXT_WIDTH / 2;
+      if (isNear) penBig(words, Math.min(zoom(effect) - 8, right - TEXT_WIDTH), label, { size: 12, weight: 600, color: colors.blue });
+      else penBig(words, clamp(zoom(effect), left + room, right - room), label, { size: 12, weight: 600, color: colors.blue, align: 'center' });
+    }
+    penBig('Band: the true average is probably in here', width / 2, top - 8, { size: 12, color: colors.soft, align: 'center' });
   }
 
   function paint() {
@@ -179,7 +186,7 @@ export function start(track) {
     context.fillStyle = colors.soft;
     context.fillRect(0, floor, width, 1);
     for (const value of [-10, 10]) penBig(signed(value, 0), x(value), floor + 17, { size: 12, color: colors.soft, align: 'center' });
-    penBig(unit === 1 ? '1 dot = 1 headline' : `1 dot = about ${unit}${isNarrow ? '' : ' headlines'}`, width, isNarrow ? 62 : 17, { size: 12, color: colors.soft, align: 'right', halo: colors.ground });
+    penBig(unit === 1 ? '1 dot = 1 headline' : `1 dot = about ${unit < 3 ? unit.toFixed(1) : Math.round(unit)}${isNarrow ? '' : ' headlines'}`, width, isNarrow ? 62 : 17, { size: 12, color: colors.soft, align: 'right', halo: colors.ground });
     drawLens(x, floor, top, bottom, width);
     const isMoving = middle.step();
     const isSpreading = spread.step();
@@ -205,34 +212,37 @@ export function start(track) {
     });
   }
 
-  function createCaption(value, isSeen, hits) {
-    if (count === 1) return `One made-up headline: ${signed(value, 1)}. Nearly all of it is noise.`;
+  function createCaption(value, error, hits) {
+    const isSeen = value / error >= BAR;
+    const isBelow = value / error <= -BAR;
+    if (count === 1) return `One made-up headline moved ${signed(value, 1)}. ${effect ? 'Nearly all' : 'All'} of it is noise.`;
     if (count < STEADY) return 'The average still jumps around.';
-    const check = CHECKS.find(([size]) => count === size);
+    const check = effect === EFFECT && CHECKS.find(([size]) => count === size);
     const first = check ? `${whole.format(count)} headlines, ${check[1]}. ` : '';
-    if (!effect) return `${first}${isSeen ? 'The band is clear of zero with no effect: a false alarm. Luck does this in about 1 of 160 tests.' : 'The band reaches zero, and there is no effect to see.'}`;
-    if (!isSeen) return `${first}The band still reaches zero, so this could be noise.`;
-    if (hits < POWER * REPEATS) return `${first}The band is clear of zero here, but only ${hits} of ${REPEATS} repeats see it.`;
-    return `${first}The band is clear of zero: this made-up test sees the effect.`;
+    if (isBelow) return `${first}In this made-up test the band is below zero. That is luck, and it points the wrong way.`;
+    if (!effect) return `${first}${isSeen ? 'This is a false alarm, because there is no effect. At a fixed count, luck does it in about 1 of 160 tests.' : 'The band reaches zero, and there is no effect to see.'}`;
+    if (!isSeen) return `${first}In this made-up test the band still reaches zero, so it could be noise.`;
+    if (hits < POWER * REPEATS) return `${first}In this made-up test the band is clear of zero, but only ${hits} of ${REPEATS} such tests see it.`;
+    return `${first}The band is clear of zero, so this made-up test sees the effect.`;
   }
 
   function write() {
     const value = outcomes.average(count, effect);
     const error = uncertainty(count);
-    const isSeen = value / error >= BAR;
     results = repeat(count, effect);
     const hits = results.filter(Boolean).length;
     middle.to(value * FINE);
     spread.to(BAR * error * FINE);
-    const words = createCaption(value, isSeen, hits);
+    const words = createCaption(value, error, hits);
     if (say.textContent !== words) say.textContent = words;
     headlines.textContent = whole.format(count);
     average.textContent = signed(value);
     seen.textContent = `${hits} of ${REPEATS}`;
-    seenLabel.textContent = effect ? 'Repeats seeing it' : 'False alarms';
-    needs.textContent = effect ? `An effect of ${effect.toFixed(2)}% needs ${whole.format(required(effect))} headlines.` : 'No number of headlines helps: there is nothing to see.';
-    slider.setAttribute('aria-valuetext', `${whole.format(count)} ${count === 1 ? 'headline' : 'headlines'}, ${hits} of ${REPEATS} repeats ${effect ? 'see the effect' : 'raise a false alarm'}`);
-    summary.textContent = `${whole.format(count)} made-up outcomes with ${effect ? `a true effect of ${effect.toFixed(2)}%` : 'no true effect'}. Their average is ${signed(value)}, give or take ${(BAR * error).toFixed(2)}%. In ${hits} of ${REPEATS} made-up repeats the test ${effect ? 'sees the effect' : 'raises a false alarm'}. ${needs.textContent}`;
+    seenLabel.textContent = effect ? 'Tests that see it' : 'False alarms';
+    const need = effect ? `An effect of ${effect.toFixed(2)}% needs ${whole.format(required(effect))} headlines.` : 'There is nothing to see, so more headlines do not help.';
+    needs.textContent = `Each circle is one made-up test. A blue one ${effect ? 'sees the effect' : 'raises a false alarm'}. ${need}`;
+    slider.setAttribute('aria-valuetext', `${whole.format(count)} ${count === 1 ? 'headline' : 'headlines'}, ${hits} of ${REPEATS} made-up tests ${effect ? 'see the effect' : 'raise a false alarm'}`);
+    summary.textContent = `${whole.format(count)} made-up ${count === 1 ? 'outcome' : 'outcomes'} with ${effect ? `a true effect of ${effect.toFixed(2)}%` : 'no true effect'}. The average is ${signed(value)}, give or take ${(BAR * error).toFixed(2)}%. Of ${REPEATS} made-up tests, ${hits} ${effect ? 'see the effect' : 'raise a false alarm'}. ${need}`;
   }
 
   function setCount(next) {
@@ -253,7 +263,7 @@ export function start(track) {
     if (isByHand && Math.abs(share - heldShare) < SCROLLED_ON) return;
     isByHand = false;
     if (effect !== EFFECT) setEffect(EFFECT);
-    setCount(countAt(share));
+    setCount(countAt(Math.max(0, share)));
     slider.value = sliderAt(count);
   });
 
@@ -279,5 +289,14 @@ export function start(track) {
       speak(summary.textContent);
     });
   }
+  again.addEventListener('click', () => {
+    takeOver();
+    const [seed] = crypto.getRandomValues(new Uint32Array(1));
+    outcomes = createOutcomes(seed);
+    repeat = createRepeats(seed);
+    setEffect(effect);
+    if (prefersReducedMotion()) middle.jump(outcomes.average(count, effect) * FINE);
+    speak(summary.textContent);
+  });
   document.fonts?.ready.then(() => animate(paint));
 }
