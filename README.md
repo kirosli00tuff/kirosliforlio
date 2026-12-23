@@ -18,3 +18,12 @@ Where things are:
 - `photos/index.html` is the album.
 
 The published photo and map files carry no camera or position data. A card shows a position only where I chose to give one.
+
+## Moving pictures
+
+Two pages have a picture that runs with the scroll and then has controls. Everything in them is made up, and the pictures say so.
+
+- `assets/js/stage.js` and `assets/css/stage.css` hold what both share: the pinning, the canvas and the still picture when something fails.
+- PropExperiment: `luck.js` draws and `luck-engine.js` does the maths.
+- AiTrader: `rain.js` draws and `rain-engine.js` does the maths. The spread and the crowding come from the public AiTrader repository.
+- `assets/img/stage/` has the still pictures for browsers without script.
