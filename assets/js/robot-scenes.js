@@ -1,17 +1,17 @@
 // robot-scenes.js: six short scenes and seven moves. Each gives a state for robot-motion.js; no page and no WebGL here.
 // A scene is a plain function of time, so the slider can go to any moment and back.
-import { ALONG, BALL, CHANNEL, QUEUE, REST, ballAt, blockMatrix, driveOf, floatFor, matricesOf, nextTo, onPlate, placesOf, plateEdges } from './robot-motion.js';
+import { ALONG, BALL, CHANNEL, QUEUE, REST, SCRAPER, ballAt, blockMatrix, driveOf, floatFor, matricesOf, nextTo, onPlate, placesOf, plateEdges } from './robot-motion.js';
 import { HOME_DISTANCE } from './robot-view.js';
 
-const SPEED = 31;          // inches a second for a block between a roller at 600 turns a minute and the still side
+export const SPEED = 31;   // inches a second for a block between a roller at 600 turns a minute and the still side
 const RED = 0, BLUE = 1;
 const TURN = 360 / Math.PI; // degrees of a roller of 1 inch radius for each inch that a block moves
 const UNIT = 0.254;
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
-const ease = (t) => { const u = clamp(t, 0, 1); return u * u * (3 - 2 * u); };
+export const ease = (t) => { const u = clamp(t, 0, 1); return u * u * (3 - 2 * u); };
 /** From one value to the next, softly: [[time, value], ...]. */
-const curve = (keys) => (t) => {
+export const curve = (keys) => (t) => {
   const next = keys.findIndex(([at]) => at > t);
   if (next === 0) return keys[0][1];
   if (next < 0) return keys[keys.length - 1][1];
@@ -19,19 +19,19 @@ const curve = (keys) => (t) => {
   return from + (to - from) * ease((t - a) / (b - a));
 };
 /** Seconds of full speed so far, for something that runs from `start` to `stop` and takes a moment to get going. */
-function ran(t, start, stop, ramp = 0.1) {
+export function ran(t, start, stop, ramp = 0.1) {
   const x = clamp(t, start, stop + ramp) - start, full = stop - start;
   const rise = (u) => (u < ramp ? (u * u) / (2 * ramp) : u - ramp / 2);
   return rise(x) - rise(Math.max(0, x - full));
 }
 
 // The hood in a film of the real robot, 30 pictures a second. The cylinder lifts it in less than a tenth, a little too far
-const HOOD_UP = curve([[0, 0], [0.085, 1.095], [0.14, 0.98], [0.19, 1]]);
+export const HOOD_UP = curve([[0, 0], [0.085, 1.095], [0.14, 0.98], [0.19, 1]]);
 const HOOD_DOWN = curve([[0, 1], [0.034, 0.4], [0.05, 0]]); // the cylinder lets go, and the rubber bands bring it down
 
 const load = (count) => QUEUE.slice(0, count);
 /** Blocks that touch each other: the leader and those behind it, or in front of it with `way` 1. */
-function chain(leader, count, way = -1) {
+export function chain(leader, count, way = -1) {
   return Array.from({ length: count - 1 }).reduce((all) => [...all, { ...leader, along: nextTo(all[all.length - 1], way) }], [leader]);
 }
 const coloured = (blocks, colours) => blocks.map((block, i) => ({ ...block, colour: colours[i % colours.length] }));
@@ -62,31 +62,34 @@ function takeIn(t) {
 
 /** All nine into the long goal. The cylinder does nothing here: each block pushes the hood up against its rubber bands,
     and once the last one is past its widest point, they pull the hood down behind it. */
-const OUT = { start: 0.95, snap: 2.06 };
+const OUT_START = 0.95, SNAPS = 0.177; // seconds: the hood snaps down that long after the rollers have done their part
 // The last block throws the hood up. It drops onto the block within one picture of the film, and sinks behind it in five more
 const THROWN = curve([[-0.18, 0], [-0.15, 16], [-0.08, 19], [0, 18.5], [0.034, 0]]);
 const LAST_OUT = 43.1;     // the last block is half in the goal when the hood comes down
-const FIRST_THEN = Array.from({ length: 8 }).reduce((along) => nextTo({ along }), LAST_OUT);
 const PRESSED = curve([[0, 0], [0.034, 0], [0.165, 2.4], [0.21, 4.5]]);
-function longGoal(t) {
-  const run = FIRST_THEN - QUEUE[0], seconds = run / SPEED;
-  const away = approach(t, 7, 0.75, -1);
-  const pressed = t - OUT.snap;
+/** `count` blocks go out: how far the first one has come, how far the rollers have pushed it, and what the hood does. */
+export function sendOut(t, count, speed = SPEED) {
+  const first = Array.from({ length: count - 1 }).reduce((along) => nextTo({ along }), LAST_OUT);
+  const seconds = (first - QUEUE[0]) / speed, pressed = t - seconds - SNAPS;
   const pushed = PRESSED(pressed) + 2.2 * (1 - (1 - clamp((pressed - 0.2) / 0.14, 0, 1)) ** 2);
-  const inches = SPEED * ran(t, OUT.start, OUT.start + seconds);
+  const inches = speed * ran(t, 0, seconds);
+  return { inches, along: QUEUE[0] + inches + pushed, ride: THROWN(pressed) };
+}
+function longGoal(t) {
+  const away = approach(t, 7, 0.75, -1);
+  const { inches, along, ride } = sendOut(t - OUT_START, 9);
   return {
-    ...rollers(inches), top: inches * TURN, left: away.left, right: away.right,
-    ride: THROWN(pressed),
-    balls: coloured(chain({ along: QUEUE[0] + inches + pushed }, 9), [RED]),
+    ...rollers(inches), top: inches * TURN, left: away.left, right: away.right, ride,
+    balls: coloured(chain({ along }, 9), [RED]),
     field: { name: 'long', away: -away.away },
   };
 }
 
 /** Four of the nine into the upper center goal. Three are there already and get pushed along. The hood goes up, the row below
     it turns back and takes the first block down, and the others follow behind it. */
-const DROP = { start: 0.9, next: 0.98, inches: 18.8, room: 0.3 }; // the second block gives way a little while the first passes
+export const DROP = { start: 0.9, next: 0.98, inches: 18.8, room: 0.3 }; // the second block gives way a little while the first passes
 const JOINED = ALONG.branch + 1.34; // counted along the way of the others, the first block starts here
-const FOLLOWED = nextTo({ along: JOINED + DROP.inches, to: 'upper' }, -1) - QUEUE[1] + DROP.room;
+export const FOLLOWED = nextTo({ along: JOINED + DROP.inches, to: 'upper' }, -1) - QUEUE[1] + DROP.room;
 const GOAL_FIRST = ALONG.branch + 18;
 function upperCenter(t) {
   const away = approach(t, 7, 0.75, -1);
@@ -105,8 +108,7 @@ function upperCenter(t) {
     the robot, and the intake with it. Both rows run backwards: the back row pushes seven of the eight blocks out, as many as the goal holds, and the front row
     guides them. Eight, not nine: a ninth would lie under the back row and hold the intake up already, so nobody could see the lift. */
 const PUSHED = { blocks: 8, start: 1.6, inches: 26.6 };
-const FULL_LIFT = 60;      // degrees of the lifted scraper
-const ON_GOAL = { start: 1.2, falls: 0.18, presses: 0.15, meets: 38.2 / FULL_LIFT, rests: 32.9 / FULL_LIFT, rise: 1.6, give: 19 };
+const ON_GOAL = { start: 1.2, falls: 0.18, presses: 0.15, meets: 38.2 / SCRAPER.lift, rests: 32.9 / SCRAPER.lift, rise: 1.6, give: 23 };
 /** It lands at full speed, and the press ends softly. */
 function pressOnGoal(t) {
   const { start, falls, presses, meets, rests, rise, give } = ON_GOAL;
@@ -126,14 +128,16 @@ function lowerCenter(t) {
 
 /** The scraper swings up and down again while the robot comes, and its plate slides into the tube under the lowest block: the block bends the plate down a little,
     the rubber bands bring it back to a ramp, and the bar comes to rest on the rim. Then all six roll down in one stream. */
-const LOADED = 4.977;      // where the lowest block of a full loader lies on the plate
+export const LOADED = 4.977;      // where the lowest block of a full loader lies on the plate
 const RESTING = ballAt({ along: LOADED, from: 'load' }).place;
 const ON_FLOOR = BALL - 1.01;
+const plateLift = (away) => 7 * clamp((0.64 - away) / 0.42, 0, 1) - 5; // degrees: pressed to the floor, then up on the rim
+const share = (lift) => (lift > 0 ? lift / SCRAPER.lift : lift / SCRAPER.press);
+export const plateNear = (away) => ({ scraper: share(plateLift(away)), give: 15 * ease((3.05 - away) / 0.25) * ease((away - 0.3) / 1.3) });
 function plateAtLoader(t, away) {
-  const lift = 7 * clamp((0.64 - away) / 0.42, 0, 1) - 5; // degrees: pressed to the floor, then up on the rim
-  const scraper = curve([[0, 0], [0.26, 1], [0.34, 1], [0.68, lift > 0 ? lift / 60 : lift / 5]])(t);
-  const give = 15 * ease((3.05 - away) / 0.25) * ease((away - 0.3) / 1.3);
-  return { scraper, give };
+  const near = plateNear(away);
+  const scraper = curve([[0, 0], [0.27, 1], [0.29, 1], [0.7, near.scraper]])(t);
+  return { scraper, give: near.give };
 }
 function loader(t) {
   const { away, left, right } = approach(t - 0.3, 7, 0.9, 1);
@@ -195,22 +199,25 @@ export const SCENES = [
 // Each block lifts the floating intake in an instant, and the next comes before it is down. So it rises and sinks softly
 // around the moments when a block needs room, and stays up while a stream passes.
 const FRAME = 1 / 60, SOFT = 0.17, FULL = 0.03; // seconds
-const needs = new Map();   // worked out once for each scene and moment
 const needOf = ({ balls, float = 0 }) => floatFor(balls.map((ball) => ballAt(ball).place), float);
-function needAt(id, frame) {
-  const key = `${id} ${frame}`;
-  if (!needs.has(key)) needs.set(key, needOf(PLAYS[id].at(frame * FRAME)));
-  return needs.get(key);
+/** For something that gives `balls` and `float` at any time: how far the floating intake is up. */
+export function softLift(at) {
+  const needs = new Map(); // worked out once for each moment
+  const needAt = (frame) => {
+    if (!needs.has(frame)) needs.set(frame, needOf(at(frame * FRAME)));
+    return needs.get(frame);
+  };
+  return (seconds) => {
+    const first = Math.ceil((seconds - SOFT) / FRAME), last = Math.floor((seconds + SOFT) / FRAME);
+    const around = Array.from({ length: last - first + 1 }, (_, i) => first + i);
+    return Math.max(...around.map((frame) => needAt(Math.max(0, frame)) * ease((SOFT - Math.abs(frame * FRAME - seconds)) / (SOFT - FULL))));
+  };
 }
-function pushAt(id, seconds) {
-  const first = Math.ceil((seconds - SOFT) / FRAME), last = Math.floor((seconds + SOFT) / FRAME);
-  const around = Array.from({ length: last - first + 1 }, (_, i) => first + i);
-  return Math.max(...around.map((frame) => needAt(id, Math.max(0, frame)) * ease((SOFT - Math.abs(frame * FRAME - seconds)) / (SOFT - FULL))));
-}
+const lifts = Object.fromEntries(Object.entries(PLAYS).map(([id, { at }]) => [id, softLift(at)]));
 
 /** The whole robot at a moment of a scene. The near side of the frame fades first, so the blocks can be seen. */
 export function sceneState(id, seconds) {
-  return { ...REST, fade: ease(seconds / 0.35), push: pushAt(id, seconds), ...PLAYS[id].at(seconds) };
+  return { ...REST, fade: ease(seconds / 0.35), push: lifts[id](seconds), ...PLAYS[id].at(seconds) };
 }
 export const sceneView = (id) => PLAYS[id].view;
 
@@ -247,7 +254,7 @@ export const MOVES = [
   { id: 'intake', name: 'Intake', kind: 'run' }, { id: 'top', name: 'Top rollers', kind: 'run' }, { id: 'drive', name: 'Drive', kind: 'run' },
 ];
 const SLOW = 0.2;          // of the real speed: at 600 turns a minute a wheel only flickers
-const SECONDS = { scraper: 0.4, arm: 0.35, hood: 0.2, float: 0.2 };
+export const SECONDS = { scraper: 0.4, arm: 0.35, hood: 0.2, float: 0.2 };
 const softly = (t, isOn, seconds) => (isOn ? ease(t / seconds) : 1 - ease(t / seconds));
 
 /** Switches and running parts, all usable together. `step` gives the state after so many seconds more. */
