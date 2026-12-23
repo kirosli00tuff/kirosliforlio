@@ -13,7 +13,7 @@ const STEPS = 6;            // parts of a scene with reduced motion
 const JUMP = 10;            // s, enough for every switch to reach its end at once
 const NUDGE = 0.2;          // s of turning for one press with reduced motion
 const NEARLY = 0.01;        // s
-const UP = 0.7;             // from here on a part counts as up: a scraper that rests on the lower goal (0.55) is down
+const UP = 0.7;             // from here on a part counts as up: a scraper that rests on the lower goal (0.42) is down
 
 function initWork(panel, stage) {
   const find = (selector) => panel.querySelector(selector);
@@ -22,11 +22,14 @@ function initWork(panel, stage) {
   const center = find('[data-move="hood"]'); // the hood is a choice of two: this one, or the long goal at rest
   const long = find('[data-rest="hood"]');
   const switches = parts.filter((part) => part === center || part.hasAttribute('aria-checked'));
-  const [row, line, play, slider, swap, back, close] =
-    ['.work__chips', '.work__line', '[data-play]', 'input', '[data-swap]', '[data-back]', '[data-close]'].map(find);
+  const [row, line, play, slider, swap, back, close, watch, runBox] =
+    ['.work__chips', '.work__line', '[data-play]', 'input', '[data-swap]', '[data-back]', '[data-close]', '[data-watch]', '[data-auto]'].map(find);
   const prompt = line.textContent;
   const note = stage.querySelector('.work__note');
   let kit = null;         // robot-scenes.js
+  let auto = null;        // auto.js, the autonomous run
+  let making = null;      // asked for once
+  let misses = 0;         // a browser keeps an import that failed, so the next try has another address
   let scene = null;       // the scene on the screen, or
   let moves = null;       // the parts that the visitor moves
   let own = [];           // the parts that were on before the scenes
@@ -86,6 +89,7 @@ function initWork(panel, stage) {
     [scene, moves, time, isPlaying] = [null, null, 0, false];
     held.clear();
     wait(null);
+    auto?.close();
     stills?.remove();
     stills = null;
     [...chips, ...parts].forEach((button) => mark(button, false));
@@ -99,7 +103,8 @@ function initWork(panel, stage) {
   };
   const leave = () => {
     ticket += 1;
-    const [wasMoved, wasScene] = [scene || moves, Boolean(scene)];
+    const wasScene = Boolean(scene) || Boolean(auto?.isOpen);
+    const wasMoved = wasScene || moves;
     if (wasMoved || waiting || stills) goHome();
     if (!wasMoved || !robot.isShown) return;
     robot.show(null);
@@ -153,13 +158,15 @@ function initWork(panel, stage) {
     const mine = ticket;
     const isLate = () => mine !== ticket;
     const { scene: id } = button.dataset;
+    const needs = button === watch ? 'field' : Boolean(id);
     wait(button);
     try {
       kit ??= await import('./robot-scenes.js');
+      if (button === watch) auto = await makeAuto();
       if (isLate()) return;
       const next = kit.SCENES.find((one) => one.id === id);
       if (next) say(next.text);
-      const has3d = robot.canShow !== false && await robot.start(Boolean(id)).then(() => true, (error) => {
+      const has3d = robot.canShow !== false && await robot.start(needs).then(() => true, (error) => {
         if (robot.canShow && waiting && !isLate()) throw error; // the 3D view is there, only a file is missing
         console.warn('work.js: no 3D view', error);
         return false;
@@ -201,6 +208,27 @@ function initWork(panel, stage) {
       return showStills(next, isLate);
     });
   };
+
+  const makeAuto = () => {
+    making ??= import(`./auto.js${misses ? `?${misses}` : ''}`)
+      .then(({ createAuto }) => createAuto(runBox, stage, { failed: FAILED, no3d: `${NO_3D}, so here are four stills and the steps.` }))
+      .catch((error) => {
+        [making, misses] = [null, misses + 1];
+        throw error;
+      });
+    return making;
+  };
+
+  /** The autonomous run takes the place of the whole panel. A scene that plays ends first. */
+  const openRun = () => {
+    leave();
+    load(watch, async (has3d) => {
+      await auto.open(has3d);
+      const { activeElement } = document;
+      if (auto.isOpen && (activeElement === watch || activeElement === document.body)) focusOn(has3d ? '[data-auto-play]' : '[data-auto-close]');
+    });
+  };
+  const focusOn = (selector) => find(selector).focus({ preventScroll: true });
 
   // ---------- Moving the parts ----------
 
@@ -316,6 +344,8 @@ function initWork(panel, stage) {
     leave();
     chip?.focus({ preventScroll: true });
   });
+  watch.addEventListener('click', openRun);
+  find('[data-auto-close]').addEventListener('click', () => { leave(); focusOn('[data-watch]'); });
   // Each of the two takes the place of the other, and the focus with it
   swap.addEventListener('click', () => { showMoves(true); back.focus({ preventScroll: true }); });
   back.addEventListener('click', () => { showMoves(false); swap.focus({ preventScroll: true }); });
@@ -331,7 +361,11 @@ function initWork(panel, stage) {
     if (!robot.canShow && !waiting && !stills) goHome(); // while a scene waits, `load` goes on with the stills
   };
   robot.onRelease = () => { if (!stills) goHome(); };
-  new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) leave(); }).observe(stage);
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) return;
+    if (auto?.isOpen) auto.pause(); // its panel can be longer than the screen, so the reader may still be there
+    else leave();
+  }).observe(stage);
   window.addEventListener('pagehide', leave);
   goHome();
   robot.onReady();

@@ -10,10 +10,11 @@ export const REST = {
   scraper: 0,                         // 1 lifted, -1 pressed onto the floor at a loader
   give: 0,                            // degrees that a block bends the scraper's plate down, against its rubber bands
   intake: 0, top: 0,                  // turned so far: intake > 0 pulls in, top > 0 sends to the long goal
-  left: 0, right: 0, side: 0,         // the way the wheels have rolled, in inches
+  left: 0, right: 0,                  // the way the wheels have rolled, in inches
+  fore: null, side: 0,                // and the two pods; without a number the forward one rolls like the wheels
   x: 0, y: 0, heading: 0,             // where the robot has driven to, and how far it has turned to the right
   rise: 0,                            // degrees that the front of the robot is lifted; the back wheels stay on the floor
-  balls: [],                          // { along, from, to, away, down, free, colour }, see ballAt
+  balls: [],                          // { along, from, to, away, down, aside, free, colour }, see ballAt
   field: null,                        // { name, away }: the goal or loader in the picture
   fade: 0, mark: null, lamp: 0,       // how far the near side has faded, the part to colour, the light of the sensor
 };
@@ -22,8 +23,10 @@ export const REST = {
 export const BALL = 41 / 25.4;
 export const CHANNEL = -5.15;         // the middle of the channel, along x
 const UNIT = 0.254;                   // the 3D model counts in tenths of a metre
-const WHEEL = 1.375, POD = 1;
-const MIDDLE = [CHANNEL, -2.296, 0];   // between the wheels: the robot turns about this point
+export const WHEEL = 1.375;
+const POD = 1;
+export const PODS = { fore: [-4.61, -2.32, -0.02], side: [-5.555, -5.12, -0.02] }; // the tracking wheels: one measures the way forward, one sideways
+export const MIDDLE = [CHANNEL, -2.296, 0]; // between the wheels: the robot turns about this point
 const BACK_AXLE = [0, -7.546, 0.368];
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
 const X = [1, 0, 0];
@@ -46,8 +49,9 @@ const SHAFTS = {
 const DRIVE = [[-0.546, 0.368, 1], [2.954, 0.368, 1], [-7.546, 0.368, 1], [1.204, 0.618, -4 / 3], [-2.296, 0.618, -4 / 3], [-3.796, 0.618, 4 / 3], [-5.296, 0.618, -4 / 3], [-3.796, 2.118, -4 / 3]];
 
 const ARM = { hinge: [-0.728, -6.132, 16.921], axis: [0, -0.95605, -0.29321], lift: 67, fixed: [-0.333, -4.352, 11.235], pin: [0.2612, -5.4673, 17.115], bands: [[0.107, -4.352, 11.235], [0.572, -5.6062, 17.0823]] };
-const SCRAPER = { hinge: [-9.959, 3.955, 2.455], axis: X, lift: 60, press: 5, fixed: [-9.959, 1.548, 7.588], pin: [-9.959, 5.771, 1.617], shaft: [CHANNEL, 8.444, 0.374], fold: 53 };
-// The clear plate is a ramp of 28 degrees, high edge in front. It folds back while the scraper lifts. Its upper side, y and z of both edges:
+export const SCRAPER = { hinge: [-9.959, 3.955, 2.455], axis: X, lift: 77.5, press: 5, fixed: [-9.959, 1.548, 7.588], pin: [-9.959, 5.448, 2.314], shaft: [CHANNEL, 8.444, 0.374], folds: 0.883, fold: 25 };
+// The clear plate is a ramp of 28 degrees, high edge in front. It folds back while the scraper starts to lift, so at a loader it stays a ramp. Then it goes up
+// with the bars and stands almost upright. Its upper side, y and z of both edges:
 const RAMP = [[6.223, -0.497], [9.772, 1.391]];
 const CORDS = { L: [[-10.25, 6.6, 1.8], [-7.95, 6.229, -0.329]], R: [[-0.15, 6.6, 1.8], [-2.45, 6.229, -0.329]] };
 // Rubber bands pull the hood down, and blocks push it up: its pins slide in the slots of the rods, which stand still.
@@ -148,7 +152,7 @@ const WAYS = {
 /** Places along the way, in inches from a point on the floor in front: where a load of nine rests, the first at the hood. */
 export const QUEUE = [40.01, 36.71, 33.29, 30.05, 26.69, 23.03, 19.55, 16.02, 12.72];
 export const ALONG = { front: 9.78, ramp: 15.46, turnover: 22.01, branch: 36.47, end: 40.01 };
-const ROLL = deg(1 / BALL);           // degrees that a block turns for each inch it rolls
+export const ROLL = deg(1 / BALL);           // degrees that a block turns for each inch it rolls
 
 /** A smooth curve through the points of a way. Before and after them it goes straight on. */
 function follow({ points, length }, at) {
@@ -167,9 +171,9 @@ const between = (a, b, share) => a.map((value, i) => value + (b[i] - value) * sh
 
 /** The place of a block and how far it has rolled. `along` is its way so far; it came `from` the 'floor', a loader ('load') or
     goes back to the 'lower' goal, and goes on `to` the 'long' or 'upper' goal, or from the hood back down: into the upper goal ('drop') or 'out'.
-    `away` and `down` move one that is not in the robot yet. `free` is 1 once the floating intake is lifted: the block then lies on the
+    `away`, `down` and `aside` move one that is not in the robot yet. `free` is 1 once the floating intake is lifted: the block then lies on the
     tight bands, and with 0 the rollers still press it into them. */
-export function ballAt({ along, from = 'floor', to = 'long', away = 0, down = 0, free = 1 }) {
+export function ballAt({ along, from = 'floor', to = 'long', away = 0, down = 0, aside = 0, free = 1 }) {
   const { front, ramp, turnover, branch, end } = ALONG;
   const leaves = to === 'upper' ? branch : end;
   const rolled = ROLL * (along < turnover ? along : 2 * turnover - Math.min(along, leaves) + Math.max(0, along - leaves));
@@ -178,7 +182,7 @@ export function ballAt({ along, from = 'floor', to = 'long', away = 0, down = 0,
   else if (along < front && from === 'load') at = follow(WAYS.load, WAYS.load.length + along - front);
   else if (along < ramp && from === 'lower') at = between(follow(WAYS.main, along), follow(WAYS.lower, ramp - along), free);
   else at = follow(WAYS.main, along);
-  return { place: [CHANNEL, at[0] + away, at[1] - down], rolled };
+  return { place: [CHANNEL + aside, at[0] + away, at[1] - down], rolled };
 }
 
 /** Where the next block touches one that has come `along` so far: in front of it, or behind it with `way` -1. */
@@ -265,7 +269,7 @@ export function hoodFor(places) {
 // ---- The scraper and its plate
 
 const scraperAt = (scraper) => turn(SCRAPER.hinge, SCRAPER.axis, (scraper > 0 ? SCRAPER.lift : SCRAPER.press) * scraper);
-const plateOn = (scraper, give) => turn(SCRAPER.shaft, X, -SCRAPER.fold * Math.max(0, scraper) - give);
+const plateOn = (scraper, give) => turn(SCRAPER.shaft, X, -Math.min(SCRAPER.fold, SCRAPER.folds * SCRAPER.lift * Math.max(0, scraper)) - give);
 const plateAt = (scraper, give) => times(scraperAt(scraper), plateOn(scraper, give));
 
 /** The two edges of the plate's upper side, y and z: the low one at the robot, then the high one. */
@@ -284,7 +288,7 @@ export function onPlate(edges, y) {
 
 /** The place of every link of LINKS, and of every block, for a state. */
 export function placesOf(state) {
-  const { arm, hood, ride, float, push, scraper, give, intake, top, left, right, side, balls } = { ...REST, ...state };
+  const { arm, hood, ride, float, push, scraper, give, intake, top, left, right, fore, side, balls } = { ...REST, ...state };
   const blocks = balls.map(ballAt);
   const at = { still: IDENTITY };
 
@@ -341,8 +345,8 @@ export function placesOf(state) {
   for (const [name, way] of [['right', right], ['left', left]]) {
     DRIVE.forEach(([y, z, ratio], i) => { at[`${name}${i}`] = turn([0, y, z], X, -deg(way / WHEEL) * ratio); });
   }
-  at.podF = turn([-4.61, -2.32, -0.02], X, -deg((left + right) / 2 / POD));
-  at.podS = turn([-5.555, -5.12, -0.02], [0, 1, 0], deg(side / POD));
+  at.podF = turn(PODS.fore, X, -deg((fore ?? (left + right) / 2) / POD));
+  at.podS = turn(PODS.side, [0, 1, 0], deg(side / POD));
 
   return { at, blocks, floatLift, hoodLift, dips, rods: { arm: armPush.out, scraper: scraperPush.out, hood: hoodOut, float: floatOut } };
 }

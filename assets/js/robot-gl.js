@@ -16,6 +16,7 @@ const LINK_STEP = 8;       // see robot-model.js
 const GHOST = 0.13;        // what is left of the near side when it has faded
 const EXTRA_LOOKS = 24;    // room for the looks of the field and of a marked part
 const REACH = 0.9;         // blocks in front of the robot and behind it throw shadows too
+const FLOOR = -0.345, FIELD_FLOOR = -0.2565; // alone the robot stands on the floor of the frames, a little lower
 const MARK = [0.05, 0.24, 0.86, 0.5, 0, 0, 0.45, 0]; // the blue of the page, with a little light of its own
 const UNMOVED = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
 const HEAD = '#version 300 es\nprecision highp float; precision highp int;\n';
@@ -64,6 +65,18 @@ void main() {
   color = uGhost > 0. ? vec4(.42, .47, .55, uGhost * (.5 + 1.6 * edge * edge)) : vec4(mix(vec3(.62, .7, .79), vec3(.36, .45, .57), edge), .09 + .5 * edge * edge * edge);
 }`;
 
+// Flat on the field: soft shadows, and the driven way
+const FLAT_VERTEX = `${HEAD}
+layout(location=0) in vec2 aAt; layout(location=1) in vec3 aOn; uniform mat4 uCamera; uniform vec4 uHere[3]; uniform float uLevel; out vec3 vOn;
+void main() { vOn = aOn; vec4 p = vec4(aAt * .254, 0., 1.);
+  gl_Position = uCamera * vec4(dot(uHere[0], p), dot(uHere[1], p), uLevel, 1.); }`;
+const FLAT_FRAGMENT = `${HEAD}
+in vec3 vOn; out vec4 color;
+void main() {
+  float r = max(0., 1. - dot(vOn.xy, vOn.xy)), side = abs(vOn.x);
+  color = vOn.z < 0. ? vec4(.157, .188, .243, -vOn.z * r * r) : vec4(.055, .37, .85, .85 * (1. - smoothstep(1. - 1.5 * fwidth(side), 1., side)));
+}`;
+
 const SCREEN_VERTEX = `${HEAD}out vec2 vAt;
 void main() { vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; vAt = c; gl_Position = vec4(c * 2. - 1., 0., 1.); }`;
 const LIGHT_FRAGMENT = (count) => `${HEAD}
@@ -71,24 +84,37 @@ const LIGHT_FRAGMENT = (count) => `${HEAD}
 uniform highp usampler2D uSurface; uniform highp sampler2D uDepth, uFlights;
 uniform highp sampler2DArrayShadow uMaps; uniform highp sampler2DArray uWraps;
 uniform vec3 uU[N], uV[N], uD[N], uMid, uEye, uLamp[3], uRays[3], uGround; uniform vec4 uWrap[6];
-uniform vec4 uLight; uniform vec2 uToDepth; uniform float uPixels, uFloor, uTurn; uniform int uHalf;
+uniform vec4 uLight, uToField[2]; uniform vec2 uToDepth; uniform float uPixels, uFloor, uTurn, uLevel; uniform int uHalf; uniform bool uIsField;
 out vec4 color;
 const vec3 SKY = vec3(.67, .691, .72);
 const vec3 POWER = vec3(44.6, 8.75, 23.9); // the lamps' light on a surface at distance 1
 const vec3 GLOW = vec3(2.86, .76, 3.);     // the same lamps, seen in a mirror
 vec3 toScreen(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1. / 2.4)) - .055, step(.0031308, c)); }
 float near(float c) { c += .22; return c < .44 ? max(c, 0.) * max(c, 0.) / .88 : c - .22; } // a wide lamp sets slowly
+// Tiles, white lines and park zones, in inches from the middle. soft: the width of a pixel there
+vec3 fieldAt(vec2 f, float soft) {
+  vec2 seam = abs(fract(f / 23.4 + .5) - .5) * 23.4, g = abs(f);
+  vec3 c = mix(vec3(.775, .803, .84), vec3(.69, .722, .768), clamp((.16 - min(seam.x, seam.y)) / soft + .5, 0., 1.) * min(1., .32 / soft));
+  c = mix(c, vec3(.97), clamp((.32 - abs(g.x - .75)) / soft + .5, 0., 1.) * min(1., .64 / soft));
+  return g.x > 53.3 && g.y < 9.3 ? mix(c, f.x > 0. ? vec3(.07, .33, .7) : vec3(.8, .12, .15), .16) : c;
+}
 void main() {
   ivec2 at = ivec2(gl_FragCoord.xy);
   vec2 clip = gl_FragCoord.xy / uPixels * 2. - 1.;
   vec3 ray = clip.x * uRays[0] + clip.y * uRays[1] + uRays[2], p, n = vec3(0., 0., 1.);
   uint surface = texelFetch(uSurface, at, 0).r;
   bool isFloor = surface == 0u;
-  float edge = 1., far;
+  float edge = 1., far; vec3 ground = uGround;
   if (isFloor) {
-    far = (-.345 - uEye.z) / min(ray.z, -1e-4); p = uEye + ray * far;
+    far = (uLevel - uEye.z) / min(ray.z, -1e-4); p = uEye + ray * far;
+    if (uIsField) {
+      vec2 f = vec2(dot(uToField[0].xyz, vec3(p.xy, 1.)), dot(uToField[1].xyz, vec3(p.xy, 1.)));
+      if (ray.z >= 0. || max(abs(f.x), abs(f.y)) > 70.6) { color = vec4(uGround, 1.); return; }
+      ground = fieldAt(f, far * 2. * length(uRays[0]) / uPixels / .254 / max(.3, -normalize(ray).z));
+    } else {
     edge = clamp((3.2 - length(p.xy - uMid.xy)) / 2.1, 0., 1.); edge *= edge * (3. - 2. * edge) * uFloor;
     if (ray.z >= 0. || edge <= 0.) { color = vec4(uGround, 1.); return; }
+    }
   } else {
     far = uToDepth.y / (texelFetch(uDepth, at, 0).r * 2. - 1. + uToDepth.x); p = uEye + ray * far;
     vec2 o = vec2(float((surface >> 8u) & 4095u), float(surface >> 20u)) / 4095. * 2. - 1.;
@@ -97,18 +123,23 @@ void main() {
     n = normalize(n);
   }
   vec3 v = -normalize(ray), r = reflect(-v, n);
-  vec3 a = uLamp[0] - p, b = uLamp[1] - p, c = uLamp[2] - p, off = vec3(dot(a, a), dot(b, b), dot(c, c));
+  // Lamps and shadow maps belong to the robot. Further away on the field the light is as near it, without shadows
+  float gone = length(p.xy - uMid.xy), alone = uIsField ? smoothstep(3.4, 4.8, gone) : 0.;
+  vec3 l = uIsField ? vec3(uMid.xy + (p.xy - uMid.xy) * min(1., 2.6 / gone), p.z) : p;
+  vec3 a = uLamp[0] - l, b = uLamp[1] - l, c = uLamp[2] - l, off = vec3(dot(a, a), dot(b, b), dot(c, c));
   a = normalize(a); b = normalize(b); c = normalize(c);
 
   // How much of the sky, of the floor, of each lamp and of the mirror image this point can see
   vec3 q = p + n * .016 - uMid, lampSeen = vec3(0.), lampAll = vec3(1e-4);
   vec2 sky = vec2(0., 1e-4), low = sky, shine = sky;
   float grain = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584))) + uTurn), blur = isFloor ? .02 : .0025;
-  for (int i = 0; i < N; i++) {
+  if (alone == 1.) { sky = low = shine = vec2(1.); lampSeen = lampAll = vec3(1.); }
+  else for (int i = 0; i < N; i++) {
     vec3 e = normalize(uD[i]); float facing = dot(n, e);
     if (facing <= 0. || (i & 1) == uHalf) continue;
     float turn = 6.283 * fract(grain + float(i) * .618);
     float open = texture(uMaps, vec4(dot(q, uU[i]) + .5 + cos(turn) * blur, dot(q, uV[i]) + .5 + sin(turn) * blur, float(i), .5 - dot(q, uD[i]) - .0012));
+    if (uIsField) { vec2 out2 = abs(vec2(dot(q, uU[i]), dot(q, uV[i]))); open = max(out2.x, out2.y) > .495 ? 1. : mix(open, 1., alone); }
     if (e.z > 0.) {
       sky += facing * vec2(open, 1.);
       vec3 w = facing * exp(14. * (vec3(dot(e, a), dot(e, b), dot(e, c)) - 1.)); lampSeen += w * open; lampAll += w;
@@ -122,7 +153,7 @@ void main() {
   vec3 lamps = POWER / off * vec3(near(dot(n, a)), near(dot(n, b)), near(dot(n, c)));
   if (isFloor) {
     float lit = (.6 * skySeen + dot(lamps, lampSeen)) / (.6 + dot(lamps, vec3(1.)));
-    color = vec4(mix(uGround, vec3(.157, .188, .243), (1. - lit) * .72 * edge), 1.); return;
+    color = vec4(mix(ground, vec3(.157, .188, .243), (1. - lit) * .72 * edge), 1.); return;
   }
   int look = (int(surface & 255u) - 1) * 2;
   vec4 paintRough = texelFetch(uFlights, ivec2(look, 1), 0); vec3 metalWrap = texelFetch(uFlights, ivec2(look + 1, 1), 0).xyz;
@@ -247,6 +278,7 @@ export async function createRenderer(canvas, model, { ground, isSmall }) {
   const [allU, allV, allD] = Array.from({ length: 3 }, () => new Float32Array(count * 3));
   const atRest = { links: new Float32Array(Array.from({ length: links }, () => UNMOVED).flat()), things: [], fade: 0, mark: null, light: [0, 0, 0, 0] };
   let field = null, pose = atRest;
+  let flat = null, path = null; // for the field: program and buffers, and the way in one of them
   let slot = 0, round = 0, stale = count, averaged = 0, lastView = '', lastShare = -1;
   let side = 0, pictures = [], trials = 0, cost = 0, fence = null;
 
@@ -310,7 +342,7 @@ export async function createRenderer(canvas, model, { ground, isSmall }) {
     });
     drawFar();
     if (pose.fade < 0.5) drawNear();
-    drawThings(mapPass, false, (matrix) => Math.abs(matrix[7] - middle[1]) < half[1] + REACH);
+    drawThings(mapPass, false, (matrix) => [0, 1].every((i) => Math.abs(matrix[i * 4 + 3] - middle[i]) < half[i] + REACH));
     slot = (slot + 1) % count;
     if (slot === 0) round += 1;
   };
@@ -346,6 +378,31 @@ export async function createRenderer(canvas, model, { ground, isSmall }) {
     gl.uniform4fv(at.uLinks, pose.links);
     gl.uniform2i(at.uMark, model.marks?.[pose.mark] ?? -1, lookFrom - 1);
     gl.uniform1i(at.uLookFrom, 0);
+  };
+
+  const drawFlat = (matrix, pixels) => {
+    const { stains, path: way, share } = pose.field, { at } = flat;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, glassTarget);
+    gl.viewport(0, 0, pixels, pixels);
+    gl.useProgram(flat.program);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.uniformMatrix4fv(at.uCamera, false, matrix);
+    gl.uniform4fv(at.uHere, pose.field.matrix);
+    gl.uniform1f(at.uLevel, FIELD_FLOOR);
+    const draw = ({ mesh: own, buffer }, data, count) => {
+      gl.bindVertexArray(own);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      if (data) gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+      gl.drawArrays(gl.TRIANGLES, 0, count);
+    };
+    draw(flat.meshes[0], stains, stains.length / 5);
+    draw(flat.meshes[1], path === way ? null : way, 6 * Math.round((share * way.length) / 30));
+    path = way;
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
   };
 
   const drawGlass = (matrix, eye, pixels, share) => {
@@ -413,7 +470,14 @@ export async function createRenderer(canvas, model, { ground, isSmall }) {
     gl.uniform1f(at.uTurn, turn);
     gl.uniform1i(at.uHalf, averaged ? averaged % 2 : 2); // averaged pictures take turns with half of the maps
     gl.uniform4fv(at.uLight, pose.light);
+    gl.uniform1i(at.uIsField, pose.field ? 1 : 0);
+    gl.uniform1f(at.uLevel, pose.field ? FIELD_FLOOR : FLOOR);
+    if (pose.field) {
+      const [ca, sa, , x, sb, cb, , y] = pose.field.matrix, inch = 1 / 0.254;
+      gl.uniform4fv(at.uToField, [ca * inch, sb * inch, -(ca * x + sb * y) * inch, 0, sa * inch, cb * inch, -(sa * x + cb * y) * inch, 0]);
+    }
     drawScreen(lightPass, lightTarget, pixels);
+    if (pose.field && flat) drawFlat(matrix, pixels);
     const isClearThere = share > model.flies[0] || pose.things.some(({ part }) => part.endsWith('Clear'));
     if (pose.fade > 0 || isClearThere) drawGlass(matrix, eye, pixels, share);
   };
@@ -478,6 +542,20 @@ export async function createRenderer(canvas, model, { ground, isSmall }) {
       field = { mesh: meshOf(added), starts: added.starts, names: added.names, low: added.low, size: added.high.map((high, i) => high - added.low[i]) };
       gl.activeTexture(gl.TEXTURE0);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, lookFrom * 2, 1, added.looks.length / 4, 1, gl.RGBA, gl.FLOAT, added.looks);
+    },
+
+    /** For poses with `field`, see robot-field.js. */
+    async openField() {
+      if (flat) return;
+      const [pass] = await createPasses(gl, [[FLAT_VERTEX, FLAT_FRAGMENT]]);
+      const meshes = [0, 1].map(() => {
+        const [own, buffer] = [gl.createVertexArray(), gl.createBuffer()];
+        gl.bindVertexArray(own);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        [[0, 2, 0], [1, 3, 8]].forEach(([slotAt, amount, from]) => { gl.vertexAttribPointer(slotAt, amount, gl.FLOAT, false, 20, from); gl.enableVertexAttribArray(slotAt); });
+        return { mesh: own, buffer };
+      });
+      flat = { ...pass, meshes };
     },
 
     /** Draws one frame. `quality` (up to 1) is the share of the full resolution to use while things move. `next` is

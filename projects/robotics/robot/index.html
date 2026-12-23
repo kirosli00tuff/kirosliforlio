@@ -201,6 +201,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(min-
                 <button class="work__key" type="button" data-scene="lower" aria-pressed="false">Lower center goal</button>
                 <button class="work__key" type="button" data-scene="loader" aria-pressed="false">Empty a loader</button>
                 <button class="work__key" type="button" data-scene="sort" aria-pressed="false">Sort by colour</button>
+                <button class="work__key work__watch" type="button" data-watch>Watch an autonomous run</button>
               </div>
               <p class="work__line" aria-live="polite">Pick a scene, or move the parts yourself.</p>
               <div class="work__player">
@@ -227,6 +228,63 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(min-
                 <button class="work__key" type="button" data-move="intake" aria-pressed="false">Intake</button>
                 <button class="work__key" type="button" data-move="top" aria-pressed="false">Top rollers</button>
                 <button class="work__key" type="button" data-move="drive" aria-pressed="false">Drive</button>
+              </div>
+            </div>
+            <div class="auto" data-auto role="group" aria-labelledby="auto-title" hidden>
+              <div class="auto__numbers" data-auto-numbers role="group" aria-label="Numbers of the run">
+                <section><dl>
+                  <div class="auto__main" style="--w: 9"><dt>Time</dt><dd data-n="time">0.0 s</dd></div>
+                  <div class="auto__main" style="--w: 8"><dt>Points</dt><dd data-n="points">0</dd></div>
+                  <div class="auto__main" style="--w: 17"><dt>Blocks inside</dt><dd data-n="inside">1</dd></div>
+                </dl><p>3 points for each block</p></section>
+                <section><dl>
+                  <div><dt>Drive left</dt><dd data-n="left">0 rpm</dd></div>
+                  <div><dt>Drive right</dt><dd data-n="right">0 rpm</dd></div>
+                  <div><dt>Intake</dt><dd data-n="intake">0 rpm</dd></div>
+                  <div><dt>Top rollers</dt><dd data-n="top">0 rpm</dd></div>
+                  <div><dt>Scraper</dt><dd data-n="scraper">up</dd></div>
+                  <div><dt>Arm</dt><dd data-n="arm">up</dd></div>
+                  <div><dt>Hood</dt><dd data-n="hood">down</dd></div>
+                  <div><dt>Floating intake</dt><dd data-n="float">down</dd></div>
+                </dl></section>
+                <section><dl>
+                  <div class="auto__main"><dt>x</dt><dd data-n="x">0.0 in</dd></div>
+                  <div class="auto__main"><dt>y</dt><dd data-n="y">0.0 in</dd></div>
+                  <div><dt>Heading</dt><dd data-n="heading">0°</dd></div>
+                  <div><dt>Forward pod</dt><dd data-n="podF">0.0 in</dd></div>
+                  <div><dt>Sideways pod</dt><dd data-n="podS">0.0 in</dd></div>
+                </dl></section>
+              </div>
+              <h3 id="auto-title">Autonomous run</h3>
+              <div class="auto__choices">
+                <div class="auto__pair" role="group" aria-label="Side">
+                  <button class="work__key" type="button" data-side="upper" aria-pressed="true">Upper center side</button>
+                  <button class="work__key" type="button" data-side="lower" aria-pressed="false">Lower center side</button>
+                </div>
+                <div class="auto__row">
+                  <div class="auto__pair" role="group" aria-label="Colour">
+                    <button class="work__key" type="button" data-colour="blue" aria-pressed="true">Blue</button>
+                    <button class="work__key" type="button" data-colour="red" aria-pressed="false">Red</button>
+                  </div>
+                  <div class="auto__pair auto__pair--named" role="group" aria-labelledby="auto-speed">
+                    <p id="auto-speed">Speed</p>
+                    <button class="work__key" type="button" data-speed="0.5" aria-pressed="false">Half</button>
+                    <button class="work__key" type="button" data-speed="1" aria-pressed="true">Normal</button>
+                  </div>
+                </div>
+              </div>
+              <div class="auto__now">
+                <ol data-auto-steps role="list" aria-label="Steps of the run"></ol>
+                <p data-auto-line aria-live="polite"></p>
+              </div>
+              <div class="work__player">
+                <button class="playpause" type="button" data-auto-play data-state="paused">Play</button>
+                <input type="range" min="0" max="15" step="0.05" value="0" aria-label="Time in the run" autocomplete="off">
+              </div>
+              <p class="auto__label">Rebuilt from match video and the plan in our notebook, not logged by the robot. Programmed by my teammate.</p>
+              <div class="auto__foot">
+                <button class="work__key" type="button" data-auto-more>Show all numbers</button>
+                <button class="work__key" type="button" data-auto-close>Back to the robot</button>
               </div>
             </div>
           </div>
