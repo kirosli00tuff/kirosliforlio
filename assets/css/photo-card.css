@@ -21,6 +21,7 @@ html:has(.pcard[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .film__play:hover { color: var(--blue); }
 .film__play svg { width: 40%; height: 40%; }
 .film__slider { position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.75rem; width: auto; height: 2.75rem; margin: 0; padding-inline: 0.875rem; border-radius: 99px; background: rgb(255 255 255 / 0.94); accent-color: var(--blue); touch-action: pan-y; visibility: hidden; opacity: 0; transition: left var(--d-2) var(--ease), opacity var(--d-1) linear; }
+.is-started .pcard__tag { display: none; } /* the names fit the still, not the moving picture */
 .is-started .film__slider { visibility: visible; opacity: 1; }
 [data-film="playing"] .film__play { left: 2.125rem; top: calc(100% - 2.125rem); width: 2.75rem; height: 2.75rem; }
 [data-film="playing"] .film__slider { left: 4rem; }
