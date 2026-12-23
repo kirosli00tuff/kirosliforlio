@@ -20,6 +20,7 @@ function initWork(panel, stage) {
   const parts = [...panel.querySelectorAll('[data-move]')];
   const center = find('[data-move="hood"]'); // the hood is a choice of two: this one, or the long goal at rest
   const long = find('[data-rest="hood"]');
+  const switches = parts.filter((part) => part === center || part.hasAttribute('aria-checked'));
   const [row, line, play, slider, swap, back, close] =
     ['.work__chips', '.work__line', '[data-play]', 'input', '[data-swap]', '[data-back]', '[data-close]'].map(find);
   const prompt = line.textContent;
@@ -27,6 +28,7 @@ function initWork(panel, stage) {
   let kit = null;         // robot-scenes.js
   let scene = null;       // the scene on the screen, or
   let moves = null;       // the parts that the visitor moves
+  let own = [];           // the parts that were on before the scenes
   let time = 0;           // s in the scene
   let isPlaying = false;
   let lastFrame = 0;
@@ -43,6 +45,11 @@ function initWork(panel, stage) {
     part.setAttribute(stateOf(part), on);
     if (part === center) long.setAttribute('aria-pressed', !on);
   };
+  /** In a scene the switches show what the robot does. */
+  const follow = (state) => switches.forEach((part) => {
+    const on = state[part.dataset.move] > 0.5;
+    if (on !== isOn(part)) mark(part, on);
+  });
   const isAtEnd = () => Boolean(scene) && time > scene.length - NEARLY;
 
   /** Only what a press brings is read out; going back to the start is silent. */
@@ -103,7 +110,9 @@ function initWork(panel, stage) {
   const seek = (seconds) => {
     time = Math.min(Math.max(seconds, 0), scene.length);
     if (isAtEnd()) [time, isPlaying] = [scene.length, false];
-    robot.show(kit.sceneState(scene.id, time));
+    const state = kit.sceneState(scene.id, time);
+    robot.show(state);
+    follow(state);
     showPlayer();
   };
 
@@ -162,6 +171,7 @@ function initWork(panel, stage) {
       if (isLate()) return;
       console.warn('work.js:', error);
       rest();
+      if (robot.isShown) robot.show(null);
       showScenes();
       say(FAILED);
     }
@@ -180,6 +190,7 @@ function initWork(panel, stage) {
   };
 
   const pick = (chip) => {
+    if (!chips.some(isOn)) own = parts.filter((part) => isOn(part) && !held.has(part));
     rest();
     mark(chip, true);
     row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
@@ -204,10 +215,13 @@ function initWork(panel, stage) {
     if (isNudge) moves.set(id, false);
   };
 
-  /** Puts one part in its other state. */
+  /** Puts one part in its other state. A scene ends with that, and the visitor's own setting comes back. */
   const move = (part, on, isNudge = false) => {
     if (scene) robot.aim(null); // from the view of a scene back to the whole robot
-    if (chips.some(isOn)) goHome();
+    if (chips.some(isOn)) {
+      goHome();
+      own.forEach((other) => mark(other, true));
+    }
     mark(part, on);
     if (moves) {
       apply(part, isNudge);
