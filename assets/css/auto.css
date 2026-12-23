@@ -37,9 +37,8 @@
   .auto > h3 { position: absolute; clip-path: inset(50%); }
   .auto__numbers { display: grid; grid-template-columns: repeat(56, minmax(0, 1fr)); }
   .auto__numbers :is(section, dl) { display: contents; }
-  .auto__numbers :is(div, p) { grid-column: span 28; order: 1; padding-right: 1rem; }
-  .auto__numbers p { order: 2; }
-  .auto__numbers p:first-child { grid-column: 1 / -1; order: 0; }
+  .auto__numbers :is(div, p) { grid-column: span 28; padding-right: 1rem; }
+  .auto__numbers p { grid-column: 1 / -1; }
   .auto__numbers dl > .auto__main { display: block; grid-column: span var(--w, 11); order: -1; padding: 0 0 0.25rem; }
   .auto__main > dt { font-size: 0.75rem; }
   .auto:not(.shows-all) .auto__numbers :is(p, div:not(.auto__main)), .shows-all > .auto__choices { display: none; }
@@ -64,7 +63,19 @@
 
 @media (min-width: 44rem) and (max-width: 59.99rem) {
   .auto__choices { grid-template-columns: 1fr 1fr; gap: 0.75rem; min-height: 3.625rem; }
-  .auto__numbers :is(div, p) { grid-column: span 14; }
+  .auto__numbers div { grid-column: span 14; }
+}
+
+/* A phone on its side: next to each other, see assembly.css */
+@media screen and (max-width: 59.99rem) and (max-height: 29.99rem) {
+  .assembly-live .is-in-run .assembly__stage { max-width: 100%; }
+  .assembly-live .auto { max-height: calc(100svh - var(--nav-h) - var(--nav-top) - 0.75rem); margin: -4px; padding: 4px; overflow-y: auto; }
+}
+
+@media screen and (min-width: 44rem) and (max-width: 59.99rem) and (max-height: 29.99rem) {
+  .auto__choices { grid-template-columns: 2fr 3fr; }
+  .auto__row { gap: 0.5rem; }
+  .auto__pair--named { flex: 1.9; }
 }
 
 @media (min-width: 60rem) {

@@ -139,6 +139,8 @@ function initAssembly(section) {
   let shown = '';
   let wanted = -1;
   let isAtWork = false;
+  let isHere = false;     // at "See it work", and not scrolled past it
+  let tall = track.offsetHeight;
 
   const draw = (isForced = false) => {
     const frame = frames.nearest(wanted);
@@ -202,11 +204,21 @@ function initAssembly(section) {
     const isClear = intro.getBoundingClientRect().bottom < list.getBoundingClientRect().top;
     section.classList.toggle('is-under-way', isClear);
     const { share } = progress();
+    isHere = share >= 1 && track.getBoundingClientRect().bottom > pin.offsetHeight / 2;
     const place = placeAt(share);
     showStep(place);
     showWork(share >= 1);
     position.to(place.share * (count - 1));
     animate(tick);
+  };
+
+  const goToWork = () => window.scrollBy({ top: progress().rest + (pin.offsetHeight * WORK) / 2, behavior: 'instant' });
+  /** A phone is turned, or a window gets another size: the track has another length, and "See it work" stays in view. */
+  const turn = () => {
+    const before = tall;
+    tall = track.offsetHeight;
+    if (isHere && tall !== before) goToWork();
+    onScroll();
   };
 
   const resize = () => {
@@ -234,7 +246,8 @@ function initAssembly(section) {
     const before = next.getBoundingClientRect().top;
     root.classList.remove(LIVE);
     build.onChange?.();
-    if (before < window.innerHeight) window.scrollBy({ top: next.getBoundingClientRect().top - before, behavior: 'instant' });
+    if (isHere) canvas.parentElement.scrollIntoView({ block: 'center', behavior: 'instant' });
+    else if (before < window.innerHeight) window.scrollBy({ top: next.getBoundingClientRect().top - before, behavior: 'instant' });
   };
 
   const fail = (error) => {
@@ -254,7 +267,7 @@ function initAssembly(section) {
 
   build.redraw = () => draw(true);
   build.toWork = () => {
-    if (!isAtWork) window.scrollBy({ top: progress().rest + (pin.offsetHeight * WORK) / 2, behavior: 'instant' });
+    if (!isAtWork) goToWork();
   };
   position.jump(placeAt(progress().share).share * (count - 1));
   render();
@@ -262,7 +275,7 @@ function initAssembly(section) {
   near.observe(section);
   sizes.observe(canvas);
   window.addEventListener('scroll', onScroll, { passive: true, signal });
-  window.addEventListener('resize', onScroll, { passive: true, signal });
+  window.addEventListener('resize', turn, { passive: true, signal });
   // Motion turned off, or a small phone turned on its side: the still picture and the full list
   for (const query of ['(prefers-reduced-motion: reduce)', TOO_LOW]) {
     window.matchMedia(query).addEventListener('change', ({ matches }) => {

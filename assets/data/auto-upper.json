@@ -13,8 +13,8 @@
     { "from": 8.4, "to": 8.95, "x": 50.6, "y": -47, "heading": 90 },
     { "from": 9.4, "to": 9.95, "heading": -45.6, "turn": "left" },
     { "from": 10.5, "to": 11.7, "x": 13.7, "y": -13.7, "heading": -45 },
-    { "from": 12.15, "to": 12.7, "heading": 135, "turn": "right" },
-    { "from": 12.7, "to": 13.2, "x": 14.35, "y": -14.35, "heading": 135, "back": true }
+    { "from": 12.1, "to": 12.7, "heading": 135, "turn": "right" },
+    { "from": 12.7, "to": 13.1, "x": 14.35, "y": -14.35, "heading": 135, "back": true }
   ],
   "rollers": [
     { "from": 0.3, "to": 0.6, "intake": 600 },
@@ -42,7 +42,7 @@
     { "at": 4.2, "text": "It backs up to the long goal and sends four blocks in." },
     { "at": 8.4, "text": "It drives away, lifts the scraper and turns to the stack of three." },
     { "at": 10.5, "text": "It takes the three blocks while it drives." },
-    { "at": 12.2, "text": "It turns around and backs up to the upper center goal." },
+    { "at": 12.1, "text": "It turns around and backs up to the upper center goal." },
     { "at": 13.5, "text": "The hood goes up, and three blocks drop into the goal." }
   ]
 }

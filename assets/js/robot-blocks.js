@@ -9,7 +9,7 @@ const PICK = 5.2, GRIP = 0.12, STEP = 1 / 240; // where the front rollers meet a
 const TOUCH = 2 * BALL;
 
 /** Before the start. `up` counts in a loader. */
-function startPlaces() {
+function startPlaces(loaded) {
   const quarters = [[1, 1], [1, -1], [-1, 1], [-1, -1]], sides = [1, -1];
   return [
     ...quarters.flatMap(([sx, sy]) => [[23.7, 23.6], [20.5, 23.6], [23.7, 20.4]].map(([x, y]) => ({ x: sx * x, y: sy * y, blue: sx > 0, from: 'stack' }))),
@@ -17,7 +17,7 @@ function startPlaces() {
     ...sides.flatMap((sx) => [-4.7, -1.55, 1.6, 4.75].map((y) => ({ x: sx * 56.1, y, blue: sx < 0 }))),
     ...quarters.flatMap(([sx, sy]) => [45.6, 48.8].map((x) => ({ x: sx * x, y: sy * 68.4, blue: sx < 0 }))),
     ...LOADERS.flatMap(([x, y]) => Array.from({ length: 6 }, (_, up) => ({ x, y, up, blue: (x > 0) === (up < 3), from: 'loader' }))),
-    { x: 0, y: 0, blue: true }, // loaded into the robot
+    ...Array.from({ length: loaded }, () => ({ x: 0, y: 0, blue: true })), // in the robot
   ].map(({ x, y, up = 0, ...rest }) => ({ ...rest, up, at: [x, y, BALL * (1 + 2 * up)] }));
 }
 
@@ -104,13 +104,13 @@ function rowOut({ at, to, count, speed }, t) {
 
 /** `driven(t)`: the robot's middle. `leaves(t)`: when it next moves. */
 export function createBlocks(route, driven, leaves) {
-  const all = startPlaces(), stories = new Map([[all.length - 1, { since: -1, where: () => ({ ball: { along: QUEUE[0] } }) }]]);
+  const all = startPlaces(route.loaded), order = all.map((_, i) => i).slice(all.length - route.loaded); // in which they come and go
+  const stories = new Map(order.map((i, k) => [i, { since: -1, where: () => ({ ball: { along: QUEUE[k] } }) }]));
   const gives = route.give.map((give) => {
     const whole = { ...give, pose: driven(give.at), left: leaves(give.at), speed: (SPEED * give.turns) / 600 };
     const { inches } = sendOut(99, give.count, whole.speed); // `takes`: how long the rollers run
     return { ...whole, takes: give.to === 'long' ? inches / whole.speed : DROP.next - DROP.start + FOLLOWED / whole.speed, row: recent((t) => rowOut(whole, t)), end: rowOut(whole, 99) };
   });
-  const order = [all.length - 1]; // in which they come and go
   for (const take of route.take) {
     const [x, y] = Object.values(ahead(driven(take.at), 12)), isLoader = take.from === 'loader';
     const near = all.map((block, i) => ({ i, up: block.up, far: Math.hypot(block.at[0] - x, block.at[1] - y), from: block.from })).filter(({ from }) => from === take.from).sort((a, b) => a.far - b.far || a.up - b.up);
@@ -127,14 +127,15 @@ export function createBlocks(route, driven, leaves) {
   /** How far the arm has pushed number `k` along. */
   const pushed = ({ pose, end, count, to }, k, t) => {
     if (to !== 'long' || !(t >= route.push?.from)) return 0;
-    return Math.max(0, toField(pose, ballAt(end[k]).place)[0] - driven(t).x - TIP + BALL + (count - 1 - k) * TOUCH);
+    const { x, y } = driven(t);
+    return Math.max(0, ballAt(end[k]).place[1] - toRobot(pose, [x, y, 0])[1] - TIP + BALL + (count - 1 - k) * TOUCH);
   };
   const where = (i, t) => {
     const story = stories.get(i);
     if (!story) return { at: all[i].at };
     const { give, k } = story;
     if (!give || t <= give.at) return story.where(t);
-    return t <= give.left ? { ball: give.row(t)[k] } : { ball: give.end[k], pose: { ...give.pose, x: give.pose.x - pushed(give, k, t) } };
+    return t <= give.left ? { ball: give.row(t)[k] } : { ball: give.end[k], pose: ahead(give.pose, -pushed(give, k, t)) };
   };
   return {
     all, order, gives, where, stories,

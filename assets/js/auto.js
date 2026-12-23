@@ -13,10 +13,12 @@ const signed = (value, digits = 0) => {
   return value < 0 && Number(text) > 0 ? `−${text}` : text;
 };
 const inches = (value) => `${signed(value, 1)} in`;
+const turns = (value) => `${signed(value)} rpm`;
 const FORMATS = {
   time: (value) => `${signed(value, 1)} s`,
   heading: (value) => `${Math.round(value) % 360}°`,
   x: inches, y: inches, podF: inches, podS: inches,
+  left: turns, right: turns, intake: turns, top: turns,
 };
 const format = (name, value) => {
   if (typeof value === 'boolean') return value ? 'up' : 'down';
@@ -42,6 +44,7 @@ export async function createAuto(box, stage, { failed, no3d }) {
   const choices = (name) => [...box.querySelectorAll(`[data-${name}]`)];
   const [sides, colours, speeds] = ['side', 'colour', 'speed'].map(choices);
   const isWide = window.matchMedia('(min-width: 60rem)');
+  const runs = {};        // each side loads once
   let routes = null;
   let misses = 0;         // see work.js
   let run = null;
@@ -118,7 +121,7 @@ export async function createAuto(box, stage, { failed, no3d }) {
       misses += 1;
       throw error;
     });
-    const next = await routes.loadRun(id);
+    const next = runs[id] ??= await routes.loadRun(id);
     let still = null;
     if (!has3d) {
       const { textContent: name } = sides.find((button) => button.dataset.side === id);

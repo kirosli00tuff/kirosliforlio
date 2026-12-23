@@ -7,7 +7,7 @@
   "loaded": 1,
   "drive": [
     { "from": 0.2, "to": 1.15, "x": 25.2, "y": 21.8 },
-    { "from": 1.6, "to": 1.95, "heading": 36, "turn": "right" },
+    { "from": 1.55, "to": 2, "heading": 36, "turn": "right" },
     { "from": 2.6, "to": 3.5, "x": 49.2, "y": 50.24, "heading": 36 },
     { "from": 3.9, "to": 4.2, "heading": 90, "turn": "right" },
     { "from": 4.7, "to": 5.2, "x": 60.4, "y": 47, "heading": 90 },
