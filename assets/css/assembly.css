@@ -75,8 +75,8 @@
 /* ---------- Pinned stage ---------- */
 
 @media screen {
-  /* Seven steps of 80svh each while the stage is pinned */
-  .assembly-live .assembly__track { height: 670svh; }
+  /* Seven steps of 80svh each while the stage is pinned, and the same again for "See it work" */
+  .assembly-live .assembly__track { height: 750svh; }
   .assembly-live .assembly__pin { position: sticky; top: 0; height: 100svh; overflow: clip; display: grid; }
   .assembly-live .assembly-hint { display: inline; }
   .assembly-live .assembly__final { display: none; }
@@ -125,7 +125,7 @@
 
 /* Two columns: everything about the step at once */
 @media screen and (min-width: 60rem) {
-  .assembly-live .assembly__track { height: 620svh; }
+  .assembly-live .assembly__track { height: 700svh; }
   .assembly-live .assembly__layout { justify-items: stretch; gap: 0 var(--s-7); }
   .assembly-live .assembly__stage { justify-self: end; max-width: min(100%, 100svh - var(--nav-h) - 3rem); }
   .assembly-live .assembly__steps { max-width: none; align-content: center; }

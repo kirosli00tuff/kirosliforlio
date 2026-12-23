@@ -2,6 +2,7 @@
 
 .can-explore {
   --cube: 3.25rem;                       /* one side of the cube */
+  --tool: 2.5rem;                        /* one round button */
   --cube-room: calc(var(--cube) * 1.6);  /* its corners need room while it turns */
   cursor: grab;
   touch-action: pan-y;                   /* a finger that goes up or down scrolls the page */
@@ -95,19 +96,19 @@
 .explore__tools {
   position: absolute;
   top: calc(var(--cube-room) + 0.25rem);
-  right: calc((var(--cube-room) - 2.5rem) / 2);
+  right: calc((var(--cube-room) - var(--tool)) / 2);
   z-index: 2;
   display: grid;
-  width: 2.5rem;
-  border-radius: 1.25rem;
+  width: var(--tool);
+  border-radius: calc(var(--tool) / 2);
   background: rgb(255 255 255 / 0.94);
   box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.14), 0 8px 20px -8px rgb(var(--shadow-rgb) / 0.3), inset 0 0 0 1px rgb(255 255 255 / 0.9);
 }
 .explore__tool {
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: var(--tool);
+  height: var(--tool);
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -142,6 +143,9 @@
 .explore__hint.is-used { opacity: 0; visibility: hidden; }
 
 .explore__help { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Fingers need more room */
+@media (max-width: 43.99rem), (pointer: coarse) { .can-explore { --tool: 2.75rem; } }
 
 /* Phones: the cube and the buttons go to the edges of the screen, beside the robot */
 @media (max-width: 43.99rem) {
