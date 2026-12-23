@@ -3,6 +3,7 @@
 // shadows of the pre-rendered frames. The maps belong to the robot, not to the view, so turning needs no new ones.
 // A frame has two passes: the first keeps only which surface each pixel shows, the second lights every pixel once.
 // When nothing moves, new directions replace old ones for about a second and the pictures are averaged.
+// Parts move in groups: robot-motion.js gives one matrix for each. Clear walls are drawn last, over the lit picture.
 import { cameraOf, homeView, HOME_TARGET } from './robot-view.js';
 
 const REFINE = 48;         // pictures averaged once the view rests
@@ -11,37 +12,56 @@ const SAME_SHARE = 0.03;   // maps of a build this close are good enough for the
 const LOWEST = -0.4;       // the directions reach a little below the horizon: light from the floor
 const GOLDEN = 2.399963;
 const LAMPS = [[5, -6, 10], [8, 6, 5], [-7, -3, 8]]; // key, fill, back; they turn with the view, as in the frames
+const LINK_STEP = 8;       // see robot-model.js
+const GHOST = 0.13;        // what is left of the near side when it has faded
+const EXTRA_LOOKS = 24;    // room for the looks of the field and of a marked part
+const REACH = 0.9;         // blocks in front of the robot and behind it throw shadows too
+const MARK = [0.05, 0.24, 0.86, 0.5, 0, 0, 0.45, 0]; // the blue of the page, with a little light of its own
+const UNMOVED = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
 const HEAD = '#version 300 es\nprecision highp float; precision highp int;\n';
 
-const FLIGHT = `
-uniform highp sampler2D uFlights; uniform float uShare, uFly; uniform vec3 uLow, uSize;
+const FLIGHT = (links) => `
+uniform highp sampler2D uFlights; uniform float uShare, uFly; uniform vec3 uLow, uSize; uniform vec4 uLinks[${links * 3}]; uniform bool uIsField;
 layout(location=0) in vec3 aPlace; layout(location=1) in uint aId; layout(location=2) in vec4 aNormal;
 // Where the part is at this point of the build; w is how far it has come, 0 to 1
-vec4 fly() {
-  vec4 f = texelFetch(uFlights, ivec2(int(aId & 511u), 0), 0);
-  float u = clamp((uShare - f.w) / uFly, 0., 1.), rest = 1. - u;
-  return vec4(uLow + aPlace * uSize + f.xyz * rest * rest * rest, u);
+vec4 fly(out vec3 normal) {
+  vec4 f = uIsField ? vec4(0., 0., 0., -.5) : texelFetch(uFlights, ivec2(int(aId & 511u), 0), 0);
+  float link = floor((f.w + 1.) / ${LINK_STEP}.);
+  float u = clamp((uShare - f.w + link * ${LINK_STEP}.) / uFly, 0., 1.), rest = 1. - u;
+  int k = int(link) * 3; vec4 a = uLinks[k], b = uLinks[k + 1], c = uLinks[k + 2], p = vec4(uLow + aPlace * uSize, 1.);
+  normal = vec3(dot(a.xyz, aNormal.xyz), dot(b.xyz, aNormal.xyz), dot(c.xyz, aNormal.xyz));
+  return vec4(vec3(dot(a, p), dot(b, p), dot(c, p)) + f.xyz * rest * rest * rest, u);
 }`;
 
-const MAP_VERTEX = `${HEAD}${FLIGHT}
+const MAP_VERTEX = (links) => `${HEAD}${FLIGHT(links)}
 uniform vec3 uU, uV, uD, uMid;
-void main() { vec4 p = fly(); vec3 q = p.xyz - uMid;
+void main() { vec3 n; vec4 p = fly(n); vec3 q = p.xyz - uMid;
   gl_Position = p.w < .2 ? vec4(2., 2., 2., 1.) : vec4(dot(q, uU) * 2., dot(q, uV) * 2., -dot(q, uD) * 2., 1.); }`;
 const MAP_FRAGMENT = `${HEAD}void main() {}`;
 
-const PART_VERTEX = `${HEAD}${FLIGHT}
-uniform mat4 uCamera; out vec3 vNormal; out float vIn; flat out uint vLook;
-void main() { vec4 p = fly(); vNormal = aNormal.xyz; vIn = p.w; vLook = aId >> 9u;
+const PART_VERTEX = (links) => `${HEAD}${FLIGHT(links)}
+uniform mat4 uCamera; uniform int uLookFrom; uniform ivec2 uMark; out vec3 vNormal, vPlace; out float vIn; flat out uint vLook;
+void main() { vec4 p = fly(vNormal); vPlace = p.xyz; vIn = p.w; vLook = uint(int(aId >> 9u) + uLookFrom);
+  if (!uIsField && int(aId & 511u) == uMark.x) vLook = uint(uMark.y);
   gl_Position = p.w <= .02 ? vec4(2., 2., 2., 1.) : uCamera * vec4(p.xyz, 1.); }`;
 // One number for each pixel: the look in 8 bits, the normal folded onto a square in 24
 const PART_FRAGMENT = `${HEAD}
-in vec3 vNormal; in float vIn; flat in uint vLook; out uint surface; uniform float uTurn;
+in vec3 vNormal; in float vIn; flat in uint vLook; out uint surface; uniform float uTurn, uSeen;
 void main() {
-  if (vIn < .45 && vIn < .45 * fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584))) + uTurn)) discard; // parts fade in
+  float grain = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584))) + uTurn);
+  if (min(vIn / .45, uSeen) < grain) discard; // parts fade in, and the near side fades out
   vec3 n = gl_FrontFacing ? vNormal : -vNormal; n /= abs(n.x) + abs(n.y) + abs(n.z);
   vec2 o = n.z >= 0. ? n.xy : (1. - abs(n.yx)) * vec2(n.x >= 0. ? 1. : -1., n.y >= 0. ? 1. : -1.);
   uvec2 q = uvec2(clamp(o * .5 + .5, 0., 1.) * 4095.);
   surface = (vLook + 1u) | (q.x << 8u) | (q.y << 20u);
+}`;
+
+// Clear walls and what is left of the near side, over the finished picture
+const GLASS_FRAGMENT = `${HEAD}
+in vec3 vNormal, vPlace; out vec4 color; uniform vec3 uEye; uniform float uGhost;
+void main() {
+  float edge = 1. - abs(dot(normalize(vNormal), normalize(uEye - vPlace)));
+  color = uGhost > 0. ? vec4(.42, .47, .55, uGhost * (.5 + 1.6 * edge * edge)) : vec4(mix(vec3(.62, .7, .79), vec3(.36, .45, .57), edge), .09 + .5 * edge * edge * edge);
 }`;
 
 const SCREEN_VERTEX = `${HEAD}out vec2 vAt;
@@ -51,7 +71,7 @@ const LIGHT_FRAGMENT = (count) => `${HEAD}
 uniform highp usampler2D uSurface; uniform highp sampler2D uDepth, uFlights;
 uniform highp sampler2DArrayShadow uMaps; uniform highp sampler2DArray uWraps;
 uniform vec3 uU[N], uV[N], uD[N], uMid, uEye, uLamp[3], uRays[3], uGround; uniform vec4 uWrap[6];
-uniform vec2 uToDepth; uniform float uPixels, uFloor, uTurn; uniform int uHalf;
+uniform vec4 uLight; uniform vec2 uToDepth; uniform float uPixels, uFloor, uTurn; uniform int uHalf;
 out vec4 color;
 const vec3 SKY = vec3(.67, .691, .72);
 const vec3 POWER = vec3(44.6, 8.75, 23.9); // the lamps' light on a surface at distance 1
@@ -105,7 +125,7 @@ void main() {
     color = vec4(mix(uGround, vec3(.157, .188, .243), (1. - lit) * .72 * edge), 1.); return;
   }
   int look = (int(surface & 255u) - 1) * 2;
-  vec4 paintRough = texelFetch(uFlights, ivec2(look, 1), 0); vec2 metalWrap = texelFetch(uFlights, ivec2(look + 1, 1), 0).xy;
+  vec4 paintRough = texelFetch(uFlights, ivec2(look, 1), 0); vec3 metalWrap = texelFetch(uFlights, ivec2(look + 1, 1), 0).xyz;
   vec3 paint = paintRough.rgb; float metal = metalWrap.x, up = .5 + .5 * n.z;
   if (metalWrap.y > 0.) { // a can: around it and along it
     int k = int(metalWrap.y) - 1; vec3 along = uWrap[k * 3].xyz, y = uWrap[k * 3 + 1].xyz, z = uWrap[k * 3 + 2].xyz;
@@ -118,6 +138,8 @@ void main() {
   vec3 f = mix(vec3(.04), paint, metal);
   f += (max(vec3(1. - paintRough.a), f) - f) * pow(1. - clamp(dot(n, v), 0., 1.), 5.) * .7;
   vec3 mirror = mix(vec3(.55), SKY, smoothstep(-.35, .35, r.z)) + dot(GLOW * exp(11. * (vec3(dot(r, a), dot(r, b), dot(r, c)) - 1.)), vec3(.5));
+  vec3 spot = uLight.xyz - p; float reach = dot(spot, spot); // the small lamp of the colour sensor
+  matte += paint * (uLight.w * max(dot(n, spot), 0.) / sqrt(reach) / (reach + .02) + metalWrap.z);
   color = vec4(toScreen(matte * (1. - metal) + f * mirror * mix(shine.x / shine.y, 1., .12)), 1.);
 }`;
 const COPY_FRAGMENT = `${HEAD}uniform sampler2D uPicture; uniform float uPart; in vec2 vAt; out vec4 color;
@@ -158,31 +180,38 @@ async function createPasses(gl, sources) {
 /** Starts WebGL2 on `canvas` with the unpacked model. Throws when the browser cannot do it.
     `ground` is the colour around the robot, red, green and blue from 0 to 1. */
 export async function createRenderer(canvas, model, { ground, isSmall }) {
+  const { links } = model; // how many groups of parts can move by themselves
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false });
   if (!gl) throw new Error('no WebGL2');
   const count = isSmall ? 32 : 48;
   const mapSize = isSmall ? 512 : 640;
   const mapsAtOnce = isSmall ? MAPS.small : MAPS.large;
   const canAverage = Boolean(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
-  const [mapPass, partPass, lightPass, copyPass] = await createPasses(gl, [
-    [MAP_VERTEX, MAP_FRAGMENT], [PART_VERTEX, PART_FRAGMENT], [SCREEN_VERTEX, LIGHT_FRAGMENT(count)], [SCREEN_VERTEX, COPY_FRAGMENT],
+  const [mapPass, partPass, glassPass, lightPass, copyPass] = await createPasses(gl, [
+    [MAP_VERTEX(links), MAP_FRAGMENT], [PART_VERTEX(links), PART_FRAGMENT], [PART_VERTEX(links), GLASS_FRAGMENT], [SCREEN_VERTEX, LIGHT_FRAGMENT(count)], [SCREEN_VERTEX, COPY_FRAGMENT],
   ]);
 
   // All corners of a triangle carry the same part, so take the one that the graphics card has at hand
   const corner = gl.getExtension('WEBGL_provoking_vertex');
   corner?.provokingVertexWEBGL(corner.FIRST_VERTEX_CONVENTION_WEBGL);
 
-  const mesh = gl.createVertexArray();
-  gl.bindVertexArray(mesh);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, model.vertices, gl.STATIC_DRAW);
-  gl.vertexAttribPointer(0, 3, gl.UNSIGNED_SHORT, true, 12, 0);
-  gl.vertexAttribIPointer(1, 1, gl.UNSIGNED_SHORT, 12, 6);
-  gl.vertexAttribPointer(2, 4, gl.INT_2_10_10_10_REV, true, 12, 8);
-  [0, 1, 2].forEach((slot) => gl.enableVertexAttribArray(slot));
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, model.index, gl.STATIC_DRAW);
+  const meshOf = ({ vertices, index }) => {
+    const mesh = gl.createVertexArray();
+    gl.bindVertexArray(mesh);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+    gl.vertexAttribPointer(0, 3, gl.UNSIGNED_SHORT, true, 12, 0);
+    gl.vertexAttribIPointer(1, 1, gl.UNSIGNED_SHORT, 12, 6);
+    gl.vertexAttribPointer(2, 4, gl.INT_2_10_10_10_REV, true, 12, 8);
+    [0, 1, 2].forEach((slot) => gl.enableVertexAttribArray(slot));
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW);
+    return mesh;
+  };
+  const mesh = meshOf(model);
   const corners = model.index.byteLength / 4;
+  const farFrom = model.starts[model.clear]; // the clear parts come first,
+  const nearFrom = model.starts[model.near]; // those of the near side last
   const screen = gl.createVertexArray();
 
   // Texture units: 0 flights and looks, 1 shadow maps, 2 can wraps, 3 surface, 4 depth, 5 picture, 6 average
@@ -197,8 +226,9 @@ export async function createRenderer(canvas, model, { ground, isSmall }) {
     return made;
   };
   texture(0, gl.TEXTURE_2D, gl.NEAREST);
-  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, model.flights.length / 4, 2);
-  [model.flights, model.looks].forEach((row, y) => gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, row.length / 4, 1, gl.RGBA, gl.FLOAT, row));
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, model.flights.length / 4 + EXTRA_LOOKS, 2);
+  const lookFrom = model.looks.length / 8 + 1; // after those of the robot: the marked part, then the field
+  [model.flights, new Float32Array([...model.looks, ...MARK])].forEach((row, y) => gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, row.length / 4, 1, gl.RGBA, gl.FLOAT, row));
   const maps = texture(1, gl.TEXTURE_2D_ARRAY, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
   gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.DEPTH_COMPONENT16, mapSize, mapSize, count);
@@ -209,14 +239,43 @@ export async function createRenderer(canvas, model, { ground, isSmall }) {
   gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.log2(width) + 1, gl.SRGB8_ALPHA8, width, width, model.wraps.length);
   model.wraps.forEach(({ bitmap }, layer) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, layer, width, width, 1, gl.RGBA, gl.UNSIGNED_BYTE, bitmap));
   gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
-  const [mapTarget, partTarget, lightTarget, sumTarget] = Array.from({ length: 4 }, () => gl.createFramebuffer());
+  const [mapTarget, partTarget, lightTarget, glassTarget, sumTarget] = Array.from({ length: 5 }, () => gl.createFramebuffer());
 
   const middle = model.low.map((low, i) => (low + model.high[i]) / 2);
   const half = model.low.map((low, i) => (model.high[i] - low) / 2 + 0.05);
   const size = model.high.map((high, i) => high - model.low[i]);
   const [allU, allV, allD] = Array.from({ length: 3 }, () => new Float32Array(count * 3));
+  const atRest = { links: new Float32Array(Array.from({ length: links }, () => UNMOVED).flat()), things: [], fade: 0, mark: null, light: [0, 0, 0, 0] };
+  let field = null, pose = atRest;
   let slot = 0, round = 0, stale = count, averaged = 0, lastView = '', lastShare = -1;
   let side = 0, pictures = [], trials = 0, cost = 0, fence = null;
+
+  /** What the things of the field are: the blocks, the goals and the loader, each with its own place. */
+  const drawThings = ({ at }, isClear, isWanted = () => true) => {
+    if (!field || pose.things.length === 0) return;
+    gl.bindVertexArray(field.mesh);
+    gl.uniform1i(at.uIsField, 1);
+    gl.uniform3fv(at.uLow, field.low);
+    gl.uniform3fv(at.uSize, field.size);
+    gl.uniform1i(at.uLookFrom, lookFrom);
+    for (const { part, matrix } of pose.things) {
+      const index = field.names.indexOf(part);
+      if (index < 0 || part.endsWith('Clear') !== isClear || !isWanted(matrix)) continue;
+      gl.uniform4fv(at.uLinks, matrix, 0, 12);
+      gl.drawElements(gl.TRIANGLES, field.starts[index + 1] - field.starts[index], gl.UNSIGNED_INT, field.starts[index] * 4);
+    }
+    gl.bindVertexArray(mesh);
+    gl.uniform1i(at.uIsField, 0);
+    gl.uniform3fv(at.uLow, model.low);
+    gl.uniform3fv(at.uSize, size);
+    gl.uniform4fv(at.uLinks, UNMOVED);
+  };
+  const drawClear = () => { // the first of them belong to the near side and go when it has faded
+    const from = pose.fade > 0.5 ? model.starts[model.clearNear] : 0;
+    gl.drawElements(gl.TRIANGLES, farFrom - from, gl.UNSIGNED_INT, from * 4);
+  };
+  const drawFar = () => gl.drawElements(gl.TRIANGLES, nearFrom - farFrom, gl.UNSIGNED_INT, farFrom * 4);
+  const drawNear = () => gl.drawElements(gl.TRIANGLES, corners - nearFrom, gl.UNSIGNED_INT, nearFrom * 4);
 
   const startGeometry = ({ program, at }, target, pixels, share) => {
     gl.bindFramebuffer(gl.FRAMEBUFFER, target);
@@ -228,6 +287,8 @@ export async function createRenderer(canvas, model, { ground, isSmall }) {
     gl.uniform1f(at.uFly, model.fly);
     gl.uniform3fv(at.uLow, model.low);
     gl.uniform3fv(at.uSize, size);
+    gl.uniform1i(at.uIsField, 0);
+    gl.uniform4fv(at.uLinks, pose.links);
   };
 
   /** Points the next shadow map in a new direction and draws it. */
@@ -242,11 +303,14 @@ export async function createRenderer(canvas, model, { ground, isSmall }) {
     gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, maps, 0, slot);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     [[u, allU, 'uU'], [v, allV, 'uV'], [d, allD, 'uD']].forEach(([axis, all, name]) => {
-      const fitted = times(axis, 0.5 / dot(axis.map(Math.abs), half)); // the robot just fills the map
+      const [x, y, z2] = half;
+      const fitted = times(axis, 0.5 / dot(axis.map(Math.abs), [x, pose === atRest ? y : y + REACH, z2])); // the robot just fills the map
       all.set(fitted, slot * 3);
       gl.uniform3fv(mapPass.at[name], fitted);
     });
-    gl.drawElements(gl.TRIANGLES, corners, gl.UNSIGNED_INT, 0);
+    drawFar();
+    if (pose.fade < 0.5) drawNear();
+    drawThings(mapPass, false, (matrix) => Math.abs(matrix[7] - middle[1]) < half[1] + REACH);
     slot = (slot + 1) % count;
     if (slot === 0) round += 1;
   };
@@ -271,11 +335,45 @@ export async function createRenderer(canvas, model, { ground, isSmall }) {
   };
 
   const wrapRows = (share) => model.wraps.flatMap(({ part, M }) => {
-    const [x, y, z, start] = model.flights.subarray(part * 4, part * 4 + 4);
+    const [x, y, z, packed] = model.flights.subarray(part * 4, part * 4 + 4);
+    const start = packed - LINK_STEP * Math.floor((packed + 1) / LINK_STEP);
     const rest = (1 - Math.min(1, Math.max(0, (share - start) / model.fly))) ** 3;
     const place = [M[3] + x * rest, M[7] + y * rest, M[11] + z * rest];
     return [0, 1, 2].flatMap((axis) => [M[axis], M[4 + axis], M[8 + axis], place[axis]]);
   });
+
+  const startPart = (at) => {
+    gl.uniform4fv(at.uLinks, pose.links);
+    gl.uniform2i(at.uMark, model.marks?.[pose.mark] ?? -1, lookFrom - 1);
+    gl.uniform1i(at.uLookFrom, 0);
+  };
+
+  const drawGlass = (matrix, eye, pixels, share) => {
+    startGeometry(glassPass, glassTarget, pixels, share);
+    const { at } = glassPass;
+    gl.uniformMatrix4fv(at.uCamera, false, matrix);
+    gl.uniform3fv(at.uEye, eye);
+    startPart(at);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.uniform1f(at.uGhost, 0);
+    drawThings(glassPass, true);
+    gl.uniform4fv(at.uLinks, pose.links);
+    drawClear();
+    if (pose.fade > 0) { // first only how far away it is, so that one layer of it shows and not all
+      gl.uniform1f(at.uGhost, GHOST * pose.fade);
+      gl.depthMask(true);
+      gl.colorMask(false, false, false, false);
+      drawNear();
+      gl.colorMask(true, true, true, true);
+      gl.depthFunc(gl.EQUAL);
+      drawNear();
+      gl.depthFunc(gl.LESS);
+    }
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+  };
 
   const drawRobot = (view, share, pixels) => {
     // Averaged pictures are each moved by part of a pixel: smooth edges
@@ -287,7 +385,15 @@ export async function createRenderer(canvas, model, { ground, isSmall }) {
     gl.uniformMatrix4fv(partPass.at.uCamera, false, matrix);
     const turn = (averaged * 0.618) % 1; // another pattern in each averaged picture, so together they are smooth
     gl.uniform1f(partPass.at.uTurn, turn);
-    gl.drawElements(gl.TRIANGLES, corners, gl.UNSIGNED_INT, 0);
+    gl.uniform1f(partPass.at.uSeen, 1.1);
+    gl.uniform1i(partPass.at.uLookFrom, 0);
+    drawThings(partPass, false);
+    startPart(partPass.at);
+    drawFar();
+    if (pose.fade < 1) {
+      gl.uniform1f(partPass.at.uSeen, pose.fade > 0 ? 1 - pose.fade : 1.1);
+      drawNear();
+    }
 
     const { program, at } = lightPass;
     const angle = (view.az * Math.PI) / 180, c = Math.cos(angle), s = Math.sin(angle);
@@ -306,7 +412,10 @@ export async function createRenderer(canvas, model, { ground, isSmall }) {
     gl.uniform1f(at.uFloor, Math.min(1, Math.max(0, view.el / 4))); // no floor in the view from below
     gl.uniform1f(at.uTurn, turn);
     gl.uniform1i(at.uHalf, averaged ? averaged % 2 : 2); // averaged pictures take turns with half of the maps
+    gl.uniform4fv(at.uLight, pose.light);
     drawScreen(lightPass, lightTarget, pixels);
+    const isClearThere = share > model.flies[0] || pose.things.some(({ part }) => part.endsWith('Clear'));
+    if (pose.fade > 0 || isClearThere) drawGlass(matrix, eye, pixels, share);
   };
 
   gl.useProgram(lightPass.program);
@@ -339,6 +448,9 @@ export async function createRenderer(canvas, model, { ground, isSmall }) {
         gl.framebufferTexture2D(gl.FRAMEBUFFER, slotName, gl.TEXTURE_2D, made, 0);
         return made;
       });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, glassTarget);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, pictures[2], 0);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, pictures[1], 0);
       lastView = '';
     },
 
@@ -361,9 +473,18 @@ export async function createRenderer(canvas, model, { ground, isSmall }) {
       trials += 1;
     },
 
-    /** Draws one frame. `quality` (up to 1) is the share of the full resolution to use while things move.
+    /** Adds the blocks, the goals and the loader, a second model whose parts have names. */
+    addField(added) {
+      field = { mesh: meshOf(added), starts: added.starts, names: added.names, low: added.low, size: added.high.map((high, i) => high - added.low[i]) };
+      gl.activeTexture(gl.TEXTURE0);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, lookFrom * 2, 1, added.looks.length / 4, 1, gl.RGBA, gl.FLOAT, added.looks);
+    },
+
+    /** Draws one frame. `quality` (up to 1) is the share of the full resolution to use while things move. `next` is
+        where the moving parts are, see poseOf in robot-scenes.js; without it the robot is at rest.
         Returns true while the picture still gets better. */
-    draw(view, share, quality) {
+    draw(view, share, quality, next) {
+      if ((next ?? atRest) !== pose) [pose, stale, lastView] = [next ?? atRest, count, ''];
       const key = [view.az, view.el, view.zoom, view.dist, ...view.target].map((x) => x.toFixed(4)).join();
       if (Math.abs(share - lastShare) > 1e-5) stale = count;
       const isMoving = key !== lastView || stale > 0;

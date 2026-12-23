@@ -1,7 +1,8 @@
-// robot-model.js: a worker. Unpacks assets/model/robot.bin into one vertex buffer and one index buffer.
+// robot-model.js: a worker. Unpacks a model file (robot.bin or field.bin) into one vertex buffer and one index buffer.
 const CREASE = Math.cos((38 * Math.PI) / 180); // faces that meet at a sharper angle keep a hard edge
 const FLOATS = 16; // for each part: 3 x 4 matrix, the way it flies in, and when
 const ID_BITS = 9;
+const LINK_STEP = 8;  // the number of the group that a part moves with is packed with the start of its flight
 
 /** Vertex normals, with a vertex split wherever an edge is hard. */
 function shade(points, index, isSmooth) {
@@ -96,9 +97,11 @@ function build(raw) {
   const vertices = new DataView(new ArrayBuffer(sum('from') * 12));
   const index = new Uint32Array(sum('split'));
   const boxes = new Float32Array(head.parts.length * 6);
+  const starts = new Uint32Array(head.parts.length + 1); // where each part begins in the index
   let v = 0, i = 0;
   head.parts.forEach((mesh, part) => {
     const m = floats.subarray(part * FLOATS, part * FLOATS + 12);
+    starts[part] = i;
     const box = boxes.subarray(part * 6, part * 6 + 6).fill(Infinity, 0, 3).fill(-Infinity, 3);
     for (const { look, points, from, normals, split } of meshes[mesh]) {
       for (let k = 0; k < split.length; k += 1) index[i + k] = split[k] + v;
@@ -120,6 +123,7 @@ function build(raw) {
       }
     }
   });
+  starts[head.parts.length] = i;
   const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
   boxes.forEach((x, k) => { const row = k % 3; if (k % 6 < 3) low[row] = Math.min(low[row], x); else high[row] = Math.max(high[row], x); });
   for (let row = 0; row < 3; row += 1) {
@@ -128,10 +132,13 @@ function build(raw) {
   }
   // One row of the data texture for the flight of each part, one for the looks
   const flights = new Float32Array(head.parts.length * 4);
-  head.parts.forEach((_, part) => flights.set(floats.subarray(part * FLOATS + 12, part * FLOATS + 16), part * 4));
+  head.parts.forEach((_, part) => {
+    flights.set(floats.subarray(part * FLOATS + 12, part * FLOATS + 16), part * 4);
+    flights[part * 4 + 3] += head.links[part] * LINK_STEP;
+  });
   const looks = new Float32Array(head.looks.length * 8);
   head.looks.forEach((look, k) => looks.set(look, k * 8)); // red, green, blue, roughness, metal, which can wrap
-  return { vertices: vertices.buffer, index: index.buffer, boxes, flights, looks, low, high, fly: head.fly, wraps: head.wraps };
+  return { vertices: vertices.buffer, index: index.buffer, boxes, flights, looks, flies: head.parts.map((_, part) => floats[part * FLOATS + 15]), starts, low, high, fly: head.fly, wraps: head.wraps, clear: head.clear, clearNear: head.clearNear ?? 0, near: head.near, names: head.names, marks: head.marks, links: Math.max(...head.links) + 1 };
 }
 
 self.addEventListener('message', async ({ data }) => {

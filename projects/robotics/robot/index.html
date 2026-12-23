@@ -33,11 +33,13 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(min-
 <link rel="stylesheet" href="/assets/css/charts.css">
 <link rel="stylesheet" href="/assets/css/assembly.css">
 <link rel="stylesheet" href="/assets/css/explore.css">
+<link rel="stylesheet" href="/assets/css/work.css">
 <style>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <script type="module" src="/assets/js/site.js"></script>
 <script type="module" src="/assets/js/assembly.js" onerror="document.documentElement.classList.remove('assembly-live')"></script>
 <script type="module" src="/assets/js/explore.js"></script>
+<script type="module" src="/assets/js/work.js" onerror="document.querySelector('[data-work]')?.remove()"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -166,7 +168,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(min-
         <div class="assembly__head">
           <h2 id="build-title">From the wheels up</h2>
           <p class="lead">This is our CAD model, with 437&nbsp;parts. <span class="assembly-hint">Scroll to put it together, or <a href="#results">skip to how it did</a>.</span></p>
-          <p class="small muted">It has the hood we designed after our second tournament. The team never modelled the mesh, the rubber bands or two of the six drive motors, so those were added here from photos of the robot in February 2026.</p>
+          <p class="small muted">It has the hood we designed after our second tournament. The team never modelled the mesh, the rubber bands, the two free wheels, the motion sensor, the sixth front wheel, some small parts of the arm or two of the six drive motors, so those were added here from photos of the robot. The clear plates of the hood and of our number, and the place of the rear air tank, were changed to match the photos too. Some air cylinders sit a few holes away from their place in the CAD, so that they can do their work.</p>
         </div>
       </div>
     </div>
@@ -183,15 +185,59 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(min-
               <img src="/assets/img/robot/1200/00.avif" width="1200" height="1200" loading="lazy" alt="">
             </picture>
             <canvas class="assembly__canvas" width="1200" height="1200" role="img" aria-label="Render of the robot, which goes together from the wheels up as the page scrolls."></canvas>
+            <p class="work__note" hidden>Planned movement, not a physics simulation.</p>
+          </div>
+          <div class="work" data-work>
+            <div class="work__head">
+              <h3 id="work-title">See it work</h3>
+              <button class="work__swap work__key" type="button" data-swap aria-expanded="false" aria-controls="work-moves">Move parts</button>
+              <button class="work__swap work__key" type="button" data-back>Back to the scenes</button>
+            </div>
+            <div class="work__scenes">
+              <div class="work__chips" role="group" aria-labelledby="work-title">
+                <button class="work__key" type="button" data-scene="intake" aria-pressed="false">Take in a block</button>
+                <button class="work__key" type="button" data-scene="long" aria-pressed="false">Long goal</button>
+                <button class="work__key" type="button" data-scene="upper" aria-pressed="false">Upper center goal</button>
+                <button class="work__key" type="button" data-scene="lower" aria-pressed="false">Lower center goal</button>
+                <button class="work__key" type="button" data-scene="loader" aria-pressed="false">Empty a loader</button>
+                <button class="work__key" type="button" data-scene="sort" aria-pressed="false">Sort by colour</button>
+              </div>
+              <p class="work__line" aria-live="polite">Pick a scene, or move the parts yourself.</p>
+              <div class="work__player">
+                <button class="playpause" type="button" data-play data-state="paused" disabled>Play</button>
+                <input type="range" min="0" max="1" step="0.05" value="0" aria-label="Time in the scene" autocomplete="off" disabled>
+                <button class="work__key" type="button" data-close hidden>Back to the robot</button>
+              </div>
+            </div>
+            <div class="work__moves" id="work-moves" role="group" aria-label="Move the parts">
+              <h4>Move the parts</h4>
+              <div class="work__group work__lift" role="group" aria-labelledby="work-lift">
+                <p id="work-lift">Lift</p>
+                <button class="work__switch" type="button" role="switch" data-move="scraper" aria-checked="false">Scraper</button>
+                <button class="work__switch" type="button" role="switch" data-move="arm" aria-checked="false">Arm</button>
+                <button class="work__switch" type="button" role="switch" data-move="float" aria-checked="false">Floating intake</button>
+              </div>
+              <div class="work__group work__hood" role="group" aria-labelledby="work-hood">
+                <p id="work-hood">Hood</p>
+                <button class="work__key" type="button" data-rest="hood" aria-pressed="true">Long goal</button>
+                <button class="work__key" type="button" data-move="hood" aria-pressed="false">Center goal</button>
+              </div>
+              <div class="work__group work__run" role="group" aria-labelledby="work-run">
+                <p id="work-run">Run</p>
+                <button class="work__key" type="button" data-move="intake" aria-pressed="false">Intake</button>
+                <button class="work__key" type="button" data-move="top" aria-pressed="false">Top rollers</button>
+                <button class="work__key" type="button" data-move="drive" aria-pressed="false">Drive</button>
+              </div>
+            </div>
           </div>
           <ol class="assembly__steps" role="list">
-          <li class="assembly__step"><h3>Drivetrain</h3><div class="step__body"><p class="step__what">The base that drives. It has three wheels on each side, and gears make them turn together.</p><ul class="step__facts" role="list"><li>Six motors sit at the back, two stacked on the others, to leave more space at the front.</li><li>Gears of 36 and 48&nbsp;teeth take 600&nbsp;turns a minute down to 450 at the wheels.</li><li>The 2.75-&#8288;inch wheels have small rollers around the rim, so the robot can slide sideways in a turn.</li></ul><p class="step__fix">The problem: our old base had uneven friction. We built it again with an extra washer at every screw joint, so that metal does not scrape on metal.</p></div></li>
+          <li class="assembly__step"><h3>Drivetrain</h3><div class="step__body"><p class="step__what">The base that drives. It has three wheels on each side, and gears make them turn together.</p><ul class="step__facts" role="list"><li>Six motors sit at the back, two stacked on the others, to leave more space at the front.</li><li>Gears of 36 and 48&nbsp;teeth take 600&nbsp;turns a minute down to 450 at the wheels.</li><li>The 2.75-&#8288;inch wheels have small rollers around the rim, so the robot can slide sideways in a turn.</li></ul><p class="step__fix">Two free wheels measure how far the robot moves. The problem: our old base had uneven friction. We built it again with an extra washer at every screw joint, so that metal does not scrape on metal.</p></div></li>
           <li class="assembly__step"><h3>Frame</h3><div class="step__body"><p class="step__what">It holds the rollers above the base and leans back, because the blocks travel up and to the rear.</p><ul class="step__facts" role="list"><li>The two main rails are 17.5&nbsp;inches long and lean back 27&nbsp;degrees.</li><li>The whole robot has to fit into an 18-&#8288;inch cube when a match starts.</li></ul><p class="step__fix">The problem: the rollers stood higher than the 18-&#8288;inch limit. We moved them down by two holes.</p></div></li>
-          <li class="assembly__step"><h3>Front rollers</h3><div class="step__body"><p class="step__what">They pull blocks in from the floor. We call them the floating intake, because they can lift.</p><ul class="step__facts" role="list"><li>Five soft 2-&#8288;inch flex wheels bend around a block, even at an odd angle.</li><li>We compared three options. Out of 25, flex wheels got 21.5, chain 17 and rubber bands 14.5.</li><li>A chain turns a second, smaller row at the same speed.</li></ul><p class="step__fix">The problem: two blocks at once got stuck. We added plastic guides to let in one at a time. Blocks still got stuck sometimes.</p></div></li>
+          <li class="assembly__step"><h3>Front rollers</h3><div class="step__body"><p class="step__what">They pull blocks in from the floor. We call them the floating intake, because they can lift.</p><ul class="step__facts" role="list"><li>Six soft 2-&#8288;inch flex wheels bend around a block, even at an odd angle.</li><li>We compared three options. Out of 25, flex wheels got 21.5, chain 17 and rubber bands 14.5.</li><li>A chain turns a second, smaller row at the same speed.</li></ul><p class="step__fix">The problem: two blocks at once got stuck. We added plastic guides to let in one at a time. Blocks still got stuck sometimes.</p></div></li>
           <li class="assembly__step"><h3>Middle rollers</h3><div class="step__body"><p class="step__what">They carry the blocks up through the S. Two curved plastic guides keep the blocks in line.</p><ul class="step__facts" role="list"><li>Two motors drive the intake with 16.5&nbsp;watts, at 600&nbsp;turns a minute.</li><li>A pair of gears reverses the direction between the lower and upper rollers.</li><li>Rubber bands around the red sprockets grip the blocks.</li></ul><p class="step__fix">The problem: blocks got stuck on the sprockets while the hood held them back. We moved the guides closer together and covered the sprockets with mesh.</p></div></li>
           <li class="assembly__step"><h3>Top rollers</h3><div class="step__body"><p class="step__what">They choose the goal. Turning one way they send a block to the long goal, and in reverse to the center goal.</p><ul class="step__facts" role="list"><li>The lower row has its own motor. Its middle wheel is smaller, to hold a block better.</li><li>An optical sensor reads each block’s colour. For a wrong one, the wheels reverse for a moment and throw it out.</li></ul><p class="step__fix">The problem: our earlier hood was a loose flap, and the last block or two stayed inside because nothing pushed them from behind. So we chose a second row of driven wheels on top, to push each block out.</p></div></li>
           <li class="assembly__step"><h3>Scraper</h3><div class="step__body"><p class="step__what">It swings down in front and pulls blocks out of a loader, one of the four tubes at the edge of the field.</p><ul class="step__facts" role="list"><li>Each loader holds six blocks when a match starts.</li></ul><p class="step__fix">The problem: it broke right at the start of a solo run at a tournament. We wound zip ties side by side in its place and finished the run.</p></div></li>
-          <li class="assembly__step"><h3>Air, battery and arm</h3><div class="step__body"><p class="step__what">The last parts give the robot its power. The arm on top pulls blocks back out of a goal.</p><ul class="step__facts" role="list"><li>Two tanks store air for six cylinders. Pumps are not allowed, so we fill them before a match.</li><li>The real tanks were wrapped in drink cans. The wraps in the model are a made-up design.</li><li>The bent axle at the back is the aligner. It centres the robot on a goal.</li></ul><p class="step__fix">Rubber bands hold the arm at 90&nbsp;degrees, the position for clearing a goal. The cylinder only lifts it, as shown here, so the robot can drive off without reversing.</p></div></li>
+          <li class="assembly__step"><h3>Air, battery and arm</h3><div class="step__body"><p class="step__what">The last parts give the robot its power. The arm on top pulls blocks back out of a goal.</p><ul class="step__facts" role="list"><li>Two tanks store air for six cylinders. Pumps are not allowed, so we fill them before a match.</li><li>The real tanks were wrapped in drink cans. The wraps in the model are a made-up design.</li><li>The bent axle at the back is the aligner. It centres the robot on a goal.</li></ul><p class="step__fix">Rubber bands hold the arm at 90&nbsp;degrees, the position for clearing a goal. The cylinder only lifts it, so the robot can drive off without reversing.</p></div></li>
           </ol>
         </div>
       </div>

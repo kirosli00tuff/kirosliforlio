@@ -1,10 +1,12 @@
 // explore.js: turn, zoom and move the robot by hand. The controls are here; the 3D model and the code that draws it
 // load on first use. Until then, and wherever 3D cannot run, the frames of assembly.js stay as they are.
+// work.js lets the parts move: it hands over one state for each frame through `robot`.
 import { animate, hasFinePointer, prefersReducedMotion } from './frame.js';
 import { build } from './assembly.js';
 import { axesOf, between, clamp, homeView, moved, pivoted, turned, viewFrom, zoomed } from './robot-view.js';
 
 const MODEL = '/assets/model/robot.bin';
+const FIELD = '/assets/model/field.bin'; // the blocks, the goals and the loader, for the scenes
 const GROUND = [0xef, 0xf4, 0xf8].map((part) => part / 255); // the background of .assembly
 const RATIO = 2;            // canvas pixels for each CSS pixel, on every screen: smooth edges while turning
 const MAX_PIXELS = 1500;
@@ -37,6 +39,15 @@ const AWAY = 0.07; // a side that is turned this little toward the eye is hidden
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const ICONS = { in: 'M8 3.5v9M3.5 8h9', out: 'M3.5 8h9', reset: 'M3.6 6.2A4.8 4.8 0 1 1 3.2 8.6M3.4 3.2v3.1h3.1' };
 
+/** For work.js. `canShow` is null until it is known whether this browser can draw the robot; then `onReady` is called,
+    and again if 3D fails later. `onRelease` is called when the 3D view lets its memory go. */
+const refuse = () => Promise.reject(new Error('the 3D view is not there'));
+export const robot = {
+  canShow: null, isShown: false, onReady: null, onRelease: null,
+  start: refuse, show: () => {}, aim: () => {},
+};
+const settle = (canShow) => { robot.canShow = canShow; robot.onReady?.(); };
+
 /** `aria` holds names without the prefix: { label: 'Zoom in' }. */
 function element(tag, className, props = {}, aria = {}) {
   const made = Object.assign(document.createElement(tag), { className, ...props });
@@ -50,6 +61,20 @@ function canExplore() {
   const probe = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
   probe?.getExtension('WEBGL_lose_context')?.loseContext();
   return Boolean(probe);
+}
+
+/** A model file, unpacked by a worker. */
+async function unpack(path) {
+  const worker = new Worker('/assets/js/robot-model.js', { type: 'module' });
+  try {
+    return await new Promise((resolve, reject) => {
+      worker.onmessage = ({ data }) => (data.error ? reject(new Error(data.error)) : resolve(data.model));
+      worker.onerror = () => reject(new Error('the worker did not start'));
+      worker.postMessage(new URL(path, window.location.href).href);
+    });
+  } finally {
+    worker.terminate();
+  }
 }
 
 /** The cube at the top right. `onPick` gets the direction of the side, edge or corner that was pressed. */
@@ -106,6 +131,10 @@ function initExplore(stage) {
   let canvas = null, renderer = null, loading = null, solid = [];
   let ticket = 0;          // goes up when a load is let go
   let stillUntil = 0;      // the time at which the first picture has faded in
+  let pose = null;         // where the moving parts are; null at rest
+  let lastPose = null;     // the one in the picture before
+  let scenes = null;       // robot-scenes.js, once a scene or a move is wanted
+  let waiting = [];        // who waits for the 3D view: [resolve, reject]
   let isBehind = false;    // the picture still has to catch up with what was done while it loaded
   const quality = { far: 1, near: 1 }; // zoomed in, the robot fills the picture and takes longer to draw
   let lastTime = 0, slowness = 0, lastReady = 0, slowTimes = 0;
@@ -115,29 +144,19 @@ function initExplore(stage) {
   const load = () => {
     const mine = ticket;
     loading ??= (async () => {
-      const worker = new Worker('/assets/js/robot-model.js', { type: 'module' });
-      try {
-        const unpacked = new Promise((resolve, reject) => {
-          worker.onmessage = ({ data }) => (data.error ? reject(new Error(data.error)) : resolve(data.model));
-          worker.onerror = () => reject(new Error('the worker did not start'));
-        });
-        worker.postMessage(new URL(MODEL, window.location.href).href);
-        const [{ createRenderer }, model] = await Promise.all([import('./robot-gl.js'), unpacked]);
-        if (mine !== ticket) return;
-        const picture = element('canvas', 'explore__canvas', {}, { hidden: true });
-        const made = await createRenderer(picture, model, { ground: GROUND, isSmall: !hasFinePointer() });
-        if (mine !== ticket) { made.release(); return; }
-        [canvas, renderer] = [picture, made];
-        solid = Array.from({ length: model.boxes.length / 6 }, (_, part) => ({
-          box: model.boxes.slice(part * 6, part * 6 + 6), from: model.flights[part * 4 + 3] + model.fly / 2,
-        }));
-        canvas.addEventListener('webglcontextlost', onLost);
-        stage.prepend(canvas);
-        fit();
-        animate(isOn ? step : prepare);
-      } finally {
-        worker.terminate();
-      }
+      const [{ createRenderer }, model] = await Promise.all([import('./robot-gl.js'), unpack(MODEL)]);
+      if (mine !== ticket) return;
+      const picture = element('canvas', 'explore__canvas', {}, { hidden: true });
+      const made = await createRenderer(picture, model, { ground: GROUND, isSmall: !hasFinePointer() });
+      if (mine !== ticket) { made.release(); return; }
+      [canvas, renderer] = [picture, made];
+      solid = Array.from({ length: model.boxes.length / 6 }, (_, part) => ({
+        box: model.boxes.slice(part * 6, part * 6 + 6), from: model.flies[part] + model.fly / 2,
+      }));
+      canvas.addEventListener('webglcontextlost', onLost);
+      stage.prepend(canvas);
+      fit();
+      animate(isOn ? step : prepare);
     })().catch((error) => { if (mine === ticket) turnOff(error); });
     return loading;
   };
@@ -148,7 +167,11 @@ function initExplore(stage) {
     canvas?.removeEventListener('webglcontextlost', onLost);
     canvas?.remove();
     renderer?.release();
-    [canvas, renderer, loading, swing] = [null, null, null, null];
+    [canvas, renderer, loading, swing, pose, lastPose, fielded] = [null, null, null, null, null, null, null];
+    robot.isShown = false;
+    waiting.forEach(([, reject]) => reject(new Error('the 3D view was let go')));
+    waiting = [];
+    robot.onRelease?.();
     [isOn, isOwn, shown, isBehind, lastReady] = [false, false, false, false, 0];
     hint.classList.add('is-used');
     build.isCovered = false;
@@ -170,6 +193,7 @@ function initExplore(stage) {
     [cube.box, tools, hint, help].forEach((part) => part.remove());
     stage.classList.remove('can-explore', 'is-grabbed', 'is-bare');
     ['tabindex', 'role', 'aria-label', 'aria-describedby'].forEach((name) => stage.removeAttribute(name));
+    settle(false);
   }
 
   function onLost(event) {
@@ -233,13 +257,17 @@ function initExplore(stage) {
     }
     const isMoving = isFading || Boolean(swing) || (isOwn && view !== goal);
     const range = view.zoom > 1.5 ? 'near' : 'far';
-    if (isMoving && time < 200) measure(time, range);
+    if ((isMoving || pose !== lastPose) && time < 200) measure(time, range);
+    lastPose = pose;
     fit();
-    const isBetter = renderer.draw(view, build.share, quality[range]);
+    const isBetter = renderer.draw(view, build.share, quality[range], pose);
     turnCube(isFading);
     stage.classList.toggle('is-zoomed', view.zoom > ZOOMED);
     if (!shown) {
       shown = true;
+      robot.isShown = true;
+      waiting.forEach(([resolve]) => resolve());
+      waiting = [];
       stage.classList.remove('is-loading');
       stage.classList.add('is-explored');
       hint.classList.add('is-used');
@@ -291,6 +319,38 @@ function initExplore(stage) {
     begin(nextPace);
     goal = zoomed(goal, factor, ...at);
   };
+
+  // ---------- For work.js ----------
+
+  let fielded = null;      // the second model, asked for once
+  const addField = async () => {
+    const mine = ticket;
+    const added = await unpack(FIELD);
+    if (mine === ticket) renderer.addField(added);
+  };
+  Object.assign(robot, {
+    /** The 3D view with the finished robot. A scene also needs the goals and the loader. */
+    async start(isScene) {
+      const mine = ticket;
+      [scenes] = await Promise.all([import('./robot-scenes.js'), robot.isShown ? null : new Promise((resolve, reject) => {
+        const wasOwn = isOwn;
+        waiting = [...waiting, [resolve, reject]];
+        begin(PACE.step);
+        isOwn = wasOwn; // nobody has turned the robot yet, so the camera goes on following the build
+      })]);
+      if (!isScene) return;
+      fielded ??= addField().catch((error) => {
+        if (mine === ticket) fielded = null; // the next press asks for it again
+        throw error;
+      });
+      await fielded;
+    },
+    show(state) {
+      pose = state && scenes ? scenes.poseOf(state) : null;
+      run();
+    },
+    aim(to) { if (isOn) swingTo(to); },
+  });
 
   // ---------- Controls ----------
 
@@ -441,6 +501,7 @@ function initExplore(stage) {
     else cube.turnTo(homeView(build.share));
   };
   build.onChange();
+  settle(true);
   const sizes = new ResizeObserver(() => { if (shown) run(); });
   sizes.observe(stage);
   const away = new IntersectionObserver(([entry]) => {
@@ -451,11 +512,14 @@ function initExplore(stage) {
 
 const stage = document.querySelector('.assembly__stage');
 if (stage) {
-  // Asking for WebGL takes a moment, so it waits until the stage is near
-  const near = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
+  // Asking for WebGL takes a moment, so it waits until the stage is near, or until a scene is pressed before that
+  const ask = () => {
     near.disconnect();
+    robot.start = refuse;
     if (canExplore()) initExplore(stage);
-  }, { rootMargin: '50% 0px' });
+    else settle(false);
+  };
+  const near = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) ask(); }, { rootMargin: '50% 0px' });
+  robot.start = () => { ask(); return robot.start(); };
   near.observe(stage);
 }

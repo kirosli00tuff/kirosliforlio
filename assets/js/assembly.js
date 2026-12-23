@@ -9,14 +9,16 @@ const WINDOW = 5;       // decoded frames kept on each side of the current one
 const KEEP_EVERY = 10;  // frames that stay decoded, so a fast jump always has something close
 const PARALLEL = 4;     // downloads at a time
 const HOLD = 0.1;       // share of a screen to scroll before the build starts, at least
+const WORK = 0.8;       // screens of scroll for "See it work" after the last step, the same as in assembly.css
 // Where each step starts, as a share of the sequence. Set by the render: at these frames of 60 no part is in the air.
 const LAST_FRAME = 59;
 const STARTS = [0, 7, 16, 24, 33, 41, 48].map((frame) => frame / LAST_FRAME);
 const BUILD_SHARE = 0.55; // share of a step's scroll in which its parts move; then they hold still for reading
 
 /** Shared with explore.js, which can put a 3D view over the frames: how far the build is (0 to 1), whether the
-    frames are covered, `onChange` to hear about it, and `redraw` to bring the current frame back. */
-export const build = { share: 1, isCovered: false, onChange: null, redraw: null };
+    frames are covered, `onChange` to hear about it, and `redraw` to bring the current frame back. And with work.js:
+    `onWork` hears when the part after the last step starts (true) and ends (false), `toWork` scrolls there. */
+export const build = { share: 1, isCovered: false, onChange: null, redraw: null, onWork: null, toWork: null };
 
 const root = document.documentElement;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -136,6 +138,7 @@ function initAssembly(section) {
   let drawn = -1;
   let shown = '';
   let wanted = -1;
+  let isAtWork = false;
 
   const draw = (isForced = false) => {
     const frame = frames.nearest(wanted);
@@ -175,6 +178,7 @@ function initAssembly(section) {
     return isMoving;
   };
 
+  /** `share`: how far the page is through the seven steps, from 1 on it is at "See it work". `rest`: px to get there. */
   const progress = () => {
     const { top, height } = track.getBoundingClientRect();
     const screen = pin.offsetHeight;
@@ -182,15 +186,25 @@ function initAssembly(section) {
     const titleEnd = intro.getBoundingClientRect().bottom - top;
     const listStart = list.getBoundingClientRect().top - pin.getBoundingClientRect().top;
     const hold = Math.max(screen * HOLD, titleEnd - listStart);
-    return clamp((-top - hold) / (height - screen - hold), 0, 1);
+    const length = height - screen * (1 + WORK) - hold;
+    return { share: (-top - hold) / length, rest: top + hold + length };
+  };
+
+  const showWork = (isNow) => {
+    if (isNow === isAtWork) return;
+    isAtWork = isNow;
+    section.classList.toggle('is-at-work', isNow);
+    build.onWork?.(isNow);
   };
 
   const onScroll = () => {
     // On wide screens the list waits until the title has moved out of its way.
     const isClear = intro.getBoundingClientRect().bottom < list.getBoundingClientRect().top;
     section.classList.toggle('is-under-way', isClear);
-    const place = placeAt(progress());
+    const { share } = progress();
+    const place = placeAt(share);
     showStep(place);
+    showWork(share >= 1);
     position.to(place.share * (count - 1));
     animate(tick);
   };
@@ -214,6 +228,7 @@ function initAssembly(section) {
     frames.stop();
     build.share = 1; // the still picture shows the finished robot
     build.redraw = null;
+    build.toWork = null;
     // The page gets shorter here. What the reader is looking at below the stage stays where it is.
     const next = section.nextElementSibling;
     const before = next.getBoundingClientRect().top;
@@ -238,7 +253,10 @@ function initAssembly(section) {
   const sizes = new ResizeObserver(resize);
 
   build.redraw = () => draw(true);
-  position.jump(placeAt(progress()).share * (count - 1));
+  build.toWork = () => {
+    if (!isAtWork) window.scrollBy({ top: progress().rest + (pin.offsetHeight * WORK) / 2, behavior: 'instant' });
+  };
+  position.jump(placeAt(progress().share).share * (count - 1));
   render();
   resize();
   near.observe(section);

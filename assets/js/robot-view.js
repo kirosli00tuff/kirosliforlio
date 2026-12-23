@@ -65,7 +65,7 @@ export function moved(view, x, y) {
 
 /** Magnified around the point (x, y) of the picture, which stays where it is. Fully zoomed out is centred again. */
 export function zoomed(view, factor, x = 0, y = 0) {
-  const zoom = clamp(view.zoom * factor, 1, MAX_ZOOM);
+  const zoom = clamp(view.zoom * factor, Math.min(1, view.zoom), MAX_ZOOM); // a scene can start further away
   const keep = 1 - view.zoom / zoom;
   const next = { ...moved(view, x * keep, y * keep), zoom };
   if (zoom >= view.zoom) return next;
