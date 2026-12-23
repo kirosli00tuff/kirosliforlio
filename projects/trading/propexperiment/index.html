@@ -17,7 +17,15 @@
 <meta property="og:image:alt" content="Trading Research by Kiros Li, over a mountain.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fbfbfd">
-<script>document.documentElement.classList.add('js', 'stage-live')</script>
+<script>
+  {
+    // Pinned or not is decided here, before the first paint. stage.js decides again when the screen turns.
+    const root = document.documentElement;
+    root.dataset.stagePin = 'screen and (prefers-reduced-motion: no-preference) and (min-height: 38rem), screen and (prefers-reduced-motion: no-preference) and (min-width: 60rem) and (min-height: 33rem)';
+    root.classList.add('js');
+    root.classList.toggle('stage-live', matchMedia(root.dataset.stagePin).matches);
+  }
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap" media="print" onload="this.media='all'">
@@ -139,9 +147,9 @@
 <div><h3 class="figure__title" id="chart-luck-title">The more I try, the better luck looks</h3>
 <p class="stage__say" data-say>One try with no edge. Where it ends is luck.</p></div>
 <div class="stage__body">
-<div class="stage__view"><canvas data-main aria-hidden="true"></canvas><p class="stage__note">Made-up random curves, not my trades</p><noscript><img src="/assets/img/stage/luck.webp" width="1360" height="765" loading="lazy" alt="1,076 made-up account curves with no edge, over 14 years. The best one is blue."></noscript></div>
+<div class="stage__view"><canvas data-main aria-hidden="true"></canvas><p class="stage__note">Made-up random curves, not my trades</p><img class="stage__still" src="/assets/img/stage/luck.webp" width="1360" height="765" loading="lazy" alt="1,076 made-up account curves with no edge, over 14 years. The best one is blue."></div>
 <div class="stage__side">
-<dl class="stage__facts"><div><dt>Tries</dt><dd data-tries>1</dd></div><div class="is-blue"><dt>Best Sharpe ratio</dt><dd data-best>0.00</dd></div><div class="is-dotted"><dt>Luck, computed</dt><dd data-computed>0.00</dd></div></dl>
+<dl class="stage__facts"><div><dt>Tries</dt><dd data-tries>0</dd></div><div class="is-blue"><dt>Best Sharpe ratio</dt><dd data-best>–</dd></div><div class="is-dotted"><dt>Luck, computed</dt><dd data-computed>–</dd></div></dl>
 <div class="stage__small"><canvas data-side aria-hidden="true"></canvas></div>
 </div>
 </div>
@@ -157,7 +165,7 @@
 </div>
 </div>
 <div class="wrap stage__after">
-<p class="figure__caption">Every curve is random, has no edge and covers 14&nbsp;years. The dotted line in the small chart is the best Sharpe ratio I computed for luck alone. The tries do not depend on each other. My real trials are not that even, so this is a guide and not the exact bar I use.</p>
+<p class="figure__caption">Every curve is random, has no edge and covers 14&nbsp;years. For each number of tries I also computed how high the best Sharpe ratio gets by luck alone. The tries do not depend on each other. My real trials are not that even, so this is a guide and not the exact bar I use.</p>
 <details class="figure__data"><summary>Show data<span class="vh"> for “The more I try, the better luck looks”</span></summary>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Data for “The more I try, the better luck looks”"><table class="table"><thead><tr><th scope="col">Number of tries</th><th scope="col" class="num">Best from luck (computed)</th></tr></thead>
 <tbody><tr><th scope="row">1</th><td class="num">0.00</td></tr>

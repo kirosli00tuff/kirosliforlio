@@ -1,6 +1,6 @@
 // luck-engine.js: made-up accounts with no edge. No page code in here, so the maths can be tested alone.
 // A try is a random walk over 14 years. Every walk swings by the same amount, 1 unit a year, and has no drift.
-// Its yearly Sharpe ratio is the average gain a year over the swing a year: where it ends, divided by 14.
+// Its yearly Sharpe ratio is the average gain a year over the true swing a year (1): where it ends, divided by 14.
 
 export const YEARS = 14;
 export const STEPS_A_YEAR = 4;

@@ -4,19 +4,21 @@ import { MAX_TRIES, STEPS, YEARS, createRun, drawNewYears, expectedBest } from '
 import { clamp, createPen, createSpeaker, fitCanvas, followScroll, token, whole } from './stage.js';
 
 const FIRST_SEED = MAX_TRIES; // the first run always uses this one, whatever it shows
-const FIRST_CURVE = 0.08;     // share of the scroll in which the first curve grows alone
 const GROWS_UNTIL = 24;       // up to this many tries each new curve grows from left to right
 const CURVES_A_FRAME = 240;
 const KEEP_AT = [30, 120, 400]; // copies of the grey curves, for scrolling back
-const LOW = -13;
-const HIGH = 15;
+const LOW = -15;
+const HIGH = 16;
 const FINE = 1000;
-const NOTE = 34;            // px at the top for the label "Made-up random curves"
+const NOTE = 54;            // px at the top for the label "Made-up random curves" and one number
+const NUMBER = 56;          // px, the width of a number at the end of a curve
 const DRAWN = 0.985;        // a curve that is this far along counts as drawn
 const SCROLLED_ON = 0.02;   // the scroll takes over again after this share
+const NOTHING = '–';
 const FIRST_LIMIT = 100; // the third caption starts here
 
-const countAt = (share) => (share < FIRST_CURVE ? share / FIRST_CURVE : MAX_TRIES ** ((share - FIRST_CURVE) / (1 - FIRST_CURVE)));
+// The first curve grows while the stage comes in. From there each step of the scroll multiplies the tries.
+const countAt = (share) => (share < 0 ? 1 + share : MAX_TRIES ** share);
 const sharpeText = (value) => value.toFixed(2).replace('-', '−').replace('−0.00', '0.00');
 
 /** The grey curves. They are drawn once and kept, so a frame only adds the new ones. */
@@ -114,10 +116,13 @@ export function start(track) {
     const done = Math.floor(count);
     const isBusy = crowd.fill(done, Math.min(big.dpr, 1.5));
     const bestIndex = done ? run.best(done) : -1;
-    const top = newYears ? Math.max(HIGH, run.curve(bestIndex)[STEPS] + Math.max(...newYears.walk) + 1) : HIGH;
-    const ceiling = HIGH + (top - HIGH) * wide;
+    const usual = bestIndex < 0 ? HIGH : Math.max(HIGH, ...run.curve(bestIndex)); // a very lucky curve raises the ceiling
+    const top = newYears ? Math.max(usual, run.curve(bestIndex)[STEPS] + Math.max(...newYears.walk)) : usual;
+    const ceiling = usual + (top - usual) * wide;
     const x = (year) => (year / years) * width;
     const y = (level) => NOTE + ((ceiling - level) / (ceiling - LOW)) * (height - NOTE);
+    // A number stands above the last part of its curve, as wide as the number is
+    const above = (values, base) => y(base + Math.max(...values.slice(-1 - Math.ceil((NUMBER / x(YEARS)) * STEPS)))) - 12;
     const stroke = (values, from, until, base, color, lineWidth, alpha = 1) => {
       const last = clamp(until) * STEPS;
       context.globalAlpha = alpha;
@@ -181,13 +186,12 @@ export function start(track) {
           if (freshGrowth.value > DRAWN * FINE) {
             const level = end + newYears.walk[STEPS];
             dot(2 * YEARS - 0.15, level, colors.ink);
-            const highest = Math.max(...newYears.walk.subarray(-10)) + end; // the number stands above the end of its line
-            penBig(sharpeText(newYears.sharpe), width - 12, Math.max(y(highest) - 12, NOTE), { size: 17, weight: 600, color: colors.ink, align: 'right', halo: colors.ground });
+            penBig(sharpeText(newYears.sharpe), width - 12, above(newYears.walk, end), { size: 17, weight: 600, color: colors.ink, align: 'right', halo: colors.ground });
           }
         }
         const inset = wide > 0.5 ? 0 : 0.12;
         dot(YEARS - inset, end, colors.blue);
-        penBig(sharpeText(run.sharpes[bestIndex]), x(YEARS) - 12, Math.max(y(end) - 14, NOTE), { size: 17, weight: 600, color: colors.blue, align: 'right', halo: colors.ground });
+        penBig(sharpeText(run.sharpes[bestIndex]), x(YEARS) - 12, above(values, 0), { size: 17, weight: 600, color: colors.blue, align: 'right', halo: colors.ground });
       }
     }
     if (wide < 0.5) {
@@ -243,7 +247,14 @@ export function start(track) {
   }
 
   function write() {
-    const done = Math.max(1, Math.floor(count));
+    const done = Math.floor(count);
+    if (!done) {
+      say.textContent = createCaption(0);
+      tries.textContent = '0';
+      best.textContent = NOTHING;
+      computed.textContent = NOTHING;
+      return;
+    }
     const sharpe = run.sharpes[run.best(done)];
     const words = createCaption(done, sharpe, newYears);
     if (say.textContent !== words) say.textContent = words;
@@ -251,7 +262,7 @@ export function start(track) {
     best.textContent = sharpeText(sharpe);
     computed.textContent = sharpeText(expectedBest(done));
     slider.setAttribute('aria-valuetext', `${whole.format(done)} ${done === 1 ? 'try' : 'tries'}, best Sharpe ratio ${sharpeText(sharpe)}`);
-    summary.textContent = `${whole.format(done)} made-up accounts with no edge, over 14 years. The best has a yearly Sharpe ratio of ${sharpeText(sharpe)}. Luck alone is expected to give ${sharpeText(expectedBest(done))}.${newYears ? ` On 14 new years the same account gets ${sharpeText(newYears.sharpe)}.` : ''}`;
+    summary.textContent = `${whole.format(done)} made-up ${done === 1 ? 'account' : 'accounts'} with no edge, over 14 years. The best has a yearly Sharpe ratio of ${sharpeText(sharpe)}. Luck alone is expected to give ${sharpeText(expectedBest(done))}.${newYears ? ` On 14 new years the same account gets ${sharpeText(newYears.sharpe)}.` : ''}`;
   }
 
   const paint = () => drawMain();
