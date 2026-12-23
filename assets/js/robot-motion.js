@@ -12,7 +12,8 @@ export const REST = {
   intake: 0, top: 0,                  // turned so far: intake > 0 pulls in, top > 0 sends to the long goal
   left: 0, right: 0, side: 0,         // the way the wheels have rolled, in inches
   x: 0, y: 0, heading: 0,             // where the robot has driven to, and how far it has turned to the right
-  balls: [],                          // { along, from, to, away, down, colour }, see ballAt
+  rise: 0,                            // degrees that the front of the robot is lifted; the back wheels stay on the floor
+  balls: [],                          // { along, from, to, away, down, free, colour }, see ballAt
   field: null,                        // { name, away }: the goal or loader in the picture
   fade: 0, mark: null, lamp: 0,       // how far the near side has faded, the part to colour, the light of the sensor
 };
@@ -23,6 +24,7 @@ export const CHANNEL = -5.15;         // the middle of the channel, along x
 const UNIT = 0.254;                   // the 3D model counts in tenths of a metre
 const WHEEL = 1.375, POD = 1;
 const MIDDLE = [CHANNEL, -2.296, 0];   // between the wheels: the robot turns about this point
+const BACK_AXLE = [0, -7.546, 0.368];
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
 const X = [1, 0, 0];
 
@@ -54,13 +56,21 @@ const HOOD_MOST = 24.8;
 const HOOD = { hinge: [0, -1.672, 16.207], fixed: [-1.598, 9.462], pin: [-4.71, 15.627], idle: 0.5157, travel: 1.683, left: -7.848, right: -2.424 };
 const HOOD_BANDS = { L: [[-7.05, -6.17, 14.8], [-7.05, -5.68, 15.385]], R: [[-3.22, -6.17, 14.8], [-3.22, -5.68, 15.385]] };
 // The pin of the floating intake can slide in a slot, so blocks lift it a little before the rod has to follow.
-const FLOAT = { hinge: [0, -0.5, 5.06], slot: 0.36, travel: 0.836, most: 14, left: [[-7.042, 5.832, 10.164], [-7.542, 3.872, 2.991]], right: [[-3.01, 5.833, 10.163], [-2.51, 3.634, 2.963]] };
+// At rest the rod is `out` all the way. A black spacer on it lets it come in by `travel` only: that lifts the front row a little, and in the slots
+// it can still ride up on a block, to `most` degrees. Slot and spacer alone leave 11; on the steep plate of a loader and on the floor of the lower goal the blocks
+// need a quarter inch of rod more. On the real robot the soft wheels give there.
+const FLOAT = { hinge: [0, -0.5, 5.06], slot: 0.36, out: 0.984, travel: 0.57, most: 14, left: [[-7.042, 5.403, 9.906], [-7.042, 3.857, 2.983]], right: [[-3.01, 5.404, 9.905], [-2.51, 3.634, 2.963]] };
+// The ramp below it: six rubber bands around small rollers, from the left to the right end. Two straight ones, and between them two pairs that cross.
+// They are tight, so a block bends them only a little, straight away from the ramp.
+const BANDS = [[[-8.02, -1.1, 1.86], [-2.22, -0.75, 1.7]], [[-8.02, 0.45, 0.967], [-2.22, -0.2, 1.305]], [[-8.02, -0.5, 1.461], [-2.22, 0.75, 0.811]],
+  [[-8.8, 3.05, -0.385], [-2.22, 1.7, 0.317]], [[-8.02, 1.35, 0.499], [-1.5, 3.05, -0.385]], [[-8.8, 3.45, -0.593], [-1.5, 3.45, -0.593]]];
+const BAND_DOWN = [0, -0.4613, -0.8872];
 const CHAIN_C = [0.534, 6.186];       // the chain from the second row to the first fixed roller
 const IDLER = [-1.864, 16.669];       // the chain to the upper row of the hood
 
 export const LINKS = ['still', 'float', 'chainBC', 'floatBodyL', 'floatBodyR', 'floatRodL', 'floatRodR', 'hood', 'chainHood',
   'hoodBodyL', 'hoodBodyR', 'hoodRodL', 'hoodRodR', 'hoodBandL', 'hoodBandR', 'scraper', 'plate', 'cordL', 'cordR', 'scraperBody', 'scraperRod', 'arm', 'armBody', 'armRod', 'armBands',
-  'podF', 'podS', ...Object.keys(SHAFTS), ...['right', 'left'].flatMap((side) => DRIVE.map((_, i) => `${side}${i}`))];
+  'podF', 'podS', ...BANDS.flatMap((_, i) => [`band${i}L`, `band${i}R`]), ...Object.keys(SHAFTS), ...['right', 'left'].flatMap((side) => DRIVE.map((_, i) => `${side}${i}`))];
 
 const rad = (degrees) => (degrees * Math.PI) / 180;
 const deg = (radians) => (radians * 180) / Math.PI;
@@ -131,12 +141,13 @@ const WAYS = {
   upper: { length: 15.45, points: [-2.16, 16.61, -2.59, 15.81, -3.28, 15.05, -3.68, 14.21, -3.79, 13.3, -3.67, 12.4, -3.79, 11.51, -4.2, 10.78, -4.92, 10.29, -5.8, 10.07, -6.69, 9.87, -7.58, 9.68, -8.45, 9.43, -9.36, 9.36, -10.27, 9.35, -11.18, 9.35, -12.09, 9.35, -13, 9.35] },
   drop: { length: 13.5, points: [...DOWN, -8.79, 9.4, -9.69, 9.36, -10.59, 9.35, -11.49, 9.35, -12.39, 9.35] },
   out: { length: 24.3, points: [...DOWN, -8.77, 9.32, -9.59, 8.93, -10.33, 8.42, -10.98, 7.8, -11.54, 7.1, -12.02, 6.34, -12.45, 5.55, -12.92, 4.78, -13.45, 4.05, -13.86, 3.25, -14.12, 2.39, -14.3, 1.51, -14.62, 0.7, -15.45, 0.6, -16.35, 0.6, -17.25, 0.6, -18.15, 0.6] },
-  lower: { length: 6.28, points: [4.26, 0.8, 5.16, 0.71, 6.04, 0.85, 6.92, 1.03, 7.81, 1.17, 8.7, 1.17, 9.6, 1.17, 10.5, 1.17] },
+  // Seen from the robot with its front lifted by 1.6 degrees (ON_GOAL.rise in robot-scenes.js), so that the blocks roll level on the floor of the goal
+  lower: { length: 9.36, points: [-0.39, 3.74, -0.08, 3.29, 0.26, 2.85, 0.66, 2.48, 1.14, 2.21, 1.63, 1.95, 2.12, 1.7, 2.6, 1.45, 3.1, 1.2, 3.61, 1, 4.15, 0.91, 4.7, 0.88, 5.25, 0.86, 5.8, 0.85, 6.3496, 0.8342, 6.8997, 0.8188, 7.4499, 0.8035, 8, 0.7881] },
   load: { length: 10.85, points: [8.805, 8.602, 8.805, 8.15, 8.805, 7.698, 8.805, 7.246, 8.805, 6.794, 8.805, 6.342, 8.805, 5.89, 8.805, 5.438, 8.805, 4.986, 8.805, 4.533, 8.805, 4.081, 8.805, 3.629, 8.804, 3.177, 8.625, 2.774, 8.24, 2.54, 7.842, 2.326, 7.444, 2.112, 7.046, 1.898, 6.647, 1.684, 6.249, 1.47, 5.851, 1.256, 5.454, 1.04, 5.105, 0.755, 4.701, 0.7, 4.26, 0.8] },
 };
 /** Places along the way, in inches from a point on the floor in front: where a load of nine rests, the first at the hood. */
 export const QUEUE = [40.01, 36.71, 33.29, 30.05, 26.69, 23.03, 19.55, 16.02, 12.72];
-export const ALONG = { front: 9.78, turnover: 22.01, branch: 36.47, end: 40.01 };
+export const ALONG = { front: 9.78, ramp: 15.46, turnover: 22.01, branch: 36.47, end: 40.01 };
 const ROLL = deg(1 / BALL);           // degrees that a block turns for each inch it rolls
 
 /** A smooth curve through the points of a way. Before and after them it goes straight on. */
@@ -152,17 +163,20 @@ function follow({ points, length }, at) {
   });
 }
 
+const between = (a, b, share) => a.map((value, i) => value + (b[i] - value) * share);
+
 /** The place of a block and how far it has rolled. `along` is its way so far; it came `from` the 'floor', a loader ('load') or
     goes back to the 'lower' goal, and goes on `to` the 'long' or 'upper' goal, or from the hood back down: into the upper goal ('drop') or 'out'.
-    `away` and `down` move one that is not in the robot yet. */
-export function ballAt({ along, from = 'floor', to = 'long', away = 0, down = 0 }) {
-  const { front, turnover, branch, end } = ALONG;
+    `away` and `down` move one that is not in the robot yet. `free` is 1 once the floating intake is lifted: the block then lies on the
+    tight bands, and with 0 the rollers still press it into them. */
+export function ballAt({ along, from = 'floor', to = 'long', away = 0, down = 0, free = 1 }) {
+  const { front, ramp, turnover, branch, end } = ALONG;
   const leaves = to === 'upper' ? branch : end;
   const rolled = ROLL * (along < turnover ? along : 2 * turnover - Math.min(along, leaves) + Math.max(0, along - leaves));
   let at;
   if (along > leaves) at = follow(WAYS[to], along - leaves);
   else if (along < front && from === 'load') at = follow(WAYS.load, WAYS.load.length + along - front);
-  else if (along < front && from === 'lower') at = follow(WAYS.lower, front - along);
+  else if (along < ramp && from === 'lower') at = between(follow(WAYS.main, along), follow(WAYS.lower, ramp - along), free);
   else at = follow(WAYS.main, along);
   return { place: [CHANNEL, at[0] + away, at[1] - down], rolled };
 }
@@ -182,7 +196,9 @@ export function nextTo(ball, way = 1) {
 
 // The two rows of the floating intake and how close a block comes. In front it lies in the gap between two wheels, so it sinks in a little.
 const GAP = 0.75;
-const AXLES = [[4.642, 1.967, 1 + Math.sqrt(BALL ** 2 - GAP ** 2) - 0.12], [2.041, 3.5, 0.8125 + BALL - 0.12]];
+// With the intake down the front wheels press that much. Lifted, it hangs in the slots of its brackets and only its own weight lies on them.
+const PRESS = 0.12, LIGHT = 0;
+const AXLES = [[4.642, 1.967, 1 + Math.sqrt(BALL ** 2 - GAP ** 2), LIGHT], [2.041, 3.5, 0.8125 + BALL, PRESS]];
 /** The smallest angle at which nothing is in the way. */
 function leastAngle(isFree, most) {
   if (isFree(0)) return 0;
@@ -194,17 +210,39 @@ function leastAngle(isFree, most) {
   return high;
 }
 
-/** How far the blocks lift the floating intake: just enough to let each of them pass. */
-export function floatFor(places) {
+/** How far the blocks lift the floating intake: enough to let each of them pass, or as far as it goes; then the soft wheels give a little more.
+    `lifted` is 1 while the cylinders hold it up. */
+export function floatFor(places, lifted = 0) {
   const [, y0, z0] = FLOAT.hinge;
   const isFree = (degrees) => {
     const c = Math.cos(rad(degrees)), s = Math.sin(rad(degrees));
-    return AXLES.every(([y, z, near]) => {
+    return AXLES.every(([y, z, touching, light]) => {
       const a = y0 + (y - y0) * c - (z - z0) * s, b = z0 + (y - y0) * s + (z - z0) * c;
+      const near = touching - PRESS + (PRESS - light) * lifted;
       return places.every(([, py, pz]) => Math.hypot(py - a, pz - b) >= near);
     });
   };
   return leastAngle(isFree, FLOAT.most);
+}
+
+const middleOf = ([left, right]) => left.map((value, i) => (value + right[i]) / 2);
+
+/** How far the blocks bend each band of the ramp, in inches. */
+function dipsUnder(places) {
+  const [, ny, nz] = BAND_DOWN;
+  return BANDS.map((band) => {
+    const [, y, z] = middleOf(band);
+    return Math.max(0, ...places.map(([, py, pz]) => {
+      const a = y - py, b = z - pz, below = a * ny + b * nz, beside = a * a + b * b - below ** 2;
+      return beside < BALL ** 2 ? Math.sqrt(BALL ** 2 - beside) - below : 0;
+    }));
+  });
+}
+
+/** Both halves of a band, from its ends to the middle, which a block pushes down by `dip`. */
+function bandHalves(band, dip) {
+  const middle = middleOf(band), pushed = middle.map((value, i) => value + BAND_DOWN[i] * dip);
+  return band.map((end) => stretch(end, middle, pushed));
 }
 
 // The hood in the side view: the axle of its flex wheels, and its clear plate from the wheels to the edge
@@ -279,15 +317,19 @@ export function placesOf(state) {
   at.chainHood = aim(inPlane(upper[0], IDLER), upper, apply(at.hood, upper));
 
   const pulled = angleFor({ hinge: FLOAT.hinge, fixed: FLOAT.left[0].slice(1), pin: FLOAT.left[1].slice(1) }, -FLOAT.travel * float);
-  const floatLift = Math.max(pulled, Math.min(push, FLOAT.most), floatFor(blocks.map(({ place }) => place)));
+  const floatLift = Math.max(pulled, Math.min(push, FLOAT.most), floatFor(blocks.map(({ place }) => place), float));
   at.float = turn(FLOAT.hinge, X, floatLift);
+  let floatOut = 0;
   for (const [end, [fixed, pin]] of [['L', FLOAT.left], ['R', FLOAT.right]]) {
     const moved = apply(at.float, pin);
     const change = lengthOf(minus(moved, fixed)) - lengthOf(minus(pin, fixed));
     const pull = cylinder(fixed, pin, moved, -Math.min(FLOAT.slot, Math.max(0, -change - FLOAT.travel * float)));
     at[`floatBody${end}`] = pull.body;
     at[`floatRod${end}`] = pull.rod;
+    if (end === 'L') floatOut = FLOAT.out + pull.out;
   }
+  const dips = dipsUnder(blocks.map(({ place }) => place));
+  BANDS.forEach((band, i) => { [at[`band${i}L`], at[`band${i}R`]] = bandHalves(band, dips[i]); });
   const second = SHAFTS.rowB[3];
   at.chainBC = aim(inPlane(second[0], CHAIN_C), second, apply(at.float, second));
 
@@ -302,11 +344,11 @@ export function placesOf(state) {
   at.podF = turn([-4.61, -2.32, -0.02], X, -deg((left + right) / 2 / POD));
   at.podS = turn([-5.555, -5.12, -0.02], [0, 1, 0], deg(side / POD));
 
-  return { at, blocks, floatLift, hoodLift, rods: { arm: armPush.out, scraper: scraperPush.out, hood: hoodOut } };
+  return { at, blocks, floatLift, hoodLift, dips, rods: { arm: armPush.out, scraper: scraperPush.out, hood: hoodOut, float: floatOut } };
 }
 
 /** The way of the whole robot across the field, with everything it carries. */
-export const driveOf = ({ x, y, heading }) => times(shift([x, y, 0]), turn(MIDDLE, [0, 0, 1], -heading));
+export const driveOf = ({ x, y, heading, rise }) => times(times(shift([x, y, 0]), turn(MIDDLE, [0, 0, 1], -heading)), turn(BACK_AXLE, X, rise));
 
 /** The places of all links as numbers for the graphics card: three rows of four for each, in the model's units. */
 export function matricesOf(at, drive = IDENTITY) {

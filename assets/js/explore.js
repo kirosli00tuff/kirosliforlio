@@ -520,6 +520,6 @@ if (stage) {
     else settle(false);
   };
   const near = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) ask(); }, { rootMargin: '50% 0px' });
-  robot.start = () => { ask(); return robot.start(); };
+  robot.start = (isScene) => { ask(); return robot.start(isScene); };
   near.observe(stage);
 }
