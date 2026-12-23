@@ -13,6 +13,7 @@ const STEPS = 6;            // parts of a scene with reduced motion
 const JUMP = 10;            // s, enough for every switch to reach its end at once
 const NUDGE = 0.2;          // s of turning for one press with reduced motion
 const NEARLY = 0.01;        // s
+const UP = 0.7;             // from here on a part counts as up: a scraper that rests on the lower goal (0.55) is down
 
 function initWork(panel, stage) {
   const find = (selector) => panel.querySelector(selector);
@@ -47,7 +48,7 @@ function initWork(panel, stage) {
   };
   /** In a scene the switches show what the robot does. */
   const follow = (state) => switches.forEach((part) => {
-    const on = state[part.dataset.move] > 0.5;
+    const on = state[part.dataset.move] > UP;
     if (on !== isOn(part)) mark(part, on);
   });
   const isAtEnd = () => Boolean(scene) && time > scene.length - NEARLY;

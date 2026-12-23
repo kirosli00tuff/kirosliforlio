@@ -100,16 +100,25 @@ function upperCenter(t) {
   };
 }
 
-/** Pressed down, the front wheels hold the blocks back. So the cylinders lift the floating intake a little. Both rows run backwards: the back row
-    pushes seven of the eight out over the tight bands, as many as the lower goal holds, and the front row only guides them.
-    Eight, not nine: a ninth would lie under the back row and hold the intake up already, so nobody could see the lift. */
-const PUSHED = { blocks: 8, start: 1.1, inches: 31.3 };
+/** The floor of the goal is higher than the field, so on the level the front wheels would press an inch into the blocks. The cylinders lift the floating intake,
+    and the robot drives in up to the edge of the goal. Then the scraper swings down onto the upper edges of the goal and presses on them: that lifts the front of
+    the robot, and the intake with it. Both rows run backwards: the back row pushes seven of the eight blocks out, as many as the goal holds, and the front row
+    guides them. Eight, not nine: a ninth would lie under the back row and hold the intake up already, so nobody could see the lift. */
+const PUSHED = { blocks: 8, start: 1.6, inches: 26.6 };
+const FULL_LIFT = 60;      // degrees of the lifted scraper
+const ON_GOAL = { start: 1.2, falls: 0.18, presses: 0.15, meets: 38.2 / FULL_LIFT, rests: 32.9 / FULL_LIFT, rise: 1.6, give: 19 };
+/** It lands at full speed, and the press ends softly. */
+function pressOnGoal(t) {
+  const { start, falls, presses, meets, rests, rise, give } = ON_GOAL;
+  const fall = clamp((t - start) / falls, 0, 1) ** 2, press = 1 - (1 - clamp((t - start - falls) / presses, 0, 1)) ** 2;
+  return { scraper: scraperUp(t) - (1 - meets) * fall - (meets - rests) * press, give: give * fall, rise: rise * press };
+}
 function lowerCenter(t) {
-  const away = approach(t, 6, 0.75, 1);
-  const lifted = ease((t - 0.75) / 0.2);
+  const away = approach(t, 10, 0.9, 1);
+  const lifted = ease((t - 0.5) / 0.2);
   const inches = SPEED * ran(t, PUSHED.start, PUSHED.start + PUSHED.inches / SPEED);
   return {
-    ...rollers(-inches), scraper: scraperUp(t), float: lifted, left: away.left, right: away.right,
+    ...rollers(-inches), ...pressOnGoal(t), float: lifted, left: away.left, right: away.right,
     balls: coloured(chain({ along: QUEUE[PUSHED.blocks - 1] - inches, from: 'lower', free: lifted }, PUSHED.blocks, 1), [RED]),
     field: { name: 'lower', away: away.away },
   };
@@ -169,7 +178,7 @@ const PLAYS = {
   intake: { at: takeIn, view: look(20, 7, 1.12, [-5, 1.5, 8.2]) },
   long: { at: longGoal, view: look(-14, 11, 0.9, [-5, -8.5, 8.6]) },
   upper: { at: upperCenter, view: look(-16, 11, 0.9, [-5, -8, 8.2]) },
-  lower: { at: lowerCenter, view: look(22, 11, 0.9, [-5, 7, 7.8]) },
+  lower: { at: lowerCenter, view: look(22, 11, 0.82, [-5, 7, 7.4]) },
   loader: { at: loader, view: look(24, 9, 0.9, [-5, 4.4, 9]) },
   sort: { at: sort, view: look(-16, 11, 1.02, [-5, -6.4, 8.6]) },
 };
@@ -178,7 +187,7 @@ export const SCENES = [
   { id: 'intake', name: 'Take in a block', length: 3.2, text: 'The front rollers pull blocks in, and the flower-shaped wheel behind them grips each one.' },
   { id: 'long', name: 'Long goal', length: 3.4, text: 'Each block pushes the hood up, and rubber bands snap it down behind the last one.' },
   { id: 'upper', name: 'Upper center goal', length: 3, text: 'Air cylinders lift the hood, and the row below it runs backwards to drop the blocks.' },
-  { id: 'lower', name: 'Lower center goal', length: 3, text: 'Lifted a little by cylinders, the front wheels guide blocks out instead of holding them in.' },
+  { id: 'lower', name: 'Lower center goal', length: 3.2, text: 'The scraper presses on the goal and lifts the front of the robot a little. The intake clears the edge, and the blocks roll in evenly.' },
   { id: 'loader', name: 'Empty a loader', length: 3.4, text: 'The scraper goes down, the robot pushes in, and six blocks roll down its plate.' },
   { id: 'sort', name: 'Sort by colour', length: 3, text: 'When the sensor sees the wrong colour, the top row runs backwards and drops that block.' },
 ];
@@ -211,7 +220,7 @@ export const sceneView = (id) => PLAYS[id].view;
 const FIELD = {
   long: { parts: ['longSolid', 'longClear'], at: [CHANNEL, -33.032, -1.01], turn: 0 },
   upper: { parts: ['centerSolid', 'centerClear'], at: [CHANNEL, -18.081, -1.01], turn: 0 },
-  lower: { parts: ['centerSolid', 'centerClear'], at: [CHANNEL, 19.649, -1.01], turn: 90 },
+  lower: { parts: ['centerSolid', 'centerClear'], at: [CHANNEL, 14.999, -1.01], turn: 90 },
   loader: { parts: ['loaderSolid', 'loaderClear'], at: [CHANNEL, 8.805, -1.01], turn: 0 },
 };
 const SENSOR = [-7.6, -5.2, 15.1];

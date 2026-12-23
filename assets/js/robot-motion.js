@@ -12,6 +12,7 @@ export const REST = {
   intake: 0, top: 0,                  // turned so far: intake > 0 pulls in, top > 0 sends to the long goal
   left: 0, right: 0, side: 0,         // the way the wheels have rolled, in inches
   x: 0, y: 0, heading: 0,             // where the robot has driven to, and how far it has turned to the right
+  rise: 0,                            // degrees that the front of the robot is lifted; the back wheels stay on the floor
   balls: [],                          // { along, from, to, away, down, free, colour }, see ballAt
   field: null,                        // { name, away }: the goal or loader in the picture
   fade: 0, mark: null, lamp: 0,       // how far the near side has faded, the part to colour, the light of the sensor
@@ -23,6 +24,7 @@ export const CHANNEL = -5.15;         // the middle of the channel, along x
 const UNIT = 0.254;                   // the 3D model counts in tenths of a metre
 const WHEEL = 1.375, POD = 1;
 const MIDDLE = [CHANNEL, -2.296, 0];   // between the wheels: the robot turns about this point
+const BACK_AXLE = [0, -7.546, 0.368];
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
 const X = [1, 0, 0];
 
@@ -55,9 +57,9 @@ const HOOD = { hinge: [0, -1.672, 16.207], fixed: [-1.598, 9.462], pin: [-4.71, 
 const HOOD_BANDS = { L: [[-7.05, -6.17, 14.8], [-7.05, -5.68, 15.385]], R: [[-3.22, -6.17, 14.8], [-3.22, -5.68, 15.385]] };
 // The pin of the floating intake can slide in a slot, so blocks lift it a little before the rod has to follow.
 // At rest the rod is `out` all the way. A black spacer on it lets it come in by `travel` only: that lifts the front row a little, and in the slots
-// it can still ride up on a block, to `rides` degrees. Down, blocks may push it to `most`: on the steep plate of a loader that is a quarter inch more than
-// the spacer leaves, because the place of the plate is only estimated from photos.
-const FLOAT = { hinge: [0, -0.5, 5.06], slot: 0.36, out: 0.984, travel: 0.57, most: 14, rides: 11.2, left: [[-7.042, 5.403, 9.906], [-7.042, 3.857, 2.983]], right: [[-3.01, 5.404, 9.905], [-2.51, 3.634, 2.963]] };
+// it can still ride up on a block, to `most` degrees. Slot and spacer alone leave 11; on the steep plate of a loader and on the floor of the lower goal the blocks
+// need a quarter inch of rod more. On the real robot the soft wheels give there.
+const FLOAT = { hinge: [0, -0.5, 5.06], slot: 0.36, out: 0.984, travel: 0.57, most: 14, left: [[-7.042, 5.403, 9.906], [-7.042, 3.857, 2.983]], right: [[-3.01, 5.404, 9.905], [-2.51, 3.634, 2.963]] };
 // The ramp below it: six rubber bands around small rollers, from the left to the right end. Two straight ones, and between them two pairs that cross.
 // They are tight, so a block bends them only a little, straight away from the ramp.
 const BANDS = [[[-8.02, -1.1, 1.86], [-2.22, -0.75, 1.7]], [[-8.02, 0.45, 0.967], [-2.22, -0.2, 1.305]], [[-8.02, -0.5, 1.461], [-2.22, 0.75, 0.811]],
@@ -139,7 +141,8 @@ const WAYS = {
   upper: { length: 15.45, points: [-2.16, 16.61, -2.59, 15.81, -3.28, 15.05, -3.68, 14.21, -3.79, 13.3, -3.67, 12.4, -3.79, 11.51, -4.2, 10.78, -4.92, 10.29, -5.8, 10.07, -6.69, 9.87, -7.58, 9.68, -8.45, 9.43, -9.36, 9.36, -10.27, 9.35, -11.18, 9.35, -12.09, 9.35, -13, 9.35] },
   drop: { length: 13.5, points: [...DOWN, -8.79, 9.4, -9.69, 9.36, -10.59, 9.35, -11.49, 9.35, -12.39, 9.35] },
   out: { length: 24.3, points: [...DOWN, -8.77, 9.32, -9.59, 8.93, -10.33, 8.42, -10.98, 7.8, -11.54, 7.1, -12.02, 6.34, -12.45, 5.55, -12.92, 4.78, -13.45, 4.05, -13.86, 3.25, -14.12, 2.39, -14.3, 1.51, -14.62, 0.7, -15.45, 0.6, -16.35, 0.6, -17.25, 0.6, -18.15, 0.6] },
-  lower: { length: 12.51, points: [-0.39, 3.74, -0.08, 3.29, 0.25, 2.86, 0.65, 2.49, 1.12, 2.22, 1.6, 1.97, 2.08, 1.72, 2.57, 1.47, 3.05, 1.21, 3.53, 0.95, 4.01, 0.72, 4.55, 0.62, 5.09, 0.6, 5.63, 0.6, 6.17, 0.66, 6.68, 0.85, 7.21, 0.98, 7.74, 1.09, 8.28, 1.17, 8.82, 1.18, 9.37, 1.17, 9.91, 1.17, 10.46, 1.17, 11, 1.17] },
+  // Seen from the robot with its front lifted by 1.6 degrees (ON_GOAL.rise in robot-scenes.js), so that the blocks roll level on the floor of the goal
+  lower: { length: 9.36, points: [-0.39, 3.74, -0.08, 3.29, 0.26, 2.85, 0.66, 2.48, 1.14, 2.21, 1.63, 1.95, 2.12, 1.7, 2.6, 1.45, 3.1, 1.2, 3.61, 1, 4.15, 0.91, 4.7, 0.88, 5.25, 0.86, 5.8, 0.85, 6.3496, 0.8342, 6.8997, 0.8188, 7.4499, 0.8035, 8, 0.7881] },
   load: { length: 10.85, points: [8.805, 8.602, 8.805, 8.15, 8.805, 7.698, 8.805, 7.246, 8.805, 6.794, 8.805, 6.342, 8.805, 5.89, 8.805, 5.438, 8.805, 4.986, 8.805, 4.533, 8.805, 4.081, 8.805, 3.629, 8.804, 3.177, 8.625, 2.774, 8.24, 2.54, 7.842, 2.326, 7.444, 2.112, 7.046, 1.898, 6.647, 1.684, 6.249, 1.47, 5.851, 1.256, 5.454, 1.04, 5.105, 0.755, 4.701, 0.7, 4.26, 0.8] },
 };
 /** Places along the way, in inches from a point on the floor in front: where a load of nine rests, the first at the hood. */
@@ -193,8 +196,8 @@ export function nextTo(ball, way = 1) {
 
 // The two rows of the floating intake and how close a block comes. In front it lies in the gap between two wheels, so it sinks in a little.
 const GAP = 0.75;
-// With the intake down the front wheels press that much. Lifted, it hangs in the slots of its brackets and rests on the blocks with its own weight only.
-const PRESS = 0.12, LIGHT = 0.03;
+// With the intake down the front wheels press that much. Lifted, it hangs in the slots of its brackets and only its own weight lies on them.
+const PRESS = 0.12, LIGHT = 0;
 const AXLES = [[4.642, 1.967, 1 + Math.sqrt(BALL ** 2 - GAP ** 2), LIGHT], [2.041, 3.5, 0.8125 + BALL, PRESS]];
 /** The smallest angle at which nothing is in the way. */
 function leastAngle(isFree, most) {
@@ -219,7 +222,7 @@ export function floatFor(places, lifted = 0) {
       return places.every(([, py, pz]) => Math.hypot(py - a, pz - b) >= near);
     });
   };
-  return leastAngle(isFree, FLOAT.most + (FLOAT.rides - FLOAT.most) * lifted);
+  return leastAngle(isFree, FLOAT.most);
 }
 
 const middleOf = ([left, right]) => left.map((value, i) => (value + right[i]) / 2);
@@ -345,7 +348,7 @@ export function placesOf(state) {
 }
 
 /** The way of the whole robot across the field, with everything it carries. */
-export const driveOf = ({ x, y, heading }) => times(shift([x, y, 0]), turn(MIDDLE, [0, 0, 1], -heading));
+export const driveOf = ({ x, y, heading, rise }) => times(times(shift([x, y, 0]), turn(MIDDLE, [0, 0, 1], -heading)), turn(BACK_AXLE, X, rise));
 
 /** The places of all links as numbers for the graphics card: three rows of four for each, in the model's units. */
 export function matricesOf(at, drive = IDENTITY) {
