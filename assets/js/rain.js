@@ -6,7 +6,7 @@ import { clamp, createPen, createSpeaker, fitCanvas, followScroll, token, whole 
 const EFFECT = 0.3;           // %, the size the real test looks for
 const GOAL = required(EFFECT);
 const FIRST_SEED = GOAL;      // the first made-up test always uses this one, whatever it shows
-const CHECKS = [[5363, 'my count on 28 October'], [10309, 'my count on 16 December'], [GOAL, 'required at the last check']];
+const CHECKS = [[5363, 'my count on 28 October'], [10309, 'my count on 16 December'], [GOAL, 'required on 16 December']];
 // The scroll slows down to a stop at each of my counts: [share of the scroll, headlines]
 const STOPS = [[0.05, 1], [0.46, 5363], [0.56, 5363], [0.7, 10309], [0.8, 10309], [1, GOAL]];
 const POWER = 0.8;            // share of repeats that see the effect when there are enough headlines
