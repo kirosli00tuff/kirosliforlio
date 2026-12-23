@@ -193,7 +193,8 @@ html:not(.js) .nav__item:focus-within .nav__menu > ul { opacity: 1; }
   }
   .js .nav__toggle:hover { background: rgb(255 255 255 / 0.85); }
 
-  html:not(.js) .nav__link { padding-inline: 0.625rem; }
+  html:not(.js) .nav__link { padding-inline: 0.5rem; font-size: 0.875rem; }
+  html:not(.js) .nav__brand { font-size: 0.875rem; }
 
   .js .sheet {
     --g-radius: 1.75rem;
@@ -259,8 +260,8 @@ html:not(.js) .nav__item:focus-within .nav__menu > ul { opacity: 1; }
   html.is-locked, html.is-locked body { overflow: hidden; }
 }
 
-/* No script on a 320 px phone: three links stay in the bar, so they move closer together. The footer has Photos. */
-@media (max-width: 23.99rem) {
+/* No script on a phone: three links stay in the bar. The footer has Photos. */
+@media (max-width: 25.99rem) {
   html:not(.js) .nav__list > li:nth-child(3) { display: none; }
   html:not(.js) .nav__link { padding-inline: 0.375rem; font-size: 0.875rem; }
   html:not(.js) .nav__brand { font-size: 0.875rem; }
