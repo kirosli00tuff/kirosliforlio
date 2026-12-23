@@ -10,8 +10,10 @@ const tag = ([name, distance, x, y, side = 0]) =>
 const mark = ([kind, name, x, y, side = 1]) =>
   `<span class="pcard__mark is-${kind}" data-side="${side}" ${place(x, y)}>${esc(name)}</span>`;
 
-const photo = ({ file, alt, at, tags }) => `<div class="pcard__photo">
-  ${picture(file, tags.length ? `${alt} Named in the photo: ${names(tags)}.` : alt, at)}
+const clip = (file, alt, video) =>
+  `<video controls muted loop playsinline preload="metadata" poster="${file}.webp" aria-label="${esc(alt)} No sound."><source src="${video}" type="video/mp4"></video>`;
+const photo = ({ file, alt, at, tags, video }) => `<div class="pcard__photo">
+  ${video ? clip(file, alt, video) : picture(file, tags.length ? `${alt} Named in the photo: ${names(tags)}.` : alt, at)}
   <div aria-hidden="true">${tags.map(tag).join('')}</div></div>`;
 
 const map = ({ file, km, scale, me, marks }) => `<div class="pcard__map">
@@ -63,4 +65,9 @@ export async function openCard(id, opener) {
   });
   document.body.append(dialog);
   dialog.showModal();
+  const film = dialog.querySelector('video');
+  if (film && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    film.muted = true;
+    film.play().catch(() => {}); // the controls are there if the browser says no
+  }
 }
