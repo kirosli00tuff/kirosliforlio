@@ -55,6 +55,7 @@ export async function createAuto(box, stage, { failed, no3d }) {
   let isPlaying = false;
   let isOpen = false;
   let has3d = true;
+  let isSeen = true;      // the stage is on the screen
   let lastFrame = 0;
   let ticket = 0;         // only the last load counts
   let picture = null;     // without 3D
@@ -176,7 +177,14 @@ export async function createAuto(box, stage, { failed, no3d }) {
     const isAll = box.classList.toggle('shows-all');
     more.textContent = isAll ? 'Fewer numbers' : 'Show all numbers';
   });
-  isWide.addEventListener('change', place);
+  new IntersectionObserver(([entry]) => { isSeen = entry.isIntersecting; }).observe(stage);
+  isWide.addEventListener('change', () => {
+    place();
+    if (!isOpen || !isSeen) return;
+    // The run stays on the screen. Beside the panel the picture comes along by itself
+    const lead = isWide.matches ? box : stage, { top, bottom } = lead.getBoundingClientRect();
+    if (bottom < window.innerHeight / 4 || top > window.innerHeight / 2) lead.scrollIntoView({ block: 'center', behavior: 'instant' });
+  });
 
   return {
     get isOpen() { return isOpen; },
