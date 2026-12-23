@@ -83,8 +83,9 @@ function fromLoader({ blocks, at, every, count, left }, all, slot, driven) {
   }, []));
   /** Number `n` of the rest: each lies `up` on the one before while that is still below. */
   const rolled = (t, n) => {
-    const first = 6.5 * (1 - (1 - clamp((t - left - 0.24) / 1.2, 0, 1)) ** 2), out = [first, Math.max(0, first - TOUCH - 0.01), 0];
-    const up = [1, 2].filter((m) => m <= n).reduce((sum, m) => sum + Math.sqrt(Math.max(0, TOUCH ** 2 - (out[m - 1] - out[m]) ** 2)), 0);
+    const first = 6.5 * (1 - (1 - clamp((t - left - 0.24) / 1.2, 0, 1)) ** 2);
+    const out = Array.from({ length: blocks.length - count }, (_, m) => (m === blocks.length - count - 1 ? 0 : Math.max(0, first - m * (TOUCH + 0.01))));
+    const up = out.slice(1, n + 1).reduce((sum, own, m) => sum + Math.sqrt(Math.max(0, TOUCH ** 2 - (out[m] - own) ** 2)), 0);
     return { ball: { along: LOADED, from: 'load', away: -out[n], down: down(t) - up, aside: -0.1 * out[n] }, pose: dock, spin: ROLL * out[n] };
   };
   return blocks.map((i, k) => ({ i, isLeft: k >= count, since: at + k * every, where(t) {

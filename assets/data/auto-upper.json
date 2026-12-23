@@ -1,6 +1,7 @@
 {
   "about": "Blue side, inches from the middle of the field: x to the blue side, y up. x and y are the robot's position as in the plan in our notebook, 4 inches in front of the point between the wheels. Heading 0 looks along y, 90 along x. Red is the same, turned by half a turn. Times are seconds, read from match video.",
   "id": "upper",
+  "seconds": 15,
   "ahead": 4,
   "start": { "x": 46.9, "y": -16.3, "heading": 180 },
   "loaded": 1,

@@ -5,7 +5,7 @@ import { HOOD_UP, SECONDS, ease, plateNear, ran, sendOut, softLift } from './rob
 import { AT_LOADER, CENTER_END, LONG_END, ahead, clamp } from './robot-place.js';
 import { createBlocks } from './robot-blocks.js';
 
-const RAD = Math.PI / 180, LENGTH = 15;
+const RAD = Math.PI / 180;
 const POINTS = 3; // a block in a goal; the bonus for the first 15 seconds is not counted
 /** Between the wheels, and from the middle to the pods. */
 export const DRIVE = { track: 10.39, podF: PODS.fore[0] - CHANNEL, podS: PODS.side[1] - MIDDLE[1] };
@@ -107,7 +107,7 @@ export function createRun(route) {
   const { isUp, lifted, turned } = createParts(route, gives);
   const loaders = [...stories].filter(([i]) => all[i].from === 'loader').map(([i]) => all[i].at);
 
-  const inside = (t) => order.flatMap((i) => { const { ball, pose } = where(i, t); return ball && !pose ? [{ ...ball, i }] : []; });
+  const inside = (t, those = order) => those.flatMap((i) => { const { ball, pose } = where(i, t); return ball && !pose ? [{ ...ball, i }] : []; });
   const push = softLift((t) => ({ balls: inside(t).filter(({ away = 0 }) => away < 4) }));
   const scraperAt = (t) => {
     const { x, y } = driven(t), gap = Math.min(...loaders.map((at) => Math.hypot(at[0] - x, at[1] - y) - AT_LOADER));
@@ -133,14 +133,14 @@ export function createRun(route) {
   }
 
   const run = {
-    route, length: LENGTH, steps: route.steps, middle: driven,
+    route, length: route.seconds, steps: route.steps, middle: driven,
     at(seconds, team = 'blue') {
-      const t = clamp(seconds, 0, LENGTH), { x, y, heading } = driven(t), isRed = team === 'red';
+      const t = clamp(seconds, 0, route.seconds), { x, y, heading } = driven(t), isRed = team === 'red';
       const colour = (i) => Number(all[i].blue !== isRed), spot = isRed ? { x: -x, y: -y, heading: heading + 180 } : { x, y, heading };
       const long = gives.find(({ to, at, left }) => to === 'long' && at <= t && t <= left);
       const state = {
         ...REST, ...wheels(t), ...turned(t), ...scraperAt(t), arm: lifted('arm', t), hood: lifted('hood', t), float: lifted('float', t),
-        ride: long ? sendOut(t - long.at, long.count, long.speed).ride : 0, push: push(t), balls: inside(t).map((ball) => ({ ...ball, colour: colour(ball.i) })),
+        ride: long ? sendOut(t - long.at, long.count, long.speed).ride : 0, push: push(t), balls: inside(t, [...stories.keys()]).map((ball) => ({ ...ball, colour: colour(ball.i) })),
         others: all.flatMap((_, i) => { const now = where(i, t); return now.ball && !now.pose ? [] : [{ ...now, i, colour: colour(i) }]; }),
         place: spot, blue: { x, y }, time: t, team, run,
       };
