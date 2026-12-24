@@ -82,12 +82,26 @@ function show(checks, saved) {
   }
 }
 
+/** The calendar and the number of records, from the file that belongs to the last check. */
+async function readSessions(date) {
+  const holder = document.querySelector('[data-saved-sessions]');
+  if (!holder) return;
+  const saved = JSON.parse(holder.textContent);
+  if (date <= saved.date) return;
+  const { parse: check, show: fill, validate: recheck } = await import('./live-sessions.js');
+  const url = LOG.replace('gate_log.jsonl', `snap_${date.replaceAll('-', '')}/snapshot.json`);
+  const value = await once(`sessions ${date}`, url, (text) => check(text, date, saved), (kept) => recheck(kept, saved));
+  if (value) fill(value, saved, date);
+}
+
 async function readLog() {
   const holder = document.querySelector('[data-saved-checks]');
   if (!holder) return;
   const saved = JSON.parse(holder.textContent);
   const checks = await once('checks', LOG, (text) => parse(text, saved, Date.now()), (value) => validate(value, saved, Date.now()));
-  if (checks) show(checks, saved);
+  if (!checks) return;
+  show(checks, saved);
+  await readSessions(checks.at(-1)[0]);
 }
 
 function readDates() {
